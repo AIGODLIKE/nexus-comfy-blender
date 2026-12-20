@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "cef_distribution": {
+    "cef_version": "150.0.22+gc1a097e+chromium-150.0.7871.256",
+    "download_url": "https://cef-builds.spotifycdn.com/cef_binary_150.0.22%2Bgc1a097e%2Bchromium-150.0.7871.256_windows64.tar.bz2",
+    "sha256": "1dd4b114cdfb82b84909911b2ddecd09bd38bfd629c218b1b5e9cbd0cc24ced1"
+  },
+  "components": [
+    {
+      "package_path": "NexusWebUIRuntime.exe",
+      "source_path": "Release/bootstrap.exe",
+      "size": 3175424,
+      "sha256": "9bd54caaf52984f5c0a0d5c8c7ee9b0eb9bb8c09aa8222617cda091573a901ad",
+      "version": "150.0.22+gc1a097e+chromium-150.0.7871.256",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "LICENSE.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "libcef.dll",
+      "source_path": "Release/libcef.dll",
+      "size": 275820032,
+      "sha256": "4b95cc6ee462bc53f8de39bcad12b1b190cee43b595cc72671541f0914bff997",
+      "version": "150.0.22+gc1a097e+chromium-150.0.7871.256",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "LICENSE.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "icudtl.dat",
+      "source_path": "Resources/icudtl.dat",
+      "size": 10876560,
+      "sha256": "bd8c145abdf3f8383276ce01dfa4ae48709bef9fef1c0711eb7c3fab4f6eb7c2",
+      "version": "Chromium 150.0.7871.256 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "resources.pak",
+      "source_path": "Resources/resources.pak",
+      "size": 16130519,
+      "sha256": "b69810aaca85ef6f528286cfb4a2e5f1257fe98349c8bc6b57f3485879b1ae29",
+      "version": "Chromium 150.0.7871.256 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "v8_context_snapshot.bin",
+      "source_path": "Release/v8_context_snapshot.bin",
+      "size": 740048,
+      "sha256": "01326a850f3b67480da60ca1c68429e10a09d2c804b06c6eb6b18413a0d1f4da",
+      "version": "Chromium 150.0.7871.256 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_100_percent.pak",
+      "source_path": "Resources/chrome_100_percent.pak",
+      "size": 695494,
+      "sha256": "087ba4ba83505a1b25f537e73b33ebabba17af20410f0015cee9890810a1e2b0",
+      "version": "Chromium 150.0.7871.256 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_200_percent.pak",
+      "source_path": "Resources/chrome_200_percent.pak",
+      "size": 1197073,
+      "sha256": "cdb9137b5a481884d9999318bcf895852cc79397b3e36570084195a4a861b845",
+      "version": "Chromium 150.0.7871.256 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_elf.dll",
+      "source_path": "Release/chrome_elf.dll",
+      "size": 2785280,
+      "sha256": "6b993ab4e5709e0ed30d42460538b29d4f25894aea79b9dde7ed6e1e40f04733",
+      "version": "150.0.7871.256",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "d3dcompiler_47.dll",
+      "source_path": "Release/d3dcompiler_47.dll",
+      "size": 4741488,
+      "sha256": "a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb",
+      "version": "10.0.26100.7705 (WinBuild.160101.0800)",
+      "authenticode": "valid-microsoft-signature",
+      "license_coverage": [
+        "WINDOWS_THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    {
+      "package_path": "dxcompiler.dll",
+      "source_path": "Release/dxcompiler.dll",
+      "size": 25636352,
+      "sha256": "33425ff8f2f26de8a18192fe51da66676b4234b9850808d9ec7b1a31be7bfaf5",
+      "version": "1.9.2602.0",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "DIRECTX_SHADER_COMPILER_LICENSE.txt",
+        "DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "dxil.dll",
+      "source_path": "Release/dxil.dll",
+      "size": 1502784,
+      "sha256": "0850398076e9e30cd9ac28fc7d56a7d350ea755b0f3b6b2fc8f35a930888c845",
+      "version": "101.7.2308.24",
+      "authenticode": "valid-microsoft-signature",
+      "license_coverage": [
+        "DIRECTX_SHADER_COMPILER_LICENSE.txt",
+        "DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    {
+      "package_path": "libEGL.dll",
+      "source_path": "Release/libEGL.dll",
+      "size": 496640,
+      "sha256": "4218b6813492291252138c5b6f8f147595bb324afe47b14638f80fe963c47ee2",
+      "version": "2.1.27974 git hash: bad2d7da0131",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "libGLESv2.dll",
+      "source_path": "Release/libGLESv2.dll",
+      "size": 7884800,
+      "sha256": "3264949ffffec870e42cdb814d429321f076311aef3df6064c6d9f14cb54d875",
+      "version": "2.1.27974 git hash: bad2d7da0131",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "vk_swiftshader.dll",
+      "source_path": "Release/vk_swiftshader.dll",
+      "size": 5425152,
+      "sha256": "0e49a19187575247e5d45aebb0f6c67874ce75ec957281b5b7634995b80e7ed4",
+      "version": "5.0.0",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "vk_swiftshader_icd.json",
+      "source_path": "Release/vk_swiftshader_icd.json",
+      "size": 106,
+      "sha256": "32d83ff113fef532a9f97e0d2831f8656628ab1c99e9060f0332b1532839afd9",
+      "version": "SwiftShader ICD manifest",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "vulkan-1.dll",
+      "source_path": "Release/vulkan-1.dll",
+      "size": 951808,
+      "sha256": "c896c18cb5a34883ec0005b05924ef1d72b2e3cfd98e995052fc47a9370c7559",
+      "version": "1.4.352.0",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    }
+  ]
+}

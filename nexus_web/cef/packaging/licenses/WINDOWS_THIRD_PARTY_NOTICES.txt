@@ -1,0 +1,56 @@
+Nexus UI Web Windows Runtime Third-Party Notices
+
+This notice applies to the Windows x64 runtime package built from CEF
+150.0.22+gc1a097e+chromium-150.0.7871.256. The pinned standard CEF binary
+distribution URL and SHA-256 are recorded in WINDOWS_RUNTIME_COMPONENTS.json.
+Every file listed there is copied without modification from the indicated
+Release or Resources path. The official bootstrap.exe is renamed to
+NexusWebUIRuntime.exe without changing its content. Package creation verifies
+every listed file size and SHA-256.
+
+CEF and Chromium
+
+libcef.dll and the Chromium executable, resource, locale, and data files retain
+their upstream licenses. The CEF license is in LICENSE.txt. Chromium and bundled
+third-party notices are in CREDITS.html. chrome_elf.dll is Chromium code and is
+covered by those Chromium notices.
+
+Microsoft Direct3D HLSL Compiler
+
+d3dcompiler_47.dll is an unmodified Microsoft Windows SDK redistributable copied
+from the standard CEF binary distribution. The audited file is version
+10.0.26100.7705, is signed by Microsoft Corporation, and has SHA-256
+a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb.
+
+Microsoft documents D3DCOMPILER_47.DLL as an application-local redistributable:
+https://learn.microsoft.com/en-us/windows/win32/directx-sdk--august-2009-
+
+Microsoft's applicable Windows SDK terms govern this file.
+
+DirectX Shader Compiler and DirectX IL
+
+dxcompiler.dll is DirectX Compiler 1.9.2602.0. dxil.dll is DirectX IL
+101.7.2308.24. Both are copied without modification from the standard CEF
+binary distribution. Their exact hashes are recorded in
+WINDOWS_RUNTIME_COMPONENTS.json. The DirectX Shader Compiler license and its
+upstream third-party notices are included as
+DIRECTX_SHADER_COMPILER_LICENSE.txt and
+DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt. The Dawn and other Chromium
+notices applicable to the custom build are also included in CREDITS.html.
+
+ANGLE
+
+libEGL.dll and libGLESv2.dll are ANGLE 2.1.27974, git bad2d7da0131, copied
+without modification from the standard CEF binary distribution. The ANGLE
+license and notices are reproduced in the ANGLE entry of CREDITS.html.
+
+SwiftShader and Vulkan Loader
+
+vk_swiftshader.dll, vk_swiftshader_icd.json, and vulkan-1.dll are copied
+without modification from the standard CEF binary distribution. The audited
+binary versions are SwiftShader 5.0.0 and Vulkan Loader 1.4.352.0. Their
+licenses and notices are reproduced in the SwiftShader and Vulkan Loader
+entries of CREDITS.html.
+
+The listed third-party files retain their respective licenses. See WINDOWS_RUNTIME_COMPONENTS.json for the exact file versions,
+sizes, SHA-256 values, signatures, source paths, and notice coverage.

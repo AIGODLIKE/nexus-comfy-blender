@@ -1,0 +1,368 @@
+    function clearHostBindingsForReconnect() {
+      activeSubscriptionRecords().forEach(function(record) {
+        detachSubscriptionRecord(record);
+        record.subscriptionId = null;
+        record.hostRefCount = 0;
+        record.snapshotRevision = 0;
+        record.connectionEpoch = null;
+        record.pendingSubscribe = null;
+      subscriptionsByLocalKey.set(record.localKey || localQueryKey(record.key, record.query), record);
+      });
+      subscriptionsById.clear();
+      clearBufferedSnapshots();
+      activeEventRecords().forEach(function(record) {
+        if (record.subscriptionId) { eventSubscriptionsById.delete(record.subscriptionId); }
+        record.subscriptionId = null;
+        record.connectionEpoch = null;
+        record.pendingSubscribe = null;
+        eventSubscriptionsByName.set(record.name, record);
+      });
+      eventSubscriptionsById.clear();
+    }
+    function deactivateSubscriptionsForTerminal() {
+      activeSubscriptionRecords().forEach(function(record) {
+        record.active = false;
+        record.hostRefCount = 0;
+        record.handlers = [];
+        record.subscriptionId = null;
+        record.pendingSubscribe = null;
+      });
+      subscriptionsByLocalKey.clear();
+      subscriptionsById.clear();
+      clearBufferedSnapshots();
+      activeEventRecords().forEach(function(record) {
+        record.active = false;
+        record.handlers = [];
+        record.subscriptionId = null;
+        record.pendingSubscribe = null;
+      });
+      eventSubscriptionsByName.clear();
+      eventSubscriptionsById.clear();
+      resourceCompletedSubscriptionPromise = null;
+    }
+    function resubscribeRecord(record, options) {
+      record = resolveSubscriptionRecord(record);
+      if (!record || !record.active) { return Promise.resolve(null); }
+      if (record.subscriptionId && record.connectionEpoch === config.connectionEpoch) { return Promise.resolve(record); }
+      if (record.pendingSubscribe) { return record.pendingSubscribe; }
+      record.subscriptionId = null;
+      record.hostRefCount = 0;
+      record.snapshotRevision = 0;
+      var boundRecord = null;
+      var responseEpoch = null;
+      record.pendingSubscribe = request('state', 'state.subscribe', {
+        key: record.key,
+        query: record.query
+      }, options || {}, null, function(result) {
+        responseEpoch = config.connectionEpoch;
+        if (record.active) {
+          boundRecord = bindHostSubscription(record, result && result.subscriptionId, result && result.canonicalKey);
+        }
+      }).then(function(result) {
+        assertActive();
+        if (boundRecord) { return resolveSubscriptionRecord(boundRecord); }
+        if (responseEpoch !== config.connectionEpoch) { return null; }
+        return unsubscribeHostSubscriptionId(result && result.subscriptionId, options).then(function() { return null; });
+      }).finally(function() {
+        record.pendingSubscribe = null;
+        pruneBufferedSnapshots();
+      });
+      return record.pendingSubscribe;
+    }
+    function resubscribeActiveRecords() {
+      var epoch = config.connectionEpoch;
+      var records = activeSubscriptionRecords();
+      var chain = Promise.resolve(null);
+      records.forEach(function(record) {
+        chain = chain.then(function() { return resubscribeRecord(record, {}); });
+      });
+      activeEventRecords().forEach(function(record) {
+        chain = chain.then(function() { return resubscribeEventRecord(record, {}); });
+      });
+      return chain.then(function() {
+        return { connectionEpoch: epoch, subscriptions: activeSubscriptionRecords().length + activeEventRecords().length };
+      });
+    }
+    function resubscribeEventRecord(record, options) {
+      if (!record || !record.active) { return Promise.resolve(null); }
+      if (record.subscriptionId && record.connectionEpoch === config.connectionEpoch) { return Promise.resolve(record); }
+      if (record.pendingSubscribe) { return record.pendingSubscribe; }
+      record.subscriptionId = null;
+      record.connectionEpoch = null;
+      var boundRecord = null;
+      var responseEpoch = null;
+      record.pendingSubscribe = request('event', 'event.subscribe', {
+        name: record.name
+      }, options || {}, null, function(result) {
+        responseEpoch = config.connectionEpoch;
+        if (record.active) { boundRecord = bindEventSubscription(record, result && result.subscriptionId, result && result.name); }
+      }).then(function(result) {
+        assertActive();
+        if (boundRecord) { return boundRecord; }
+        if (responseEpoch !== config.connectionEpoch) { return null; }
+        return unsubscribeHostEventSubscriptionId(result && result.subscriptionId, options).then(function() { return null; });
+      }).finally(function() {
+        record.pendingSubscribe = null;
+      });
+      return record.pendingSubscribe;
+    }
+    function reconnectLoop(token) {
+      if (disposed || token !== reconnectToken) {
+        return Promise.reject(makeError('cancelled', 'WebUI reconnect was cancelled.'));
+      }
+      var wait = Math.min(1000, 50 * Math.pow(2, Math.min(reconnectAttempt, 5)));
+      reconnectAttempt += 1;
+      return delay(wait, true).then(function() {
+        if (disposed || token !== reconnectToken) {
+          throw makeError('cancelled', 'WebUI reconnect was cancelled.');
+        }
+        return ready();
+      }).then(function(info) {
+        if (Number(info.connectionEpoch) !== config.connectionEpoch) {
+          throw makeError('transport_failed', 'WebUI connection is disconnected.');
+        }
+        return resubscribeActiveRecords();
+      }).catch(function(error) {
+        if (disposed || token !== reconnectToken) { throw error; }
+        readyPromise = null;
+        return reconnectLoop(token);
+      });
+    }
+    function scheduleReconnect(payload) {
+      if (disposed) { return Promise.resolve(null); }
+      if (reconnectPromise) { return reconnectPromise; }
+      var token = ++reconnectToken;
+      reconnectAttempt = 0;
+      function complete(result) {
+        if (disposed || token !== reconnectToken) { return null; }
+        if (result.connectionEpoch !== config.connectionEpoch) { return reconnectLoop(token).then(complete); }
+        reconnectPromise = null;
+        reconnectAttempt = 0;
+        emitLifecycle('reconnected', {
+          connectionEpoch: config.connectionEpoch,
+          subscriptions: result.subscriptions,
+          previous: payload || {}
+        });
+        return result.subscriptions;
+      }
+      reconnectPromise = reconnectLoop(token).then(complete).catch(function(error) {
+        if (token === reconnectToken) { reconnectPromise = null; }
+        throw error;
+      });
+      reconnectPromise.catch(function() {});
+      return reconnectPromise;
+    }
+    function markDisconnected(payload) {
+      var epoch = lifecycleEpoch(payload);
+      if (epoch !== null) { config.connectionEpoch = epoch; }
+      cancelPending('transport_failed', 'WebUI connection is disconnected.');
+      rejectAllResourceOperations('transport_failed', 'WebUI connection is disconnected.');
+      try {
+        try { cancelResourceTransfers('transport_failed', 'WebUI connection is disconnected.'); }
+        finally { disposeTransforms(true); }
+      }
+      finally {
+        readyPromise = null;
+        clearHostBindingsForReconnect();
+        emitLifecycle('disconnected', payload || {});
+        scheduleReconnect(payload);
+      }
+    }
+    function markTerminal(kind, payload) {
+      disposed = true;
+      terminalDelivery = true;
+      try {
+        cancelPending('session_closed', 'WebUI document is no longer current.');
+        rejectAllResourceOperations('session_closed', 'WebUI document is no longer current.');
+        deactivateSubscriptionsForTerminal();
+        emitLifecycle(kind, payload || {});
+      } finally {
+        terminalDelivery = false;
+        releaseResources();
+      }
+    }
+    function lifecycleEpoch(payload) {
+      var epoch = payload && Number(payload.connectionEpoch);
+      return Number.isFinite(epoch) ? epoch : null;
+    }
+    function acceptsDisconnectedLifecycle(payload) {
+      var epoch = lifecycleEpoch(payload);
+      if (epoch === null) { return false; }
+      var current = Number(config.connectionEpoch);
+      return !Number.isFinite(current) || epoch > current;
+    }
+    function acceptsTerminalLifecycle(payload) {
+      var epoch = lifecycleEpoch(payload);
+      if (epoch === null) { return false; }
+      var current = Number(config.connectionEpoch);
+      return !Number.isFinite(current) || epoch >= current;
+    }
+    function onLifecycleMessage(envelope) {
+      if (disposed) { return; }
+      if (!envelope || envelope.sessionId !== config.sessionId || envelope.documentId !== config.documentId) {
+        recordHostMessageDrop(envelope, 'stale_document');
+        return;
+      }
+      var payload = envelope.payload || {};
+      if (envelope.kind === 'measure_layout') {
+        if (Number.isSafeInteger(payload) && payload > layoutGeneration) {
+          layoutGeneration = payload;
+          if (interactionApi.schedule) { interactionApi.schedule(); }
+        }
+        return;
+      }
+      if (envelope.kind === 'disconnected') {
+        if (!acceptsDisconnectedLifecycle(payload)) {
+          recordHostMessageDrop(envelope, 'stale_epoch');
+          return;
+        }
+        markDisconnected(payload);
+        return;
+      }
+      if (envelope.kind === 'stale' || envelope.kind === 'session_closed') {
+        if (!acceptsTerminalLifecycle(payload)) {
+          recordHostMessageDrop(envelope, 'stale_epoch');
+          return;
+        }
+        markTerminal(envelope.kind, payload);
+      }
+    }
+  function installHostMessageHandlers() {
+    var table = window.__nexusHostMessageDispatchers;
+    if (!table || typeof window.registerHostMessageHandler !== 'function') {
+      throw makeError('transport_failed', 'WebUI host receiver is unavailable.');
+    }
+    [['state', onStateMessage], ['event', onEventMessage], ['lifecycle', onLifecycleMessage]].forEach(function(binding) {
+      receiverBindings.push({ table: table, channel: binding[0], handler: binding[1] });
+      window.registerHostMessageHandler(binding[0], binding[1]);
+    });
+  }
+  function dispose() {
+    if (disposed) { return; }
+    disposed = true;
+    releaseResources();
+  }
+  function releaseResources() {
+    reconnectToken += 1;
+    readyPromise = null;
+    reconnectPromise = null;
+    var failure;
+    function cleanup(action) {
+      try { action(); } catch (error) { failure = failure || {error: error}; }
+    }
+    cleanup(function() { upstream.dispose(); });
+    cleanup(function() { cancelPending('cancelled', 'WebUI document is disposed.'); });
+    delays.forEach(function(reject, timer) {
+      cleanup(function() { window.clearTimeout(timer); });
+      reject(makeError('cancelled', 'WebUI document is disposed.'));
+    });
+    delays.clear();
+    retryWaiters = 0;
+    cleanup(function() { cancelResourceTransfers('cancelled', 'WebUI document is disposed.'); });
+    cleanup(function() { rejectAllResourceOperations('cancelled', 'WebUI document is disposed.'); });
+    cleanup(deactivateSubscriptionsForTerminal);
+    activeStores.forEach(function(release) { cleanup(release); });
+    activeStores.clear();
+    cleanup(disposeTransforms);
+    Object.keys(lifecycleHandlers).forEach(function(kind) { lifecycleHandlers[kind].length = 0; });
+    receiverBindings.forEach(function(binding) {
+      cleanup(function() {
+        var list = binding.table[binding.channel];
+        if (!list) { return; }
+        var index = list.indexOf(binding.handler);
+        if (index >= 0) { list.splice(index, 1); }
+      });
+    });
+    receiverBindings.length = 0;
+    ownedExports.reverse().forEach(function(entry) {
+      cleanup(function() {
+        if (entry.owner[entry.name] === entry.value) { delete entry.owner[entry.name]; }
+      });
+    });
+    ownedExports.length = 0;
+    readCircuits.clear();
+    if (failure) { throw failure.error; }
+  }
+  function receiveResponse(payload64) {
+    if (disposed) { return; }
+    var message = decode(payload64);
+    if (!message || message.documentId !== config.documentId || message.sessionId !== config.sessionId) {
+      return;
+    }
+    var key = responseKey(message.channel, message.method, message.requestId);
+    var entry = pending.get(key);
+    if (!entry) { return; }
+    if (entry.onLateResult && pageTimestampMs() >= entry.transport.businessDeadline) {
+      entry.transport.expire();
+    }
+    upstream.cancel(entry.transport);
+    pending.delete(key);
+    window.clearTimeout(entry.timer);
+    if (entry.timedOut) {
+      if (message.ok) { entry.onLateResult(message.result); }
+      return;
+    }
+    if (message.ok) {
+      try { if (entry.onResult) { entry.onResult(message.result); } }
+      catch (error) { entry.reject(error); return; }
+      entry.resolve(message.result); return;
+    }
+    var error = message.error || { code: 'internal_error', message: 'WebUI request failed.' };
+    entry.reject(makeError(error.code || 'internal_error', error.message || 'WebUI request failed.', error));
+  }
+  try {
+  var bridge = {
+    __nexusManaged: true,
+    __nexusSessionId: config.sessionId,
+    __nexusDocumentId: config.documentId,
+    ready: ready,
+    dispose: dispose,
+    action: {
+      call: callAction,
+      callWithResource: callActionWithResource
+    },
+    state: {
+      get: getState,
+      subscribe: subscribeState,
+      unsubscribe: unsubscribeState,
+      describe: describeState,
+      store: createStateStore
+    },
+    lifecycle: { on: lifecycleOn },
+    event: { on: eventOn }, externalFiles: { onImport: externalFilesOnImport },
+    window: { close: windowClose },
+    resource: {
+      info: resourceInfo,
+      upload: resourceUpload,
+      url: resourceUrl,
+      arrayBuffer: resourceArrayBuffer,
+      pickFiles: resourcePickFiles,
+      importDirectory: resourceImportDirectory,
+      pickSaveTarget: resourcePickSaveTarget,
+      pickSaveDirectory: resourcePickSaveDirectory,
+      commitSaveResource: resourceCommitSaveResource,
+      commitSaveResources: resourceCommitSaveResources,
+      cancelOperation: resourceCancelOperation,
+      reportImport: resourceReportImport
+    },
+    __internal: {
+      animation: {
+        redrawLease: animationRedrawLease
+      }
+    },
+    interaction: installInteractionApi()
+  };
+  parameters.registerReceiver(0, function(raw) {
+    if (disposed) { return false; }
+    receiveResponse(raw);
+    return !disposed;
+  });
+  publish(window, '__nexusWebUI', bridge);
+  publish(window, 'acquireNexusWebUI', function() { assertActive(); return bridge; });
+  publish(window, 'whenNexusWebUIReady', function() { return ready(); });
+  installHostMessageHandlers();
+  ready().catch(function() {});
+  return dispose;
+  } catch (error) {
+    try { dispose(); } finally { throw error; }
+  }

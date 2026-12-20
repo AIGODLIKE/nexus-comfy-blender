@@ -1,0 +1,462 @@
+  function postTransformUpdatePayload(interactionId, operationKey, seq, updates) {
+    return upstream.submit(encode({
+      protocolVersion: config.protocolVersion,
+      messageType: 'event',
+      sessionId: config.sessionId,
+      documentId: config.documentId,
+      channel: 'interaction',
+      method: 'interaction.transform.update',
+      payload: {
+        interactionId: interactionId,
+        seq: seq,
+        pageTimestampMs: pageTimestampMs(),
+        updates: updates
+      }
+    }), 'latest', operationKey, 'renew');
+  }
+  function transformRequestOptions(options) {
+    return options && options.requestOptions ? options.requestOptions : options;
+  }
+  function makeTransformHandle(interactionId, operationKey, targets, beginResult) {
+    var epoch = config.connectionEpoch;
+    var active = true;
+    var queuedPreview = null;
+    var flushTimer = null;
+    var lastFlushAtMs = -1e9;
+    var latestUpdates = null;
+    var pendingUpdate = false;
+    var finishing = false;
+    var seq = 0;
+    var handle = {
+      interactionId: interactionId,
+      targets: targets.slice(),
+      beginResult: beginResult || null,
+      __suppressionActive: false,
+      __reconcilePending: false,
+      __reconcileTimer: null,
+      get active() { return active; },
+      update: update,
+      commit: commit,
+      cancel: cancel,
+      dispose: disposeHandle,
+      isSuppressed: function(targetId, propertyPath) {
+        return transformIsSuppressed(targetId, propertyPath);
+      }
+    };
+    function flushLatest() {
+      flushTimer = null;
+      if (disposed || !active || finishing || !pendingUpdate) { return; }
+      pendingUpdate = false;
+      lastFlushAtMs = pageTimestampMs();
+      seq += 1;
+      try { queuedPreview = postTransformUpdatePayload(interactionId, operationKey, seq, latestUpdates); }
+      catch (error) { failCommunication(); }
+    }
+    function update(updates) {
+      if (disposed || !active || finishing) { return false; }
+      latestUpdates = mergeTransformUpdates(latestUpdates, updates, targets, interactionId);
+      pendingUpdate = true;
+      var sinceLastFlushMs = pageTimestampMs() - lastFlushAtMs;
+      if (sinceLastFlushMs >= TRANSFORM_UPDATE_MIN_INTERVAL_MS) {
+        if (flushTimer !== null) {
+          window.clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        flushLatest();
+      } else if (flushTimer === null) {
+        flushTimer = window.setTimeout(
+          flushLatest,
+          Math.max(1, Math.ceil(TRANSFORM_UPDATE_MIN_INTERVAL_MS - sinceLastFlushMs))
+        );
+      }
+      return !disposed;
+    }
+    function commit(updates, options) {
+      if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+      if (!active) {
+        return Promise.reject(makeError('cancelled', 'WebUI transform interaction is not active.'));
+      }
+      var finalUpdates;
+      try {
+        finalUpdates = mergeTransformUpdates(null, updates || latestUpdates, targets, interactionId);
+        requireFinalUpdatesCoverTargets(finalUpdates, targets);
+      } catch (error) {
+        return Promise.reject(error);
+      }
+      return finalize('end', {
+        interactionId: interactionId, seq: seq + 1,
+        pageTimestampMs: pageTimestampMs(), updates: finalUpdates
+      }, options);
+    }
+    function finalize(method, payload, options) {
+      if (finishing) {
+        return Promise.reject(makeError('cancelled', 'WebUI transform interaction is already finalizing.'));
+      }
+      var accepted = false;
+      finishing = true;
+      if (flushTimer !== null) {
+        window.clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      return request('interaction', 'interaction.transform.' + method, { payload: payload },
+          transformRequestOptions(options || {}), function() {
+            accepted = true;
+            active = false;
+            pendingUpdate = false;
+            latestUpdates = null;
+          }, function() {
+            if (method === 'end' && epoch === config.connectionEpoch) { releaseAfterAuthoritativeSnapshot(handle); }
+            else { forgetTransformHandle(handle); }
+          }, { kind: 'ordered', key: operationKey, latency: 'end' }).then(null, function(error) {
+        if (accepted && epoch === config.connectionEpoch && (!error || error.code !== 'interaction_not_active')) {
+          failCommunication();
+        }
+        else if (accepted) { forgetTransformHandle(handle); }
+        else { finishing = false; }
+        throw error;
+      });
+    }
+    function cancel(options) {
+      if (disposed) { forgetTransformHandle(handle); return Promise.resolve({ action: 'cancel', interactionId: interactionId, cancelled: false }); }
+      if (!active) {
+        forgetTransformHandle(handle);
+        return Promise.resolve({ action: 'cancel', interactionId: interactionId, cancelled: false });
+      }
+      return finalize('cancel', { interactionId: interactionId }, options);
+    }
+    function disposeHandle() {
+      if (disposed || epoch !== config.connectionEpoch) {
+        active = false;
+        latestUpdates = null;
+        pendingUpdate = false;
+        if (flushTimer !== null) { window.clearTimeout(flushTimer); flushTimer = null; }
+        if (queuedPreview) { upstream.cancel(queuedPreview); queuedPreview = null; }
+        forgetTransformHandle(handle);
+        return;
+      }
+      if (finishing) { return; }
+      if (active) { releaseInBackground(cancel({ timeoutMs: 1000 })); return; }
+      forgetTransformHandle(handle);
+    }
+    return handle;
+  }
+  function transformBegin(options) {
+    options = options || {};
+    var targets;
+    try {
+      targets = normalizeTransformTargets(options.targets);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    var interactionId = String(options.interactionId || ('itx_' + Date.now().toString(36) + '_' + (transformHandleSeq++).toString(36)));
+    try { requireTransformPayloadFits('interaction.transform.begin', { interactionId: interactionId, targets: targets }); }
+    catch (error) { return Promise.reject(error); }
+    if (pendingTransformBegins >= WEBUI_PENDING_LIMIT) {
+      return Promise.reject(makeError('rate_limited', 'WebUI transform begin request budget exceeded.'));
+    }
+    pendingTransformBegins += 1;
+    var operationKey = 'op_' + (transformHandleSeq++).toString(36);
+    var epoch = config.connectionEpoch;
+    var reconnect = reconnectToken;
+    var accepted = false;
+    var handle = null;
+    return withActive(function() {
+      return request('interaction', 'interaction.transform.begin', {
+        payload: { interactionId: interactionId, targets: targets }
+      }, transformRequestOptions(options), function() { accepted = true; }, function(result) {
+        handle = makeTransformHandle(interactionId, operationKey, targets, result);
+        rememberTransformHandle(handle);
+      },
+        { kind: 'ordered', key: operationKey, latency: 'begin' });
+    }).then(function() {
+      assertActive();
+      if (!handle.active) { throw makeError('cancelled', 'WebUI transform interaction is not active.'); }
+      return handle;
+    }).then(function(handle) {
+      pendingTransformBegins -= 1;
+      return currentResult(handle);
+    }, function(error) {
+      pendingTransformBegins -= 1;
+      // The initial handshake establishes an epoch without disconnecting.
+      var sameConnection = epoch === config.connectionEpoch || (epoch === null && reconnect === reconnectToken);
+      if (accepted && !disposed && sameConnection && (!handle || handle.active)) {
+        try { upstream.submit('', 'ordered', operationKey, 'end'); }
+        catch (releaseError) { failCommunication(); }
+      }
+      throw error;
+    });
+  }
+  function pointerEventBatch(event) {
+    if (!event) { return []; }
+    if (window.isSecureContext !== false && typeof event.getCoalescedEvents === 'function') {
+      try {
+        var events = event.getCoalescedEvents();
+        if (events && typeof events.length === 'number' && events.length > 0) {
+          return Array.prototype.slice.call(events);
+        }
+      } catch (error) { void error; }
+    }
+    return [event];
+  }
+  function callTransformUpdateBuilder(options, event, phase, interactionId, targets, startEvent) {
+    var builder = options && (options.updates || options.update);
+    if (typeof builder !== 'function') {
+      throw makeError('invalid_params', 'WebUI transform drag requires an updates callback.');
+    }
+    var updates = builder(event, {
+      phase: phase,
+      interactionId: interactionId,
+      targets: targets.slice(),
+      startEvent: startEvent
+    });
+    if (Array.isArray(updates) && updates.length === 3 && typeof updates[0] === 'number' && targets.length === 1) {
+      updates = [{ targetId: targets[0].targetId, propertyPath: targets[0].propertyPath, value: updates }];
+    }
+    if (phase === 'end' && (updates == null || (Array.isArray(updates) && !updates.length))) { return null; }
+    return normalizeTransformUpdates(updates);
+  }
+  function transformDrag(pointerEvent, options) {
+    assertActive();
+    options = options || {};
+    var startEvent = pointerEvent || {};
+    var element = options.element || startEvent.currentTarget || startEvent.target || null;
+    var pointerId = startEvent.pointerId;
+    var targets = normalizeTransformTargets(options.targets);
+    var interactionId = String(options.interactionId || ('itx_' + Date.now().toString(36) + '_' + (transformHandleSeq++).toString(36)));
+    var handle = null;
+    var closed = false;
+    var pendingUpdates = null;
+    var pendingCommit = false;
+    var pendingCancel = false;
+    var pendingCancelPhase = 'manual';
+    var pendingCancelNotify = true;
+    function maybePreventDefault(event) {
+      if (event && typeof event.preventDefault === 'function') { event.preventDefault(); }
+    }
+    function maybeCall(name, value, extra) {
+      if (disposed) { return; }
+      var callback = options && options[name];
+      if (typeof callback === 'function') {
+        try { callback(value, extra || {}); } catch (error) { recordUserHandlerError('interaction', name); }
+      }
+    }
+    function updatesFromPointer(event, phase) {
+      assertActive();
+      var batch = pointerEventBatch(event);
+      var latestEvent = batch.length ? batch[batch.length - 1] : event;
+      var updates = callTransformUpdateBuilder(options, latestEvent, phase, interactionId, targets, startEvent);
+      if (phase === 'end') {
+        if (!updates) {
+          requireFinalUpdatesCoverTargets(normalizeTransformUpdates(pendingUpdates), targets);
+          return pendingUpdates;
+        }
+        requireFinalUpdatesCoverTargets(updates, targets);
+      } else {
+        pendingUpdates = mergeTransformUpdates(pendingUpdates, updates, targets, interactionId);
+      }
+      maybeCall('onPreview', updates, { phase: phase, interactionId: interactionId, coalescedEvents: batch });
+      assertActive();
+      if (phase !== 'end' && handle && handle.active) { handle.update(pendingUpdates); }
+      return updates;
+    }
+    function cleanup() {
+      if (disposed) { pendingUpdates = null; }
+      if (closed) { return; }
+      closed = true;
+      activeGestures.delete(disposeGesture);
+      var failure;
+      function remove(target, type, listener, capture) {
+        try { target.removeEventListener(type, listener, capture); }
+        catch (error) { failure = failure || {error: error}; }
+      }
+      if (element && typeof element.removeEventListener === 'function') {
+        remove(element, 'pointermove', onPointerMove);
+        remove(element, 'pointerup', onPointerUp);
+        remove(element, 'pointercancel', onPointerCancel);
+      }
+      if (typeof window.removeEventListener === 'function') {
+        remove(window, 'keydown', onKeyDown, true);
+      }
+      if (element && typeof element.releasePointerCapture === 'function' && pointerId !== undefined && pointerId !== null) {
+        try { element.releasePointerCapture(pointerId); } catch (error) { void error; }
+      }
+      if (failure) { throw failure.error; }
+    }
+    function commitUpdates(updates) {
+      return updates && updates.length ? updates : pendingUpdates;
+    }
+    function finishCommit(updates) {
+      if (disposed) { return; }
+      cleanup();
+      var finalUpdates = commitUpdates(updates);
+      if (!handle) { pendingCommit = true; pendingUpdates = finalUpdates; return; }
+      handle.commit(finalUpdates, options.commitOptions || options.requestOptions).then(function(result) {
+        pendingUpdates = null;
+        maybeCall('onCommit', result, { interactionId: interactionId });
+      }, function(error) {
+        if (!handle.active) { pendingUpdates = null; }
+        maybeCall('onError', error, { phase: 'commit', interactionId: interactionId });
+      });
+    }
+    function requestCancel(phase, notifyCancel) {
+      if (disposed) { return; }
+      cleanup();
+      pendingCommit = false;
+      if (!handle) {
+        pendingCancel = true;
+        pendingCancelPhase = phase;
+        pendingCancelNotify = notifyCancel !== false;
+        return;
+      }
+      handle.cancel(options.cancelOptions || options.requestOptions).then(function(result) {
+        pendingUpdates = null;
+        if (notifyCancel !== false) {
+          maybeCall('onCancel', result, { phase: phase, interactionId: interactionId });
+        }
+      }, function(error) {
+        if (!handle.active) { pendingUpdates = null; }
+        maybeCall('onError', error, { phase: phase, interactionId: interactionId });
+      });
+    }
+    function finishCancel(phase) {
+      requestCancel(phase, true);
+    }
+    function disposeGesture(localOnly) {
+      if (disposed || localOnly) {
+        pendingUpdates = null;
+        pendingCommit = false;
+        pendingCancel = false;
+        cleanup();
+      }
+      else { requestCancel('dispose', false); }
+    }
+    function failGesture(error, phase) {
+      maybeCall('onError', error, { phase: phase, interactionId: interactionId });
+      requestCancel(phase, false);
+    }
+    function safeUpdatesFromPointer(event, phase) {
+      try { return updatesFromPointer(event, phase); }
+      catch (error) {
+        if (error && error.code === 'payload_too_large') {
+          maybeCall('onError', error, { phase: phase, interactionId: interactionId });
+          return null;
+        }
+        failGesture(error, phase);
+        return null;
+      }
+    }
+    function safeEndUpdatesFromPointer(event) {
+      try { return updatesFromPointer(event, 'end'); }
+      catch (error) {
+        failGesture(error, 'end');
+        return null;
+      }
+    }
+    function onPointerMove(event) {
+      if (disposed || closed) { return; }
+      if (pointerId !== undefined && pointerId !== null && event.pointerId !== pointerId) { return; }
+      maybePreventDefault(event);
+      safeUpdatesFromPointer(event, 'move');
+    }
+    function onPointerUp(event) {
+      if (disposed || closed) { return; }
+      if (pointerId !== undefined && pointerId !== null && event.pointerId !== pointerId) { return; }
+      maybePreventDefault(event);
+      var updates = safeEndUpdatesFromPointer(event);
+      if (!updates) { return; }
+      finishCommit(updates);
+    }
+    function onPointerCancel(event) {
+      if (disposed || closed) { return; }
+      if (pointerId !== undefined && pointerId !== null && event.pointerId !== pointerId) { return; }
+      maybePreventDefault(event);
+      finishCancel('pointercancel');
+    }
+    function onKeyDown(event) {
+      if (disposed || closed) { return; }
+      if (!event || event.key !== 'Escape') { return; }
+      maybePreventDefault(event);
+      finishCancel('escape');
+    }
+    activeGestures.add(disposeGesture);
+    try {
+    if (element && typeof element.setPointerCapture === 'function' && pointerId !== undefined && pointerId !== null) {
+      try { element.setPointerCapture(pointerId); } catch (error) { void error; }
+    }
+    if (element && typeof element.addEventListener === 'function') {
+      element.addEventListener('pointermove', onPointerMove);
+      element.addEventListener('pointerup', onPointerUp);
+      element.addEventListener('pointercancel', onPointerCancel);
+    }
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('keydown', onKeyDown, true);
+    }
+    var gesture = {
+      interactionId: interactionId,
+      get active() { return !closed; },
+      ready: null,
+      cancel: function() { if (!disposed && (!closed || pendingCommit || (handle && handle.active))) { finishCancel('manual'); } }
+    };
+    gesture.ready = transformBegin({
+      interactionId: interactionId,
+      targets: targets,
+      requestOptions: options.requestOptions || options.beginOptions
+    }).then(function(activeHandle) {
+      assertActive();
+      if (!activeHandle.active) {
+        cleanup();
+        throw makeError('cancelled', 'WebUI transform interaction is not active.');
+      }
+      handle = activeHandle;
+      if (pendingCancel) {
+        requestCancel(pendingCancelPhase, pendingCancelNotify);
+      } else if (pendingCommit) {
+        finishCommit(pendingUpdates);
+      } else if (pendingUpdates) {
+        handle.update(pendingUpdates);
+      } else {
+        try { updatesFromPointer(startEvent, 'start'); }
+        catch (error) {
+          failGesture(error, 'start');
+          throw error;
+        }
+      }
+      return currentResult(activeHandle);
+    }, function(error) {
+      pendingUpdates = null;
+      cleanup();
+      maybeCall('onError', error, { phase: 'begin', interactionId: interactionId });
+      throw error;
+    });
+    return gesture;
+    } catch (error) {
+      try { cleanup(); } finally { throw error; }
+    }
+  }
+  function disposeTransforms(localOnly) {
+    var failure;
+    function cleanup(action) {
+      try { action(); } catch (error) { failure = failure || {error: error}; }
+    }
+    activeGestures.forEach(function(release) { cleanup(function() { release(localOnly === true); }); });
+    activeGestures.clear();
+    activeTransformHandles.forEach(function(handle) {
+      cleanup(function() { handle.dispose(); });
+    });
+    activeTransformHandles.clear();
+    transformSuppressionCounts.clear();
+    if (failure) { throw failure.error; }
+  }
+  var layoutGeneration = 0;
+  function installInteractionApi() {
+    publish(interactionApi, '__nexusLayoutGeneration', function() { return layoutGeneration; });
+    interactionApi.__nexusManaged = true;
+    publish(interactionApi, 'transform', {
+      begin: transformBegin,
+      drag: transformDrag,
+      isSuppressed: transformIsSuppressed
+    });
+    publish(interactionApi, '__nexusTransformDispose', disposeTransforms);
+    publish(window, '__nexusWebUIInteraction', interactionApi);
+    return interactionApi;
+  }

@@ -1,0 +1,17 @@
+/web/template-cache/
+
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+node_modules/
+*.log
+
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+**/PPFormula*.woff2
+**/ABCROM*.woff2

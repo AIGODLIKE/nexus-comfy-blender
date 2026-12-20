@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";import{t as e}from"./isArrayLike-38TQoxX6.js";import{s as t}from"./treeUtil-B1lCgK6k.js";function uniq(n){return e(n)?t(Array.from(n)):[]}function mapValues(e,t){let n={},r=Object.keys(e);for(let i=0;i<r.length;i++){let a=r[i],o=e[a];n[a]=t(o,a,e)}return n}export{uniq as n,mapValues as t};

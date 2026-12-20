@@ -1,0 +1,12 @@
+schema_version = 1
+status = "local_build_reference"
+
+[macos.arm64]
+cef_version = "154.0.34+g14c5a08+chromium-154.0.8037.98"
+download_url = "https://github.com/psmux/godwinmix-cef/releases/download/cef-154.0.34/cef_binary_154.0.34%2Bg14c5a08%2Bchromium-154.0.8037.98_macosarm64_minimal.tar.bz2"
+sha256 = "c81e0ad863984d5f7e48705400e39bc3af52d272c3cc3c83a72a9307e5bd3b8a"
+
+[windows.x64]
+cef_version = "154.0.34+g14c5a08+chromium-154.0.8037.98"
+download_url = "https://github.com/psmux/godwinmix-cef/releases/download/cef-154.0.34/cef_binary_154.0.34%2Bg14c5a08%2Bchromium-154.0.8037.98_windows64_minimal.tar.bz2"
+sha256 = "af1f188711b4e9220c87e2a90377d5bddd70e163909070dd81f6f3bb2fc884ce"

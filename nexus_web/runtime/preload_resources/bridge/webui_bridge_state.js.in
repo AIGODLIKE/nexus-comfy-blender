@@ -1,0 +1,630 @@
+  function getState(key, query, options) {
+    return withActive(function() {
+      return withReadRetry('state.get:' + localQueryKey(key, query), function() {
+        return request('state', 'state.get', {
+          key: String(key || ''),
+          query: query === undefined ? null : query
+        }, options);
+      }, options);
+    });
+  }
+  function describeState(key, options) {
+    return withActive(function() {
+      var fields = {};
+      if (key !== undefined && key !== null) { fields.key = String(key); }
+      return withReadRetry('state.describe:' + String(key || '*'), function() {
+        return request('state', 'state.describe', fields, options);
+      }, options);
+    });
+  }
+  var interactionApi = window.__nexusWebUIInteraction && typeof window.__nexusWebUIInteraction === 'object'
+    ? window.__nexusWebUIInteraction
+    : {};
+  var transformHandleSeq = 0;
+  var transformSuppressionCounts = new Map();
+  var activeTransformHandles = new Map();
+  var activeGestures = new Set();
+  var pendingTransformBegins = 0;
+  var TRANSFORM_MAX_TARGETS = __NEXUS_TRANSFORM_MAX_TARGETS__;
+  var TRANSFORM_MAX_JSON_BYTES = __NEXUS_TRANSFORM_MAX_JSON_BYTES__;
+  var WEBUI_PENDING_LIMIT = __NEXUS_WEBUI_PENDING_LIMIT__;
+  // Anti-flood floor for transform update posting. Updates flush immediately
+  // (leading edge) so a preview never waits out a frame; only calls arriving
+  // faster than this interval coalesce onto one trailing flush. The helper
+  // write-side merge and the host latest-value slots absorb the higher rate.
+  var TRANSFORM_UPDATE_MIN_INTERVAL_MS = 4;
+  function windowClose(options) {
+    options = options && typeof options === 'object' ? options : {};
+    var payload = {};
+    if (options.reason !== undefined && options.reason !== null) {
+      payload.reason = String(options.reason);
+    }
+    return request('window', 'window.close', { payload: payload }, options, null, null,
+      { kind: 'ordered', key: 'finish_window', latency: 'end' });
+  }
+  function animationRedrawLease(lease, options) {
+    lease = lease && typeof lease === 'object' ? lease : {};
+    var ttlMs = Number(lease.ttlMs);
+    if (!Number.isFinite(ttlMs) || ttlMs < 0) { ttlMs = 650; }
+    var fps = Number(lease.fps);
+    if (!Number.isFinite(fps) || fps <= 0) { fps = 60; }
+    return withActive(function() {
+      return request('animation', 'animation.redrawLease', {
+        ttlMs: ttlMs,
+        fps: fps
+      }, options);
+    });
+  }
+  function resourceInfo(resourceId, options) {
+    resourceId = String(resourceId || '');
+    return withActive(function() {
+      return withReadRetry('resource.info:' + resourceId, function() {
+        return request('resource', 'resource.info', {
+          resourceId: resourceId
+        }, options);
+      }, options);
+    });
+  }
+  function resourceUrl(resourceRef, options) {
+    resourceRef = resourceRef && typeof resourceRef === 'object' ? resourceRef : {};
+    var resourceId = String(resourceRef.resourceId || '');
+    var revision = Number(resourceRef.revision || 0);
+    var mode = options && options.mode !== undefined ? options.mode : 'default';
+    return withActive(function() {
+      if (mode !== 'default' && mode !== 'media') {
+        return Promise.reject(makeError('invalid_params', 'Unsupported resource URL mode.'));
+      }
+      return withReadRetry('resource.url:' + resourceId + ':' + revision + ':' + mode, function() {
+        return request('resource', 'resource.url', {
+          resourceRef: resourceRef, mode: mode
+        }, options);
+      }, options);
+    });
+  }
+  function resourceArrayBuffer(resourceRef, options) {
+    resourceRef = resourceRef && typeof resourceRef === 'object' ? resourceRef : {};
+    var resourceId = String(resourceRef.resourceId || '');
+    var revision = Number(resourceRef.revision || 0);
+    return withActive(function() {
+      return withResourceTransfer(function(signal, assertCurrent) {
+        return withReadRetry('resource.arrayBuffer:' + resourceId + ':' + revision, function() {
+          assertCurrent();
+          return request('resource', 'resource.url', { resourceRef: resourceRef }, options).then(function(issue) {
+            assertCurrent();
+            if (!window.fetch || typeof window.fetch !== 'function') {
+              throw makeError('resource_not_available', 'Web resource is not available.');
+            }
+            return window.fetch(issue.url, {
+              signal: signal,
+              method: 'GET',
+              cache: 'no-store',
+              credentials: 'omit'
+            }).then(function(response) {
+              assertCurrent();
+              if (!response || !response.ok || typeof response.arrayBuffer !== 'function') {
+                throw makeError('resource_not_available', 'Web resource is not available.');
+              }
+              return response.arrayBuffer().then(function(buffer) {
+                assertCurrent();
+                return buffer;
+              }, function() {
+                throw makeError('resource_not_available', 'Web resource is not available.');
+              });
+            }, function() {
+              throw makeError('resource_not_available', 'Web resource is not available.');
+            });
+          }).catch(function(error) {
+            assertCurrent();
+            throw error;
+          });
+        }, options);
+      });
+    });
+  }
+  function withResourceTransfer(action) {
+    return new Promise(function(resolve, reject) {
+      assertActive();
+      if (resourceTransfers.size >= WEBUI_PENDING_LIMIT) {
+        throw makeError('rate_limited', 'WebUI resource transfer budget exceeded.');
+      }
+      var transfer = { controller: new AbortController(), reject: reject };
+      resourceTransfers.add(transfer);
+      function assertCurrent() {
+        assertActive();
+        if (!resourceTransfers.has(transfer)) {
+          throw makeError('cancelled', 'WebUI resource transfer is no longer active.');
+        }
+      }
+      Promise.resolve().then(function() {
+        assertCurrent();
+        return action(transfer.controller.signal, assertCurrent);
+      }).then(function(result) {
+        assertCurrent();
+        return result;
+      }).then(function(result) {
+        resourceTransfers.delete(transfer);
+        resolve(result);
+      }, function(error) {
+        resourceTransfers.delete(transfer);
+        reject(error);
+      });
+    });
+  }
+  function cancelResourceTransfers(code, message) {
+    var failure;
+    resourceTransfers.forEach(function(transfer) {
+      transfer.reject(makeError(code, message));
+      try { transfer.controller.abort(); }
+      catch (error) { failure = failure || { error: error }; }
+    });
+    resourceTransfers.clear();
+    if (failure) { throw failure.error; }
+  }
+  function uploadBodyDetails(resource) {
+    if (typeof Blob !== 'undefined' && resource instanceof Blob) {
+      return { byteLength: resource.size, mime: resource.type ? String(resource.type) : '' };
+    }
+    if (typeof ArrayBuffer !== 'undefined' && resource instanceof ArrayBuffer) {
+      return { byteLength: resource.byteLength, mime: '' };
+    }
+    if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(resource)) {
+      return { byteLength: resource.byteLength, mime: '' };
+    }
+    return null;
+  }
+  function normalizeUploadMime(value) {
+    var mime = value ? String(value) : '';
+    if (!mime) { mime = 'application/octet-stream'; }
+    if (mime.length > __NEXUS_WEBUI_MIME_MAX_LENGTH__ || mime.indexOf('/') < 0 || mime.indexOf('\0') >= 0 || mime.indexOf('\r') >= 0 || mime.indexOf('\n') >= 0) {
+      throw makeError('invalid_params', 'Web resource upload mime is invalid.');
+    }
+    return mime;
+  }
+  function normalizeUploadBody(resource, options) {
+    options = options && typeof options === 'object' ? options : {};
+    var details = uploadBodyDetails(resource);
+    if (!details || !Number.isFinite(details.byteLength) || details.byteLength <= 0) {
+      throw makeError('invalid_params', 'Web resource upload body is invalid.');
+    }
+    if (details.byteLength > __NEXUS_RESOURCE_UPLOAD_MAX_BYTES__) {
+      throw makeError('resource_not_available', 'Web resource is not available.');
+    }
+    var requestedMime = options.mime !== undefined && options.mime !== null ? String(options.mime) : '';
+    return {
+      body: resource,
+      byteLength: details.byteLength,
+      mime: normalizeUploadMime(requestedMime || details.mime)
+    };
+  }
+  function uploadBodyForPost(upload) {
+    var body = upload.body;
+    if (typeof Blob !== 'undefined' && body instanceof Blob) {
+      if (typeof body.arrayBuffer !== 'function') {
+        throw makeError('resource_not_available', 'Web resource is not available.');
+      }
+      return Promise.resolve(body.arrayBuffer()).then(function(buffer) {
+        if (!buffer || typeof buffer.byteLength !== 'number' || buffer.byteLength !== upload.byteLength) {
+          throw makeError('resource_not_available', 'Web resource is not available.');
+        }
+        return buffer;
+      }, function() {
+        throw makeError('resource_not_available', 'Web resource is not available.');
+      });
+    }
+    return Promise.resolve(body);
+  }
+  function resourceUpload(resource, options) {
+    return withResourceUpload(resource, options);
+  }
+  function withResourceUpload(resource, options, onUploaded) {
+    var upload;
+    try {
+      upload = normalizeUploadBody(resource, options);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    return withActive(function() {
+      return withResourceTransfer(function(signal, assertCurrent) {
+        return uploadBodyForPost(upload).then(function(postBody) {
+          assertCurrent();
+          return request('resource', 'resource.upload', {
+            byteLength: upload.byteLength,
+            mime: upload.mime
+          }, options).then(function(issue) {
+            assertCurrent();
+            if (!window.fetch || typeof window.fetch !== 'function') {
+              throw makeError('resource_not_available', 'Web resource is not available.');
+            }
+            return window.fetch(issue.uploadUrl, {
+              signal: signal,
+              method: 'POST',
+              body: postBody,
+              headers: { 'Content-Type': upload.mime },
+              cache: 'no-store',
+              credentials: 'omit'
+            }).then(function(response) {
+              assertCurrent();
+              if (!response || !response.ok) {
+                throw makeError('resource_not_available', 'Web resource is not available.');
+              }
+              return onUploaded ? onUploaded(issue) : issue;
+            }, function() {
+              throw makeError('resource_not_available', 'Web resource is not available.');
+            });
+          });
+        });
+      });
+    });
+  }
+  function ensureResourceOperationsReady() {
+    assertActive();
+    if (reconnectPromise) {
+      return reconnectPromise.then(ensureResourceOperationsReady);
+    }
+    if (!resourceCompletedSubscriptionPromise) {
+      resourceCompletedSubscriptionPromise = eventOn('nexus.resource.completed', onResourceOperationCompleted).catch(function(error) {
+        resourceCompletedSubscriptionPromise = null;
+        throw error;
+      });
+    }
+    return resourceCompletedSubscriptionPromise;
+  }
+  function forgetEarlyResourceOwner(entry) {
+    earlyResourceCompletions.forEach(function(cached, id) {
+      cached.owners.delete(entry);
+      if (!cached.owners.size) {
+        earlyResourceCompletions.delete(id);
+        earlyResourceCompletionBytes -= cached.bytes;
+      }
+    });
+  }
+  function releaseResourceReservation(entry, result, error) {
+    if (!resourceOperationReservations.delete(entry)) { return; }
+    if (entry.operationId && resourceOperationPending.get(entry.operationId) === entry) {
+      resourceOperationPending.delete(entry.operationId);
+    }
+    forgetEarlyResourceOwner(entry);
+    if (error) { entry.reject(error); }
+    else { entry.resolve(result); }
+  }
+  function onResourceOperationCompleted(payload) {
+    if (disposed) { return; }
+    payload = payload && typeof payload === 'object' ? payload : {};
+    var operationId = String(payload.operationId || '');
+    if (!operationId) { return; }
+    var result = { operationId: operationId, result: payload.result === undefined ? null : payload.result };
+    var entry = resourceOperationPending.get(operationId);
+    if (entry) { releaseResourceReservation(entry, result); return; }
+    if (earlyResourceCompletions.has(operationId)) { return; }
+    var owners = new Set();
+    var now = pageTimestampMs();
+    resourceOperationReservations.forEach(function(candidate) {
+      if (candidate.starting && now < candidate.deadline) { owners.add(candidate); }
+    });
+    if (!owners.size) { return; }
+    var bytes = unescape(encodeURIComponent(JSON.stringify(result))).length;
+    if (earlyResourceCompletions.size >= WEBUI_PENDING_LIMIT ||
+        earlyResourceCompletionBytes + bytes > 256 * 1024) { failCommunication(); return; }
+    earlyResourceCompletions.set(operationId, { result: result, owners: owners, bytes: bytes });
+    earlyResourceCompletionBytes += bytes;
+  }
+  function bindResourceOperation(entry, issue) {
+    assertActive();
+    if (!resourceOperationReservations.has(entry)) { return; }
+    if (issue && typeof issue === 'object' && issue.busy === true) {
+      throw makeError(String(issue.code || 'operation_busy'), 'WebUI resource operation is busy.', issue);
+    }
+    var id = issue && typeof issue === 'object' ? String(issue.operationId || '') : '';
+    if (!id || resourceOperationPending.has(id)) {
+      throw makeError('invalid_message', 'WebUI resource operation response has an invalid operation id.');
+    }
+    entry.operationId = id;
+    entry.starting = false;
+    resourceOperationPending.set(id, entry);
+    var early = earlyResourceCompletions.get(id);
+    var completed = early && early.owners.has(entry);
+    forgetEarlyResourceOwner(entry);
+    if (completed) { releaseResourceReservation(entry, early.result); }
+  }
+  function cancelLateResourceOperation(issue) {
+    if (issue && issue.busy === true) { return; }
+    var id = issue && issue.operationId;
+    if (typeof id !== 'string' || !id || resourceOperationPending.has(id)) {
+      failCommunication('resource_operation_id');
+      return;
+    }
+    // Several responses can arrive in one turn. Share the transport's final
+    // slot rather than flooding it with cancellation requests.
+    if (!lateResourceCleanup) { lateResourceCleanup = { tail: Promise.resolve(), pending: 0 }; }
+    var cleanup = lateResourceCleanup;
+    cleanup.pending += 1;
+    cleanup.tail = cleanup.tail.then(function() {
+      if (cleanup !== lateResourceCleanup) { return; }
+      return resourceCancelOperation(id).then(function(result) {
+        if (!result || result.cancelled !== true) { failCommunication('resource_cancel'); }
+      });
+    }).catch(function() {
+      if (cleanup === lateResourceCleanup) { failCommunication('resource_cancel'); }
+    }).finally(function() { cleanup.pending -= 1; });
+  }
+  function startResourceOperation(method, payload, options) {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    var cleanupCount = lateResourceCleanup ? lateResourceCleanup.pending : 0;
+    if (resourceOperationReservations.size + cleanupCount >= WEBUI_PENDING_LIMIT) {
+      return Promise.reject(makeError('rate_limited', 'WebUI resource operation budget exceeded.'));
+    }
+    var fields;
+    try {
+      var encodedFields = encode(payload && typeof payload === 'object' ? payload : {});
+      if (encodedFields.length > 43692 || atob(encodedFields).length > 32768) {
+        throw makeError('invalid_message', 'WebUI file request exceeds its JSON budget.');
+      }
+      fields = decode(encodedFields);
+    } catch (error) { return Promise.reject(error); }
+    var entry = { operationId: '', starting: false, deadline: 0 };
+    var completion = new Promise(function(resolve, reject) { entry.resolve = resolve; entry.reject = reject; });
+    resourceOperationReservations.add(entry);
+    withActive(function() {
+      return ensureResourceOperationsReady();
+    }).then(function() {
+      assertActive();
+      if (!resourceOperationReservations.has(entry)) { return; }
+      return request('resource', method, fields, options, function(deadline) {
+        entry.starting = true;
+        entry.deadline = deadline;
+      }, function(issue) { bindResourceOperation(entry, issue); }, { onLateResult: cancelLateResourceOperation });
+    }).catch(function(error) { releaseResourceReservation(entry, null, error); });
+    return completion.then(currentResult);
+  }
+  function startResourceSelection(method, options) {
+    try {
+      var { timeoutMs, retryAttempts, ...fields } = options && typeof options === 'object' ? options : {};
+      return startResourceOperation(method, fields, { timeoutMs: timeoutMs });
+    } catch (error) { return Promise.reject(error); }
+  }
+  function resourcePickFiles(options) {
+    return startResourceSelection('resource.pickFiles', options);
+  }
+  function resourceImportDirectory(options) {
+    return startResourceSelection('resource.importDirectory', options);
+  }
+  function resourcePickSaveTarget(options) {
+    return startResourceSelection('resource.pickSaveTarget', options);
+  }
+  function resourcePickSaveDirectory(options) {
+    return startResourceSelection('resource.pickSaveDirectory', options);
+  }
+  function resourceCommitSaveResource(item, options) {
+    return startResourceOperation('resource.commitSaveResource', item, options);
+  }
+  function resourceCommitSaveResources(payload, options) {
+    return startResourceOperation('resource.commitSaveResources', payload, options);
+  }
+  function resourceCancelOperation(operationId, options) {
+    var id = String(operationId || '');
+    function finishCancellation(result) {
+      if (result && result.cancelled === true) {
+        var entry = resourceOperationPending.get(id);
+        if (entry) {
+          releaseResourceReservation(entry, null, makeError('cancelled', 'WebUI resource operation was cancelled.'));
+        }
+      }
+    }
+    return request('resource', 'resource.cancelOperation', { operationId: id }, options, null, finishCancellation,
+      { kind: 'ordered', key: 'finish_resource', latency: 'end', onLateResult: finishCancellation });
+  }
+  function resourceReportImport(records) {
+    return withActive(function() {
+      return request('resource', 'resource.reportImport', {
+        records: Array.isArray(records) ? records : []
+      }, {});
+    });
+  }
+  function rejectAllResourceOperations(code, message) {
+    lateResourceCleanup = null;
+    resourceOperationReservations.forEach(function(entry) {
+      releaseResourceReservation(entry, null, makeError(code, message));
+    });
+    earlyResourceCompletions.clear();
+    earlyResourceCompletionBytes = 0;
+  }
+  function pageTimestampMs() {
+    if (window.performance && typeof window.performance.now === 'function') {
+      var now = Number(window.performance.now());
+      if (Number.isFinite(now) && now >= 0) { return now; }
+    }
+    return Date.now();
+  }
+  function vector3(value, label) {
+    if (!Array.isArray(value) || value.length !== 3) {
+      throw makeError('invalid_params', 'WebUI transform ' + label + ' must be a 3D vector.');
+    }
+    return value.map(function(item) {
+      var number = Number(item);
+      if (!Number.isFinite(number)) {
+        throw makeError('invalid_params', 'WebUI transform ' + label + ' contains a non-finite value.');
+      }
+      return number;
+    });
+  }
+  function normalizeTransformTarget(value) {
+    value = value && typeof value === 'object' ? value : {};
+    var targetId = String(value.targetId || '');
+    var propertyPath = String(value.propertyPath || '');
+    if (!targetId || !propertyPath) {
+      throw makeError('invalid_params', 'WebUI transform target requires targetId and propertyPath.');
+    }
+    return { targetId: targetId, propertyPath: propertyPath };
+  }
+  function normalizeTransformTargets(targets) {
+    if (!Array.isArray(targets) || !targets.length) {
+      throw makeError('invalid_params', 'WebUI transform targets must be a non-empty array.');
+    }
+    if (targets.length > TRANSFORM_MAX_TARGETS) {
+      throw makeError('payload_too_large', 'WebUI transform has too many targets.');
+    }
+    var seen = {};
+    return targets.map(function(target) {
+      var normalized = normalizeTransformTarget(target);
+      var key = transformLockKey(normalized.targetId, normalized.propertyPath);
+      if (seen[key]) {
+        throw makeError('invalid_params', 'WebUI transform targets must be unique.');
+      }
+      seen[key] = true;
+      return normalized;
+    });
+  }
+  function normalizeTransformUpdate(value) {
+    value = value && typeof value === 'object' ? value : {};
+    var target = normalizeTransformTarget(value);
+    return {
+      targetId: target.targetId,
+      propertyPath: target.propertyPath,
+      value: vector3(value.value, 'value')
+    };
+  }
+  function normalizeTransformUpdates(updates) {
+    if (!Array.isArray(updates) || !updates.length) {
+      throw makeError('invalid_params', 'WebUI transform updates must be a non-empty array.');
+    }
+    if (updates.length > TRANSFORM_MAX_TARGETS) {
+      throw makeError('payload_too_large', 'WebUI transform has too many updates.');
+    }
+    var seen = {};
+    return updates.map(function(update) {
+      var normalized = normalizeTransformUpdate(update);
+      var key = transformTargetKey(normalized.targetId, normalized.propertyPath);
+      if (seen[key]) {
+        throw makeError('invalid_params', 'WebUI transform updates must be unique.');
+      }
+      seen[key] = true;
+      return normalized;
+    });
+  }
+  function transformTargetKey(targetId, propertyPath) {
+    return String(targetId || '') + '\u0000' + String(propertyPath || '');
+  }
+  function transformLockKey(targetId, propertyPath) {
+    var channel = propertyPath === 'rotation' || propertyPath === 'rotation_euler' ? 'rotation' : propertyPath;
+    return transformTargetKey(targetId, channel);
+  }
+  function requireUpdatesWithinTargets(updates, targets) {
+    var allowed = {};
+    targets.forEach(function(target) {
+      allowed[transformTargetKey(target.targetId, target.propertyPath)] = true;
+    });
+    updates.forEach(function(update) {
+      if (!allowed[transformTargetKey(update.targetId, update.propertyPath)]) {
+        throw makeError('invalid_params', 'WebUI transform update target is not part of the active interaction.');
+      }
+    });
+  }
+  function requireFinalUpdatesCoverTargets(updates, targets) {
+    requireUpdatesWithinTargets(updates, targets);
+    if (updates.length !== targets.length) {
+      throw makeError('invalid_params', 'WebUI transform final values must cover every target.');
+    }
+  }
+  function requireTransformPayloadFits(method, payload) {
+    // Budget the full UTF-8 envelope, including room for the generated request
+    // identity. Snapshots reserve finalization metadata before replacing values.
+    var message = {
+      protocolVersion: config.protocolVersion, messageType: 'request',
+      requestId: 'req_' + 'x'.repeat(60), sessionId: config.sessionId,
+      documentId: config.documentId, channel: 'interaction', method: method, payload: payload
+    };
+    if (unescape(encodeURIComponent(JSON.stringify(message))).length > TRANSFORM_MAX_JSON_BYTES) {
+      throw makeError('payload_too_large', 'WebUI transform snapshot is too large.');
+    }
+  }
+  function mergeTransformUpdates(previous, updates, targets, interactionId) {
+    var normalized = normalizeTransformUpdates(updates);
+    requireUpdatesWithinTargets(normalized, targets);
+    var values = new Map();
+    (previous || []).concat(normalized).forEach(function(update) {
+      values.set(transformTargetKey(update.targetId, update.propertyPath), update);
+    });
+    var snapshot = targets.map(function(target) {
+      return values.get(transformTargetKey(target.targetId, target.propertyPath));
+    }).filter(function(update) { return update !== undefined; });
+    requireTransformPayloadFits('interaction.transform.end', {
+      interactionId: interactionId, seq: Number.MAX_SAFE_INTEGER,
+      pageTimestampMs: Number.MAX_VALUE, updates: snapshot
+    });
+    return snapshot;
+  }
+  function retainTransformSuppression(targets) {
+    targets.forEach(function(target) {
+      var key = transformTargetKey(target.targetId, target.propertyPath);
+      transformSuppressionCounts.set(key, (transformSuppressionCounts.get(key) || 0) + 1);
+    });
+  }
+  function releaseTransformSuppression(targets) {
+    targets.forEach(function(target) {
+      var key = transformTargetKey(target.targetId, target.propertyPath);
+      var count = Math.max(0, (transformSuppressionCounts.get(key) || 0) - 1);
+      if (count > 0) { transformSuppressionCounts.set(key, count); }
+      else { transformSuppressionCounts.delete(key); }
+    });
+  }
+  function transformIsSuppressed(targetId, propertyPath) {
+    return transformSuppressionCounts.has(transformTargetKey(targetId, propertyPath));
+  }
+  function rememberTransformHandle(handle) {
+    assertActive();
+    activeTransformHandles.set(handle.interactionId, handle);
+    handle.__suppressionActive = true;
+    retainTransformSuppression(handle.targets);
+  }
+  function forgetTransformHandle(handle) {
+    if (handle.__reconcileTimer !== null && handle.__reconcileTimer !== undefined) {
+      window.clearTimeout(handle.__reconcileTimer);
+      handle.__reconcileTimer = null;
+    }
+    if (handle.__suppressionActive) {
+      handle.__suppressionActive = false;
+      releaseTransformSuppression(handle.targets);
+    }
+    if (activeTransformHandles.get(handle.interactionId) === handle) {
+      activeTransformHandles.delete(handle.interactionId);
+    }
+  }
+  function releaseAfterAuthoritativeSnapshot(handle) {
+    assertActive();
+    handle.__reconcilePending = true;
+    handle.__reconcileTimer = window.setTimeout(function() {
+      forgetTransformHandle(handle);
+    }, 250);
+  }
+  function transformSnapshotField(propertyPath) {
+    if (propertyPath === 'rotation_euler') { return 'rotation'; }
+    if (propertyPath === 'rotation') { return 'rotationEffective'; }
+    return propertyPath;
+  }
+  function snapshotObjectContainsTransformTarget(item, target) {
+    if (!item || typeof item !== 'object') { return false; }
+    if (String(item.id || '') !== target.targetId) { return false; }
+    return Object.prototype.hasOwnProperty.call(item, transformSnapshotField(target.propertyPath));
+  }
+  function snapshotContainsTransformTarget(snapshot, target) {
+    if (!snapshot || typeof snapshot !== 'object') { return false; }
+    if (snapshotObjectContainsTransformTarget(snapshot.item, target)) { return true; }
+    var items = Array.isArray(snapshot.items) ? snapshot.items : [];
+    for (var i = 0; i < items.length; i += 1) {
+      if (snapshotObjectContainsTransformTarget(items[i], target)) { return true; }
+    }
+    return false;
+  }
+  function snapshotContainsTransformTargets(snapshot, targets) {
+    for (var i = 0; i < targets.length; i += 1) {
+      if (!snapshotContainsTransformTarget(snapshot, targets[i])) { return false; }
+    }
+    return true;
+  }
+  function settleTransformReconciles(snapshot) {
+    activeTransformHandles.forEach(function(handle) {
+      if (handle && handle.__reconcilePending && snapshotContainsTransformTargets(snapshot, handle.targets)) {
+        forgetTransformHandle(handle);
+      }
+    });
+  }

@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";import{t as e}from"./errorUtil-BJ1t_EF0.js";function showNexusStartupError(t,n=`节点编辑器启动失败`){let r=document.querySelector(`#nexus-window > #splash-loader`);r&&(r.id=`nexus-startup-error`,r.textContent=`${n}：${e(t)||String(t)}`)}export{showNexusStartupError as t};

@@ -1,0 +1,4 @@
+#pragma once
+namespace nexus_web_helper {
+inline constexpr char kPageTranslationScript[] = R"nexus_translate(@PAGE_TRANSLATION_SCRIPT@)nexus_translate";
+}

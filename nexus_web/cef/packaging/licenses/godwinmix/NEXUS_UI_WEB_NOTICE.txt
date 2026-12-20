@@ -1,0 +1,23 @@
+Nexus UI Web Runtime Notice
+Copyright (C) 2026 ACGGIT
+SPDX-License-Identifier: Apache-2.0
+
+ACGGIT licenses its own runtime code under Apache-2.0. The license is
+included in NEXUS_UI_WEB_APACHE-2.0.txt.
+
+This macOS arm64 runtime uses the GodwinMix precompiled distribution of CEF
+154.0.34 with Chromium 154.0.8037.98. CEF, Chromium and their third-party
+components retain their original terms in LICENSE.txt and CREDITS.html.
+See GODWINMIX_CEF_NOTICE_zh.md and GODWINMIX_CEF_NOTICE_en.md.
+
+The adjacent source archives contain the CEF build driver and patches,
+Chromium's matching FFmpeg source and platform configurations, and the
+GodwinMix distribution's build scripts. Use the build instructions in the
+GodwinMix source archive with the exact CEF and Chromium revisions below.
+The FFmpeg entry in CREDITS.html identifies its license.
+
+GodwinMix release: https://github.com/psmux/godwinmix-cef/releases/tag/cef-154.0.34
+GodwinMix build scripts: https://github.com/psmux/godwinmix-cef/tree/acfb55b74f6b6b9212a94a59d201127cf32390a2
+CEF: https://github.com/chromiumembedded/cef/tree/14c5a089e8452874cb1a556dc3fde26ed2d87723
+Chromium: https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/
+FFmpeg: https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/a06d51a20a28f980b2ddc6b7d73d69b2d29bf323/

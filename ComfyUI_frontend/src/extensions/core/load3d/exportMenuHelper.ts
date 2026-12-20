@@ -1,0 +1,58 @@
+import { exportLoad3dModel } from '@/extensions/core/load3d/load3dHost'
+import { t } from '@/i18n'
+import type { IContextMenuValue } from '@/lib/litegraph/src/types/contextMenu'
+import { useToast } from '@/components/ui/toast/toastStore'
+import type Load3d from '@comfyorg/viewport3d/load3d/Load3d'
+import { LiteGraph } from '@/lib/litegraph/src/litegraph'
+
+const EXPORT_FORMATS = [
+  { label: 'GLB', value: 'glb' },
+  { label: 'OBJ', value: 'obj' },
+  { label: 'STL', value: 'stl' },
+  { label: 'FBX', value: 'fbx' }
+] as const
+
+/**
+ * Creates export menu items for a 3D node using the new extension API.
+ * Returns an array of context menu items including a separator and export submenu.
+ */
+export function createExportMenuItems(
+  load3d: Load3d
+): (IContextMenuValue | null)[] {
+  return [
+    null,
+    {
+      content: 'Save',
+      has_submenu: true,
+      callback: (_value, _options, event, prev_menu) => {
+        const submenuOptions: IContextMenuValue[] = EXPORT_FORMATS.map(
+          (format) => ({
+            content: format.label,
+            callback: () => {
+              void (async () => {
+                if (await exportLoad3dModel(load3d, format.value)) {
+                  useToast().success(
+                    t('toastMessages.exportSuccess', {
+                      format: format.label
+                    })
+                  )
+                } else {
+                  useToast().warning(
+                    t('toastMessages.failedToExportModel', {
+                      format: format.label
+                    })
+                  )
+                }
+              })()
+            }
+          })
+        )
+
+        new LiteGraph.ContextMenu(submenuOptions, {
+          event,
+          parentMenu: prev_menu
+        })
+      }
+    }
+  ]
+}

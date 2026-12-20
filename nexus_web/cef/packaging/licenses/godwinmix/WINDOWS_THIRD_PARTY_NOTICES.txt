@@ -1,0 +1,31 @@
+Nexus UI Web Windows Runtime Third-Party Notices
+
+This Windows x64 runtime includes files from the GodwinMix CEF 154.0.34
+distribution with Chromium 154.0.8037.98. WINDOWS_RUNTIME_COMPONENTS.json
+records the distribution URL and SHA-256, and the original paths, sizes,
+hashes and signature status of the audited binaries and resources. The
+CEF bootstrap.exe is distributed unchanged as NexusWebUIRuntime.exe.
+
+CEF, Chromium, SwiftShader and the Vulkan loader retain their upstream
+terms. Their license texts and credits are in LICENSE.txt and CREDITS.html.
+The CEF package supplies vk_swiftshader.dll, vk_swiftshader_icd.json and
+vulkan-1.dll, together with Chromium resources and localization files.
+
+Microsoft Direct3D HLSL Compiler
+
+d3dcompiler_47.dll, version 10.0.28000.2114, is signed by Microsoft
+Corporation. Microsoft's applicable Windows SDK terms govern this file.
+Microsoft documents application-local redistribution at
+https://learn.microsoft.com/en-us/windows/win32/directx-sdk--august-2009-
+
+DirectX Shader Compiler and DirectX IL
+
+dxcompiler.dll is version 1.9.2607.0. dxil.dll is version 1.8.2505.32
+and is signed by Microsoft Corporation. Both come from the same CEF
+distribution. Their license and third-party notices are reproduced in
+DIRECTX_SHADER_COMPILER_LICENSE.txt and
+DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt. These texts match both
+the DXC revision selected by Dawn and the revision identified by DXIL.
+
+DXC: https://github.com/microsoft/DirectXShaderCompiler/tree/942eeceb8500349a51ff0c8c1e2670050a0777a9
+DXIL: https://github.com/microsoft/DirectXShaderCompiler/tree/b106a961d09221b3c5bdb37be45b679257da08b8

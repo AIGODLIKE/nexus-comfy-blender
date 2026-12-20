@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "incremental": false,
+    "noEmit": false
+  },
+  "include": ["src/**/*.ts", "global.d.ts"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.vue",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
+}

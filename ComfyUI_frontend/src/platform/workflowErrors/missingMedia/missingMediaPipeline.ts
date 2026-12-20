@@ -1,0 +1,90 @@
+import { st } from '@/i18n'
+import type { LGraph } from '@/lib/litegraph/src/litegraph'
+import {
+  isMissingMediaCandidateActive,
+  isMissingMediaCandidateScopeActive,
+  scanAllMediaCandidates,
+  verifyMediaCandidates
+} from '@/platform/workflowErrors/missingMedia/missingMediaScan'
+import { useMissingMediaStore } from '@/platform/workflowErrors/missingMedia/missingMediaStore'
+import type { MissingMediaCandidate } from '@/platform/workflowErrors/missingMedia/types'
+import { useToast } from '@/components/ui/toast/toastStore'
+import { updatePendingWarnings } from '@/platform/workflow/core/utils/pendingWarnings'
+import type { ComfyWorkflow } from '@/platform/workflow/management/stores/comfyWorkflow'
+import { useExecutionErrorStore } from '@/stores/executionErrorStore'
+import { useWorkspaceStore } from '@/stores/workspaceStore'
+
+interface RunMissingMediaPipelineOptions {
+  rootGraph: LGraph
+  silent?: boolean
+  onVerified?: (candidates: MissingMediaCandidate[]) => void
+}
+
+function cacheMediaCandidates(
+  wf: Pick<ComfyWorkflow, 'pendingWarnings'> | null | undefined,
+  confirmed: MissingMediaCandidate[]
+) {
+  if (!wf) return
+  updatePendingWarnings(wf, {
+    missingMediaCandidates: confirmed
+  })
+}
+
+export async function runMissingMediaPipeline({
+  rootGraph,
+  silent = false,
+  onVerified
+}: RunMissingMediaPipelineOptions): Promise<void> {
+  const missingMediaStore = useMissingMediaStore()
+  const controller = missingMediaStore.createVerificationAbortController()
+  const activeWf = useWorkspaceStore().workflow.activeWorkflow
+  const allCandidates = scanAllMediaCandidates(rootGraph)
+  const candidates = allCandidates.filter((candidate) =>
+    isMissingMediaCandidateScopeActive(rootGraph, candidate)
+  )
+
+  if (!candidates.length) {
+    useExecutionErrorStore().surfaceMissingMedia([], { silent })
+    cacheMediaCandidates(activeWf, [])
+    onVerified?.([])
+    return
+  }
+
+  const pending = candidates.some((c) => c.isMissing === undefined)
+  if (pending) {
+    const confirmed = candidates.filter((candidate) =>
+      isMissingMediaCandidateActive(rootGraph, candidate)
+    )
+    useExecutionErrorStore().surfaceMissingMedia(confirmed, { silent: true })
+    cacheMediaCandidates(activeWf, confirmed)
+    void verifyMediaCandidates(candidates, { signal: controller.signal })
+      .then(() => {
+        if (controller.signal.aborted) return
+        const confirmed = candidates.filter((candidate) =>
+          isMissingMediaCandidateActive(rootGraph, candidate)
+        )
+        useExecutionErrorStore().surfaceMissingMedia(confirmed, { silent })
+        cacheMediaCandidates(activeWf, confirmed)
+        onVerified?.(
+          candidates.filter((candidate) =>
+            isMissingMediaCandidateScopeActive(rootGraph, candidate)
+          )
+        )
+      })
+      .catch((err) => {
+        console.warn('[Missing Media Pipeline] Asset verification failed:', err)
+        useToast().warning(
+          st(
+            'toastMessages.missingMediaVerificationFailed',
+            'Failed to verify missing media. Some inputs may not be shown in the Issues tab.'
+          ),
+          { duration: 5000 }
+        )
+      })
+  } else {
+    const confirmed = candidates.filter((c) => c.isMissing === true)
+    useExecutionErrorStore().surfaceMissingMedia(confirmed, { silent })
+    cacheMediaCandidates(activeWf, confirmed)
+    onVerified?.(candidates)
+  }
+}

@@ -1,0 +1,24 @@
+<template>
+  <div
+    class="m-auto w-[min(90vw,42rem)] rounded-2xl bg-background/80 p-8 backdrop-blur-sm"
+  >
+    <WaveAudioPlayer
+      :src="mediaSrc"
+      variant="expanded"
+      :height="120"
+      :bar-count="80"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import WaveAudioPlayer from '@/components/common/WaveAudioPlayer.vue'
+import { useCloudMedia } from '@/nexus/useCloudMedia'
+import type { AugmentedResultItem } from '@/utils/resultItem'
+import { resultItemUrl } from '@/utils/resultItemUrl'
+
+const { result } = defineProps<{
+  result: AugmentedResultItem
+}>()
+const mediaSrc = useCloudMedia(() => resultItemUrl(result))
+</script>

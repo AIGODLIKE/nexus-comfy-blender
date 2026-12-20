@@ -1,0 +1,20 @@
+name: Source distribution checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - run: python tools/test_release.py
+      - run: python -m unittest tools/test_auth_store.py tools/test_storage.py tools/test_cloud_auth.py tools/test_cloud_operations.py tools/test_cloud_resources.py tools/test_node_catalog.py tools/test_output_tasks.py
+      - run: python tools/check_release.py

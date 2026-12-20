@@ -1,0 +1,155 @@
+  function createUpstream() {
+    var queue = [];
+    var bytes = 0;
+    var available = 0;
+    var availableBytes = 0;
+    var flushTimer = null;
+    var deadlineTimer = null;
+    var deadlineAt = 0;
+    var closed = false;
+    var preferLatest = false;
+    var interactionReserved = false;
+    var interactionKey = '@nexus.interaction';
+    // Four local slots per admitted page give a process bound of 48 slots /
+    // 3 MiB at the native twelve-page admission limit, before any CEF grant.
+    // Once interactions install, one slot belongs to their complete snapshot;
+    // the existing final slot remains available to end/cancel traffic.
+    var localItems = 4;
+    var localBytes = 256 * 1024;
+    function interactionSlots(entries) {
+      return interactionReserved && !entries.some(function(entry) {
+        return entry.kind === 'latest' && entry.key === interactionKey;
+      }) ? 1 : 0;
+    }
+    function remove(entry) {
+      var index = queue.indexOf(entry);
+      if (index < 0) { return false; }
+      bytes -= entry.payload.length;
+      queue.splice(index, 1);
+      return true;
+    }
+    function schedule() {
+      if (closed || flushTimer !== null || !queue.length || !available) { return; }
+      if (!take('ordered').entries.length && !take('latest').entries.length) { return; }
+      flushTimer = window.setTimeout(flush, 0);
+    }
+    function armDeadline() {
+      var earliest = closed || !queue.length ? 0 : queue.reduce(function(value, entry) {
+        return Math.min(value, entry.at + 5000, entry.businessDeadline || Infinity);
+      }, Infinity);
+      if (deadlineTimer !== null && deadlineAt === earliest) { return; }
+      if (deadlineTimer !== null) { window.clearTimeout(deadlineTimer); deadlineTimer = null; }
+      deadlineAt = earliest;
+      if (earliest) { deadlineTimer = window.setTimeout(checkDeadline, Math.max(1, earliest - pageTimestampMs())); }
+    }
+    function checkDeadline() {
+      if (deadlineTimer !== null) { window.clearTimeout(deadlineTimer); }
+      deadlineTimer = null; deadlineAt = 0;
+      if (closed) { return; }
+      var now = pageTimestampMs();
+      queue.slice().forEach(function(entry) {
+        if (now - entry.at < 5000 && now < (entry.businessDeadline || Infinity)) { return; }
+        if (entry.expire) { entry.expire(); }
+        else { failCommunication('queue_timeout'); }
+      });
+      armDeadline();
+    }
+    function take(kind) {
+      var selected = [];
+      var size = 0;
+      var limit = available - (kind === 'latest' ? 1 : 0);
+      for (var index = 0; index < queue.length && selected.length < Math.min(16, limit); index += 1) {
+        var entry = queue[index];
+        if (entry.kind !== kind) { continue; }
+        if (kind === 'latest' && queue.slice(0, index).some(function(prior) {
+          return prior.kind === 'ordered' && prior.key === entry.key;
+        })) { continue; }
+        if (entry.held || size + entry.payload.length > Math.min(65536, availableBytes) ||
+            (kind === 'ordered' && selected.length + 1 === available && entry.latency !== 'end')) { break; }
+        selected.push(entry);
+        size += entry.payload.length;
+      }
+      return { entries: selected, bytes: size };
+    }
+    function flush() {
+      flushTimer = null;
+      if (closed) { return; }
+      checkDeadline();
+      if (closed || !available) { return; }
+      var kind = preferLatest ? 'latest' : 'ordered';
+      var batch = take(kind);
+      if (!batch.entries.length) { kind = kind === 'ordered' ? 'latest' : 'ordered'; batch = take(kind); }
+      if (!batch.entries.length) { return; }
+      var accepted = false;
+      try {
+        accepted = window.nexusWebUIPostMessage(kind, batch.entries.map(function(entry) {
+          return [entry.payload, entry.key, entry.latency];
+        })) === true;
+      } catch (error) { accepted = false; }
+      if (!accepted) { failCommunication('submit'); return; }
+      batch.entries.forEach(function(entry) { remove(entry); entry.payload = ''; });
+      available -= batch.entries.length;
+      availableBytes -= batch.bytes;
+      preferLatest = kind === 'ordered';
+      armDeadline();
+      schedule();
+    }
+    function validPhase(payload, kind, key, latency) {
+      if (['none', 'begin', 'renew', 'end'].indexOf(latency) < 0) { return false; }
+      if (latency !== 'none' && !key) { return false; }
+      if (latency === 'renew' && kind !== 'latest') { return false; }
+      if ((latency === 'begin' || latency === 'end') && kind !== 'ordered') { return false; }
+      return Boolean(payload) || latency === 'end';
+    }
+    function validEntry(payload, kind, key, latency) {
+      return typeof payload === 'string' && payload.length <= 63 * 1024 &&
+        (kind === 'ordered' || kind === 'latest') && unescape(encodeURIComponent(key)).length <= 128 &&
+        key.indexOf('\u0000') < 0 && (kind !== 'latest' || Boolean(key)) && validPhase(payload, kind, key, latency);
+    }
+    function admit(payload, kind, key, latency, held) {
+      assertActive();
+      if (typeof window.nexusWebUIPostMessage !== 'function') {
+        throw makeError('transport_failed', 'WebUI transport is unavailable.');
+      }
+      kind = String(kind || 'ordered'); key = String(key || ''); latency = String(latency || 'none');
+      if (closed || !validEntry(payload, kind, key, latency)) {
+        throw makeError('invalid_message', 'Invalid or oversized WebUI upstream message.');
+      }
+      var replaced = queue.filter(function(entry) {
+        return entry.kind === 'latest' && entry.key === key && (kind === 'latest' || latency === 'end');
+      });
+      var removedBytes = replaced.reduce(function(value, entry) { return value + entry.payload.length; }, 0);
+      var count = queue.length - replaced.length + 1;
+      var reserved = kind === 'latest' && key === interactionKey ? 0 : interactionSlots(queue.filter(function(entry) {
+        return replaced.indexOf(entry) < 0;
+      }));
+      if (count + reserved > localItems || (latency !== 'end' && count + reserved === localItems) ||
+          bytes - removedBytes + payload.length > localBytes) {
+        throw makeError('rate_limited', 'WebUI upstream queue budget exceeded.');
+      }
+      var at = replaced.length && kind === 'latest' ? replaced[0].at : pageTimestampMs();
+      replaced.forEach(remove);
+      var entry = { payload: payload, kind: kind, key: key, latency: latency, held: Boolean(held), at: at };
+      queue.push(entry); bytes += payload.length;
+      return entry;
+    }
+    function start(entry) { entry.held = false; armDeadline(); schedule(); }
+    function cancel(entry) { var removed = remove(entry); armDeadline(); return removed; }
+    function close() {
+      if (closed) { return; }
+      closed = true;
+      if (flushTimer !== null) { window.clearTimeout(flushTimer); }
+      if (deadlineTimer !== null) { window.clearTimeout(deadlineTimer); }
+      flushTimer = null; deadlineTimer = null; queue.length = 0; bytes = 0;
+    }
+    if (typeof parameters.registerUpstream !== 'function' || parameters.registerUpstream(function(items, size) {
+      if (closed) { return; }
+      available = items; availableBytes = size; schedule();
+    }) !== true) { throw makeError('transport_failed', 'WebUI upstream registration failed.'); }
+    return { admit: admit, start: start, cancel: cancel, dispose: close,
+      reserveInteraction: function() { interactionReserved = true; },
+      normalSpace: function() { return !closed && queue.length + interactionSlots(queue) < localItems - 1; },
+      submit: function(payload, kind, key, latency) { var entry = admit(payload, kind, key, latency, false); start(entry); return entry; } };
+  }
+  var upstream = createUpstream();
+  parameters.upstream = upstream;

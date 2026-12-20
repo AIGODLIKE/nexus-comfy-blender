@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";function isNexusHost(){return typeof window.acquireNexusWebUI==`function`}export{isNexusHost as t};

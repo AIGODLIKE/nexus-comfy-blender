@@ -1,0 +1,274 @@
+  function collect() {
+    scheduled = null;
+    if (disposed) { return; }
+    version += 1;
+    var width = viewportWidth();
+    var height = viewportHeight();
+    var shapes = [];
+    var windows = document.querySelectorAll('[data-nexus-window]');
+    for (var i = 0; i < windows.length && shapes.length < maxShapes; i += 1) {
+      var shape = shapeFor(windows[i]);
+      if (shape) { shapes.push(shape); }
+    }
+    if (!shapes.length) { shapes.push({ kind: 'rect', x: 0, y: 0, width: width, height: height }); }
+    var dragSnapshotRects = collectDragSnapshotRects();
+    return post({
+      protocolVersion: config.protocolVersion,
+      messageType: 'event',
+      sessionId: config.sessionId,
+      documentId: config.documentId,
+      channel: 'interaction',
+      method: 'interaction.update',
+      layoutGeneration: existingInteraction.__nexusLayoutGeneration(),
+      documentMetrics: { cssWidth: width, cssHeight: height, deviceScaleFactor: window.devicePixelRatio || 1, viewportVersion: version },
+      hitSnapshot: { version: version, surfaceSize: { width: width, height: height }, shapes: shapes },
+      dragSnapshot: {
+        version: version,
+        surfaceSize: { width: width, height: height },
+        dragRects: dragSnapshotRects.dragRects,
+        noDragRects: dragSnapshotRects.noDragRects
+      }
+    });
+  }
+  function schedule() {
+    if (disposed || scheduled !== null) { return; }
+    scheduled = window.requestAnimationFrame(collect);
+  }
+  var dprQuery = null;
+  function onDevicePixelRatioChange() {
+    if (disposed) { return; }
+    watchDevicePixelRatio();
+    schedule();
+  }
+  function addDprQueryListener(query) {
+    if (query && typeof query.addEventListener === 'function') {
+      query.addEventListener('change', onDevicePixelRatioChange);
+    } else if (query && typeof query.addListener === 'function') {
+      query.addListener(onDevicePixelRatioChange);
+    }
+  }
+  function removeDprQueryListener(query) {
+    if (query && typeof query.removeEventListener === 'function') {
+      query.removeEventListener('change', onDevicePixelRatioChange);
+    } else if (query && typeof query.removeListener === 'function') {
+      query.removeListener(onDevicePixelRatioChange);
+    }
+  }
+  function watchDevicePixelRatio() {
+    // A host rescale changes only the device scale: CSS metrics stay put, so
+    // none of the DOM/resize observers fire. Watch the resolution media query
+    // (re-armed per value) so snapshots and deviceScaleFactor stay truthful.
+    if (!window.matchMedia) { return; }
+    removeDprQueryListener(dprQuery);
+    dprQuery = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+    addDprQueryListener(dprQuery);
+  }
+  var mutationObserver = null;
+  var resizeObserver = null;
+  var geometryMotionFrame = null;
+  var geometryMotionTokens = new Map();
+  var snapshotStarted = false;
+  function refreshResizeTargets() {
+    if (disposed || !resizeObserver || !document.documentElement) { return; }
+    resizeObserver.disconnect();
+    var targets = new Set([document.documentElement]);
+    document.querySelectorAll(interactionSelector).forEach(function(element) {
+      targets.add(element);
+      for (var ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        var styles = window.getComputedStyle(ancestor);
+        var overflow = styles ? styles.overflow || 'visible' : 'visible';
+        if (styles && (clipsAxis(styles.overflowX || overflow) || clipsAxis(styles.overflowY || overflow))) {
+          targets.add(ancestor);
+        }
+      }
+    });
+    targets.forEach(function(target) { resizeObserver.observe(target); });
+  }
+  function onDocumentMutation(records) {
+    if (disposed) { return; }
+    validateNativeSelectMenu();
+    pruneGeometryMotionTargets();
+    var resizeTargetsMayHaveChanged = !records || records.some(function(record) {
+      return record.type !== 'characterData';
+    });
+    if (resizeTargetsMayHaveChanged) { refreshResizeTargets(); }
+    schedule();
+  }
+  function targetAffectsInteraction(target) {
+    if (!target || target.nodeType !== 1) { return false; }
+    if (typeof target.matches === 'function' && target.matches(interactionSelector)) { return true; }
+    return typeof target.querySelector === 'function' && Boolean(target.querySelector(interactionSelector));
+  }
+  function pruneGeometryMotionTargets() {
+    geometryMotionTokens.forEach(function(_tokens, target) {
+      if (target.isConnected === false || !targetAffectsInteraction(target)) {
+        geometryMotionTokens.delete(target);
+      }
+    });
+  }
+  function pumpGeometryMotion() {
+    geometryMotionFrame = null;
+    if (disposed) { return; }
+    schedule();
+    if (geometryMotionTokens.size > 0) {
+      geometryMotionFrame = window.requestAnimationFrame(pumpGeometryMotion);
+    }
+  }
+  function geometryMotionKey(event) {
+    var type = String(event && event.type || '');
+    if (type.indexOf('transition') === 0) {
+      return 'transition:' + String(event && event.propertyName || '');
+    }
+    return 'animation:' + String(event && event.animationName || '') + ':' + String(event && event.pseudoElement || '');
+  }
+  function transitionAffectsGeometry(event) {
+    if (String(event && event.type || '').indexOf('transition') !== 0) { return true; }
+    var property = String(event && event.propertyName || '').toLowerCase();
+    return !/^(background(?:-.*)?|border-(?:block|inline|top|right|bottom|left)?-?color|box-shadow|caret-color|color|fill|filter|opacity|outline(?:-.*)?|stroke|text-decoration(?:-.*)?|text-shadow|visibility)$/.test(property);
+  }
+  function onGeometryMotion(event) {
+    if (disposed) { return; }
+    if (String(event && event.pseudoElement || '')) { return; }
+    if (!transitionAffectsGeometry(event)) { return; }
+    if (!targetAffectsInteraction(event && event.target)) { return; }
+    var target = event.target;
+    var tokens = geometryMotionTokens.get(target);
+    if (!tokens) {
+      tokens = new Set();
+      geometryMotionTokens.set(target, tokens);
+    }
+    tokens.add(geometryMotionKey(event));
+    if (geometryMotionFrame === null) {
+      geometryMotionFrame = window.requestAnimationFrame(pumpGeometryMotion);
+    }
+  }
+  function onGeometryMotionEnd(event) {
+    if (disposed) { return; }
+    var target = event && event.target;
+    var tokens = geometryMotionTokens.get(target);
+    if (!tokens) { return; }
+    tokens.delete(geometryMotionKey(event));
+    if (tokens.size === 0) { geometryMotionTokens.delete(target); }
+    schedule();
+  }
+  function onFontGeometryChange() { schedule(); }
+  function disposeSnapshot() {
+    if (disposed) { return; }
+    disposed = true;
+    initializationComplete = null;
+    var failure;
+    function cleanup(action) {
+      try { action(); } catch (error) { failure = failure || {error: error}; }
+    }
+    cleanup(disposeNativeSelectHandling);
+    if (mutationObserver) { cleanup(function() { mutationObserver.disconnect(); }); }
+    if (resizeObserver) { cleanup(function() { resizeObserver.disconnect(); }); }
+    if (scheduled !== null) { cleanup(function() { window.cancelAnimationFrame(scheduled); }); scheduled = null; }
+    if (geometryMotionFrame !== null) {
+      cleanup(function() { window.cancelAnimationFrame(geometryMotionFrame); });
+      geometryMotionFrame = null;
+    }
+    geometryMotionTokens.clear();
+    cleanup(function() { document.removeEventListener('DOMContentLoaded', onDocumentReady); });
+    [['scroll', schedule], ['transitionrun', onGeometryMotion], ['transitionend', onGeometryMotionEnd],
+      ['transitioncancel', onGeometryMotionEnd], ['animationstart', onGeometryMotion],
+      ['animationend', onGeometryMotionEnd], ['animationcancel', onGeometryMotionEnd]].forEach(function(binding) {
+      cleanup(function() { document.removeEventListener(binding[0], binding[1], true); });
+    });
+    if (document.fonts && typeof document.fonts.removeEventListener === 'function') {
+      ['loadingdone', 'loadingerror'].forEach(function(type) {
+        cleanup(function() { document.fonts.removeEventListener(type, onFontGeometryChange); });
+      });
+    }
+    [window, window.visualViewport].forEach(function(target) {
+      if (!target) { return; }
+      ['resize', 'scroll'].forEach(function(type) {
+        cleanup(function() { target.removeEventListener(type, schedule); });
+      });
+    });
+    if (dprQuery) { cleanup(function() { removeDprQueryListener(dprQuery); }); dprQuery = null; }
+    ownedExports.reverse().forEach(function(entry) {
+      cleanup(function() {
+        if (entry.owner[entry.name] === entry.value) { delete entry.owner[entry.name]; }
+      });
+    });
+    ownedExports.length = 0;
+    if (failure) { throw failure.error; }
+  }
+  function dispose() {
+    try { disposeSnapshot(); }
+    finally {
+      if (typeof existingInteraction.__nexusTransformDispose === 'function') {
+        existingInteraction.__nexusTransformDispose();
+      }
+    }
+  }
+  function reportInitialization(success) {
+    if (!initializationComplete) { return; }
+    var complete = initializationComplete;
+    initializationComplete = null;
+    complete(success);
+  }
+  function onDocumentReady() {
+    if (disposed) { return; }
+    try { startSnapshot(); }
+    catch (error) {
+      try { reportInitialization(false); }
+      finally { disposeSnapshot(); }
+    }
+  }
+  function startSnapshot() {
+    if (disposed || snapshotStarted) { return; }
+    if (!document.documentElement) { throw new Error('WebUI document root is unavailable.'); }
+    snapshotStarted = true;
+    mutationObserver = new MutationObserver(onDocumentMutation);
+    mutationObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true
+    });
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(schedule);
+      refreshResizeTargets();
+    }
+    document.addEventListener('scroll', schedule, { capture: true, passive: true });
+    document.addEventListener('transitionrun', onGeometryMotion, true);
+    document.addEventListener('transitionend', onGeometryMotionEnd, true);
+    document.addEventListener('transitioncancel', onGeometryMotionEnd, true);
+    document.addEventListener('animationstart', onGeometryMotion, true);
+    document.addEventListener('animationend', onGeometryMotionEnd, true);
+    document.addEventListener('animationcancel', onGeometryMotionEnd, true);
+    if (document.fonts) {
+      if (document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+        document.fonts.ready.then(onFontGeometryChange, onFontGeometryChange);
+      }
+      if (typeof document.fonts.addEventListener === 'function') {
+        document.fonts.addEventListener('loadingdone', onFontGeometryChange);
+        document.fonts.addEventListener('loadingerror', onFontGeometryChange);
+      }
+    }
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', schedule, { passive: true });
+      window.visualViewport.addEventListener('scroll', schedule, { passive: true });
+    }
+    installNativeSelectHandling();
+    watchDevicePixelRatio();
+    if (!collect()) { throw new Error('WebUI interaction transport rejected the initial snapshot.'); }
+    reportInitialization(true);
+  }
+  try {
+  publish(existingInteraction, 'schedule', schedule);
+  publish(existingInteraction, '__nexusSnapshotDispose', disposeSnapshot);
+  publish(existingInteraction, 'dispose', dispose);
+  if (document.documentElement) {
+    startSnapshot();
+  } else {
+    document.addEventListener('DOMContentLoaded', onDocumentReady, {once:true});
+  }
+  return disposeSnapshot;
+  } catch (error) {
+    try { disposeSnapshot(); } finally { throw error; }
+  }

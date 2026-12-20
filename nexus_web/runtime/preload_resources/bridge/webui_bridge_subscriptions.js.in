@@ -1,0 +1,545 @@
+  function resolveSubscriptionRecord(record) {
+    var current = record;
+    var depth = 0;
+    while (current && current.mergedInto && depth < 32) {
+      current = current.mergedInto;
+      depth += 1;
+    }
+    return current;
+  }
+  function detachSubscriptionRecord(record) {
+    if (subscriptionsByLocalKey.get(record.localKey) === record) {
+      subscriptionsByLocalKey.delete(record.localKey);
+    }
+    if (record.subscriptionId && subscriptionsById.get(record.subscriptionId) === record) {
+      subscriptionsById.delete(record.subscriptionId);
+    }
+  }
+  function activeSubscriptionRecords() {
+    var seen = [];
+    var records = [];
+    subscriptionsByLocalKey.forEach(function(record) {
+      record = resolveSubscriptionRecord(record);
+      if (!record || !record.active || seen.indexOf(record) >= 0) { return; }
+      seen.push(record);
+      records.push(record);
+    });
+    return records;
+  }
+  function makeSubscriptionHandle(record, handler) {
+    var released = false;
+    function release(options) {
+      if (released) { return Promise.resolve({ unsubscribed: false }); }
+      var activeRecord = resolveSubscriptionRecord(record);
+      if (!activeRecord || !activeRecord.active) { return Promise.resolve({ unsubscribed: false }); }
+      function releaseLocal() {
+        released = true;
+        var index = activeRecord.handlers.indexOf(handler);
+        if (index >= 0) { activeRecord.handlers.splice(index, 1); }
+        activeRecord.refCount -= 1;
+        if (activeRecord.refCount > 0) { return; }
+        activeRecord.active = false;
+        detachSubscriptionRecord(activeRecord);
+      }
+      if (activeRecord.refCount > 1 || !activeRecord.subscriptionId) {
+        releaseLocal(); return Promise.resolve({ unsubscribed: !activeRecord.active });
+      }
+      return unsubscribeHostRecord(activeRecord, options, releaseLocal);
+    }
+    return {
+      get subscriptionId() { return (resolveSubscriptionRecord(record) || record).subscriptionId; },
+      get canonicalKey() { return (resolveSubscriptionRecord(record) || record).canonicalKey; },
+      getSnapshot: function() { return (resolveSubscriptionRecord(record) || record).snapshot; },
+      release: release,
+      unsubscribe: release
+    };
+  }
+  function notifySubscriptionHandlers(record, snapshot, handlers) {
+    (handlers || record.handlers).slice().forEach(function(handler) {
+      if (disposed) { return; }
+      try {
+        handler(snapshot, { canonicalKey: record.canonicalKey, subscriptionId: record.subscriptionId });
+      } catch (error) {
+        recordUserHandlerError('state', 'state.snapshot');
+      }
+    });
+  }
+  function bindHostSubscription(record, subscriptionId, canonicalKey) {
+    assertActive();
+    subscriptionId = String(subscriptionId || '');
+    canonicalKey = String(canonicalKey || '');
+    if (!subscriptionId || !canonicalKey) {
+      throw makeError('invalid_message', 'WebUI state subscription response is missing host identity.');
+    }
+      var existing = resolveSubscriptionRecord(subscriptionsByLocalKey.get(canonicalKey) || subscriptionsById.get(subscriptionId));
+      if (existing && existing !== record && existing.active) {
+      var movedHandlers = record.handlers.slice();
+      var movedHostRefCount = Math.max(1, record.hostRefCount || 0);
+      detachSubscriptionRecord(record);
+      detachSubscriptionRecord(existing);
+      record.active = false;
+      record.mergedInto = existing;
+      existing.handlers = existing.handlers.concat(movedHandlers);
+      existing.refCount += record.refCount;
+      existing.hostRefCount = Math.max(1, existing.hostRefCount || 0) + movedHostRefCount;
+      record.handlers = [];
+      record.refCount = 0;
+      record.hostRefCount = 0;
+      record.pendingSubscribe = null;
+        existing.subscriptionId = subscriptionId;
+        existing.canonicalKey = canonicalKey;
+        existing.localKey = canonicalKey;
+        existing.connectionEpoch = config.connectionEpoch;
+        existing.pendingSubscribe = null;
+        existing.snapshotRevision = 0;
+        subscriptionsByLocalKey.set(canonicalKey, existing);
+        subscriptionsById.set(subscriptionId, existing);
+        if (existing.snapshot) { notifySubscriptionHandlers(existing, existing.snapshot, movedHandlers); }
+      flushBufferedSnapshots(subscriptionId);
+      return currentResult(existing);
+    }
+    detachSubscriptionRecord(record);
+      record.localKey = canonicalKey;
+      record.subscriptionId = subscriptionId;
+      record.canonicalKey = canonicalKey;
+      record.connectionEpoch = config.connectionEpoch;
+      record.pendingSubscribe = null;
+      record.snapshotRevision = 0;
+      record.hostRefCount = Math.max(1, record.hostRefCount || 0);
+    subscriptionsByLocalKey.set(canonicalKey, record);
+    subscriptionsById.set(subscriptionId, record);
+    flushBufferedSnapshots(subscriptionId);
+    return currentResult(record);
+  }
+    function unsubscribeHostRecord(record, options, onAccepted) {
+      var subscriptionId = record.subscriptionId;
+      var count = Math.max(0, record.hostRefCount || 0);
+      if (!subscriptionId || count <= 0) { return Promise.resolve({ unsubscribed: false }); }
+      var accepted = false;
+      var epoch = config.connectionEpoch;
+      function releaseNext() {
+        if (epoch !== config.connectionEpoch) {
+          throw makeError('transport_failed', 'WebUI connection is disconnected.');
+        }
+        return unsubscribeHostSubscriptionId(subscriptionId, options, function() {
+          record.hostRefCount -= 1;
+          if (!accepted && onAccepted) { onAccepted(); }
+          accepted = true;
+        }).then(function(result) {
+          count -= 1;
+          return count > 0 ? releaseNext() : result;
+        });
+      }
+      return releaseNext().catch(function(error) {
+        if (accepted && epoch === config.connectionEpoch && error.code !== 'subscription_not_found') { failCommunication(); }
+        throw error;
+      });
+    }
+    function unsubscribeHostSubscriptionId(subscriptionId, options, onAccepted) {
+      subscriptionId = String(subscriptionId || '');
+      if (!subscriptionId) { return Promise.resolve({ unsubscribed: false }); }
+      return releaseHostSubscription('state', subscriptionId, options, onAccepted);
+    }
+  function subscribeState(key, query, handler, options) {
+    if (typeof handler !== 'function') {
+      return Promise.reject(makeError('internal_error', 'WebUI state subscription handler must be a function.'));
+    }
+    return withActive(function() {
+      assertActive();
+      var localKey = localQueryKey(key, query);
+      var existing = resolveSubscriptionRecord(subscriptionsByLocalKey.get(localKey));
+      if (existing && existing.active) {
+        existing.refCount += 1;
+        existing.handlers.push(handler);
+        if (existing.pendingSubscribe) {
+          var handle = makeSubscriptionHandle(existing, handler);
+          return existing.pendingSubscribe.then(function(activeRecord) {
+            assertActive();
+            if (!activeRecord || !activeRecord.active) {
+              throw makeError('cancelled', 'WebUI state subscription was cancelled.');
+            }
+            return handle;
+          }, function(error) {
+            return handle.release().then(function() { throw error; });
+          });
+        }
+        if (existing.snapshot) {
+          try {
+            handler(existing.snapshot, { canonicalKey: existing.canonicalKey, subscriptionId: existing.subscriptionId });
+          } catch (error) {
+            recordUserHandlerError('state', 'state.snapshot');
+          }
+        }
+        return currentResult(makeSubscriptionHandle(existing, handler));
+      }
+      var record = {
+        localKey: localKey,
+        key: String(key || ''),
+        query: query === undefined ? null : query,
+        handlers: [handler],
+        refCount: 1,
+        active: true,
+        subscriptionId: null,
+        canonicalKey: null,
+          snapshot: null,
+          snapshotRevision: 0,
+          hostRefCount: 0,
+          pendingSubscribe: null,
+          mergedInto: null,
+          connectionEpoch: config.connectionEpoch
+        };
+      subscriptionsByLocalKey.set(localKey, record);
+      record.pendingSubscribe = resubscribeRecord(record, options).catch(function(error) {
+        record.active = false;
+        record.pendingSubscribe = null;
+        detachSubscriptionRecord(record);
+        throw error;
+      });
+      return record.pendingSubscribe.then(function(activeRecord) {
+        assertActive();
+        if (!activeRecord || !activeRecord.active) {
+          throw makeError('cancelled', 'WebUI state subscription was cancelled.');
+        }
+        return makeSubscriptionHandle(activeRecord, handler);
+      });
+    });
+  }
+  function unsubscribeState(target, options) {
+    return withActive(function() {
+      if (target && typeof target.release === 'function') { return target.release(options); }
+      var subscriptionId = String(target || '');
+      var record = subscriptionsById.get(subscriptionId);
+      if (!record) { return Promise.resolve({ unsubscribed: false }); }
+      if (record.refCount > 1) {
+        return Promise.reject(makeError('invalid_params', 'Use the subscription handle to unsubscribe a shared state subscription.'));
+      }
+      return makeSubscriptionHandle(record, record.handlers[0] || function() {}).release(options);
+    });
+  }
+  function emptyObject() { return Object.create(null); }
+  function objectIs(left, right) { return Object.is ? Object.is(left, right) : (left === right ? left !== 0 || 1 / left === 1 / right : left !== left && right !== right); }
+  function stableContentKey(value) {
+    if (value === null) { return 'null'; }
+    var type = typeof value;
+    if (type === 'undefined') { return 'undefined'; }
+    if (type === 'string' || type === 'number' || type === 'boolean') {
+      return type + ':' + JSON.stringify(value);
+    }
+    if (Array.isArray(value)) {
+      return '[' + value.map(stableContentKey).join(',') + ']';
+    }
+    if (type === 'object') {
+      return '{' + Object.keys(value).sort().map(function(key) {
+        return JSON.stringify(key) + ':' + stableContentKey(value[key]);
+      }).join(',') + '}';
+    }
+    return type + ':' + String(value);
+  }
+  function storeContentKey(snapshot, shape) {
+    var copy = emptyObject();
+    Object.keys(snapshot).forEach(function(field) {
+      if (field !== 'snapshotRevision' && (shape !== 'list' || field !== 'entities')) {
+        copy[field] = snapshot[field];
+      }
+    });
+    return stableContentKey(copy);
+  }
+  function safeEntityId(item) { var id = item && typeof item === 'object' && typeof item.id === 'string' ? item.id : ''; return id && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' ? id : null; }
+  function sameStringArray(left, right) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) { return false; }
+    for (var index = 0; index < left.length; index += 1) {
+      if (left[index] !== right[index]) { return false; }
+    }
+    return true;
+  }
+  function sameEntities(previous, ids, next) {
+    if (!previous) { return false; }
+    for (var index = 0; index < ids.length; index += 1) {
+      if (previous[ids[index]] !== next[ids[index]]) { return false; }
+    }
+    return Object.keys(previous).length === ids.length;
+  }
+  function initialStoreSnapshot(storeKey, shape) {
+    if (shape === 'item') { return { key: storeKey, loading: true, error: null, snapshotRevision: 0, item: null }; }
+    return { key: storeKey, loading: true, error: null, snapshotRevision: 0, items: [], ids: [], entities: emptyObject(), truncated: false, nextCursor: null };
+  }
+  function normalizeStoreSnapshot(storeKey, shape, hostSnapshot, previousSnapshot, previousItemKeysById) {
+    var next = {};
+    Object.keys(hostSnapshot).forEach(function(field) { if (shape !== 'list' || field !== 'entities') { next[field] = hostSnapshot[field]; } });
+    next.key = next.key ? String(next.key) : storeKey; next.loading = false; next.error = null;
+    next.snapshotRevision = Number.isFinite(Number(hostSnapshot.snapshotRevision)) ? Number(hostSnapshot.snapshotRevision) : 0;
+    if (shape === 'item') { if (!Object.prototype.hasOwnProperty.call(next, 'item')) { next.item = null; } return { snapshot: next, itemKeysById: emptyObject() }; }
+    var sourceItems = Array.isArray(hostSnapshot.items) ? hostSnapshot.items : [], counts = emptyObject();
+    sourceItems.forEach(function(item) { var id = safeEntityId(item); if (id) { counts[id] = (counts[id] || 0) + 1; } });
+    var previousEntities = previousSnapshot && previousSnapshot.entities;
+    var previousIds = previousSnapshot && Array.isArray(previousSnapshot.ids) ? previousSnapshot.ids : [];
+    var nextIds = [], nextEntities = emptyObject(), nextItemKeysById = emptyObject();
+    next.items = sourceItems.map(function(item) {
+      var id = safeEntityId(item);
+      if (!id || counts[id] !== 1) { return item; }
+      var itemKey = stableContentKey(item);
+      var reused = previousEntities && previousItemKeysById[id] === itemKey && previousEntities[id] ? previousEntities[id] : item;
+      nextIds.push(id); nextEntities[id] = reused; nextItemKeysById[id] = itemKey; return reused;
+    });
+    next.ids = sameStringArray(previousIds, nextIds) ? previousIds : nextIds;
+    next.entities = sameEntities(previousEntities, next.ids, nextEntities) ? previousEntities : nextEntities;
+    next.truncated = hostSnapshot.truncated === true;
+    next.nextCursor = hostSnapshot.nextCursor === undefined || hostSnapshot.nextCursor === null ? null : String(hostSnapshot.nextCursor);
+    return { snapshot: next, itemKeysById: nextItemKeysById };
+  }
+  function createStateStore(key, query, options) {
+    assertActive();
+    options = options || {};
+    var shape = options.shape === 'item' ? 'item' : 'list';
+    var storeKey = String(key || '');
+    var listeners = [], lifecycleReleases = [], selectorListeners = [];
+    var handle = null, storeDisposed = false, contentKey = null, itemKeysById = emptyObject();
+    var pendingHostSnapshot = null, pendingMetaChanged = false, pendingFlush = false;
+    var meta = { key: storeKey, canonicalKey: null, subscriptionId: null };
+    var snapshot = initialStoreSnapshot(storeKey, shape);
+    function notifyListener(listener) { if (disposed && !terminalDelivery) { return; } try { listener(snapshot, meta); } catch (error) { recordUserHandlerError('state', 'state.store'); } }
+    function notifySelector(entry, metaChanged) {
+      if (disposed && !terminalDelivery) { return; }
+      var next;
+      try { next = entry.selector(snapshot); } catch (error) { recordUserHandlerError('state', 'state.store.select'); return; }
+      if (disposed && !terminalDelivery) { return; }
+      var previous = entry.hasValue ? entry.value : undefined;
+      var equal = false;
+      if (entry.hasValue) { try { equal = entry.equality(previous, next) === true; } catch (error) { recordUserHandlerError('state', 'state.store.select'); } }
+      if ((!disposed || terminalDelivery) && (!entry.hasValue || !equal || metaChanged)) { entry.value = next; entry.hasValue = true; try { entry.listener(next, previous, meta); } catch (error) { recordUserHandlerError('state', 'state.store.select'); } }
+    }
+    function notifyAll(metaChanged) { listeners.slice().forEach(notifyListener); selectorListeners.slice().forEach(function(entry) { notifySelector(entry, metaChanged === true); }); }
+    function applyHostSnapshot(hostSnapshot, metaChanged) {
+      var normalized = normalizeStoreSnapshot(storeKey, shape, hostSnapshot, snapshot, itemKeysById);
+      var nextContentKey = storeContentKey(normalized.snapshot, shape);
+      if (!snapshot.loading && !snapshot.error && contentKey === nextContentKey) {
+        snapshot.snapshotRevision = normalized.snapshot.snapshotRevision;
+        if (metaChanged) { notifyAll(true); }
+        return;
+      }
+      contentKey = nextContentKey; itemKeysById = normalized.itemKeysById; snapshot = normalized.snapshot;
+      notifyAll(metaChanged);
+    }
+    function applyStoreError(error) {
+      pendingHostSnapshot = null; pendingMetaChanged = false;
+      var next = {};
+      Object.keys(snapshot).forEach(function(field) { next[field] = snapshot[field]; });
+      next.loading = false;
+      next.error = { code: error && error.code ? String(error.code) : 'internal_error', message: error && error.message ? String(error.message) : 'WebUI state store failed.' };
+      contentKey = null; snapshot = next;
+      notifyAll(false);
+    }
+    function flushPendingHostSnapshot() {
+      pendingFlush = false;
+      var hostSnapshot = pendingHostSnapshot;
+      var metaChanged = pendingMetaChanged;
+      pendingHostSnapshot = null;
+      pendingMetaChanged = false;
+      if (!storeDisposed && hostSnapshot) { applyHostSnapshot(hostSnapshot, metaChanged); }
+    }
+    function scheduleFlush() { if (pendingFlush) { return; } pendingFlush = true; if (typeof queueMicrotask === 'function') { queueMicrotask(flushPendingHostSnapshot); return; } Promise.resolve().then(flushPendingHostSnapshot); }
+    function onStoreSnapshot(hostSnapshot, snapshotMeta) {
+      if (disposed || storeDisposed) { return; }
+      var previousCanonicalKey = meta.canonicalKey;
+      var previousSubscriptionId = meta.subscriptionId;
+      if (snapshotMeta) {
+        if (snapshotMeta.canonicalKey) { meta.canonicalKey = String(snapshotMeta.canonicalKey); }
+        if (snapshotMeta.subscriptionId) { meta.subscriptionId = String(snapshotMeta.subscriptionId); }
+      }
+      var metaChanged = previousCanonicalKey !== meta.canonicalKey || previousSubscriptionId !== meta.subscriptionId;
+      if (!hostSnapshot) { applyStoreError(snapshotMeta && snapshotMeta.error); return; }
+      pendingHostSnapshot = hostSnapshot; pendingMetaChanged = pendingMetaChanged || metaChanged;
+      scheduleFlush();
+    }
+    function onTerminalLifecycle() { if (storeDisposed) { return; } handle = null; applyStoreError(makeError('session_closed', 'WebUI document is no longer current.')); }
+    activeStores.add(disposeStore);
+    lifecycleReleases.push(lifecycleOn('stale', onTerminalLifecycle));
+    lifecycleReleases.push(lifecycleOn('session_closed', onTerminalLifecycle));
+    ready().then(function() {
+      if (disposed || storeDisposed) { return null; }
+      return subscribeState(storeKey, query, onStoreSnapshot, options).then(function(activeHandle) {
+        if (disposed || storeDisposed) { releaseInBackground(activeHandle.release()); return null; }
+        handle = activeHandle; meta.canonicalKey = activeHandle.canonicalKey; meta.subscriptionId = activeHandle.subscriptionId; return null;
+      });
+    }).catch(function(error) { if (!disposed && !storeDisposed) { applyStoreError(error); } });
+    function subscribeStore(listener) {
+      if (disposed || typeof listener !== 'function') { var noop = function() { return { released: false }; }; noop.unsubscribe = noop; noop.release = noop; return noop; }
+      if (!storeDisposed) { listeners.push(listener); }
+      notifyListener(listener);
+      function unsubscribeStore() { var index = listeners.indexOf(listener); if (index >= 0) { listeners.splice(index, 1); } return { released: index >= 0 }; }
+      unsubscribeStore.unsubscribe = unsubscribeStore; unsubscribeStore.release = unsubscribeStore;
+      return unsubscribeStore;
+    }
+    function selectStore(selector, listener, equalityFn) {
+      if (disposed || typeof selector !== 'function' || typeof listener !== 'function') { return subscribeStore(null); }
+      var entry = { selector: selector, listener: listener, equality: typeof equalityFn === 'function' ? equalityFn : objectIs, hasValue: false, value: undefined };
+      if (!storeDisposed) { selectorListeners.push(entry); }
+      notifySelector(entry, false);
+      function unsubscribeSelect() { var index = selectorListeners.indexOf(entry); if (index >= 0) { selectorListeners.splice(index, 1); } return { released: index >= 0 }; }
+      unsubscribeSelect.unsubscribe = unsubscribeSelect; unsubscribeSelect.release = unsubscribeSelect;
+      return unsubscribeSelect;
+    }
+    function disposeStore() {
+      if (storeDisposed) { return; }
+      storeDisposed = true;
+      activeStores.delete(disposeStore);
+      listeners.length = 0; selectorListeners.length = 0; pendingHostSnapshot = null;
+      lifecycleReleases.forEach(function(release) { release.release(); });
+      lifecycleReleases.length = 0;
+      if (handle) { releaseInBackground(handle.release()); handle = null; }
+    }
+    return {
+      get key() { return storeKey; },
+      get shape() { return shape; },
+      get disposed() { return storeDisposed; },
+      getSnapshot: function() { return snapshot; },
+      subscribe: subscribeStore,
+      select: selectStore,
+      dispose: disposeStore
+    };
+  }
+    function deliverSnapshot(record, payload) {
+      if (!record || !record.active || !payload || typeof payload !== 'object') { return; }
+      if (Number(payload.connectionEpoch) !== config.connectionEpoch || record.connectionEpoch !== config.connectionEpoch) { return; }
+      var snapshot = payload.snapshot;
+    if (!snapshot || typeof snapshot !== 'object') { return; }
+    var revision = Number(snapshot.snapshotRevision || 0);
+    var forceReconcile = payload.forceReconcile === true;
+    if (!Number.isFinite(revision) || revision < record.snapshotRevision) { return; }
+    if (revision === record.snapshotRevision && !forceReconcile) { return; }
+    record.snapshotRevision = revision;
+    record.snapshot = snapshot;
+    if (payload.canonicalKey) { record.canonicalKey = String(payload.canonicalKey); }
+    settleTransformReconciles(snapshot);
+    notifySubscriptionHandlers(record, snapshot);
+  }
+    function deliverStateError(record, payload) {
+      if (!record || !record.active || !payload || typeof payload !== 'object') { return; }
+      if (Number(payload.connectionEpoch) !== config.connectionEpoch || record.connectionEpoch !== config.connectionEpoch) { return; }
+      var rawError = payload.error || {};
+    var error = makeError(rawError.code || 'resync_required', rawError.message || 'WebUI state subscription requires resync.', rawError);
+    record.active = false;
+    detachSubscriptionRecord(record);
+    releaseInBackground(unsubscribeHostRecord(record));
+    record.handlers.slice().forEach(function(handler) {
+      if (disposed) { return; }
+      try {
+        handler(null, { canonicalKey: record.canonicalKey, subscriptionId: record.subscriptionId, error: error });
+      } catch (ignored) {
+        recordUserHandlerError('state', 'state.error');
+      }
+    });
+  }
+    function bufferedKey(subscriptionId, connectionEpoch) {
+      return String(subscriptionId || '') + '\u0000' + String(connectionEpoch || '');
+    }
+    function clearBufferedSnapshots() {
+      bufferedSnapshotsById.clear();
+      bufferedSnapshotCount = bufferedSnapshotBytes = 0;
+      if (bufferedSnapshotTimer !== null) { window.clearTimeout(bufferedSnapshotTimer); }
+      bufferedSnapshotTimer = null;
+    }
+    function hasPendingStateSubscription() {
+      return activeSubscriptionRecords().some(function(record) { return record.pendingSubscribe !== null; });
+    }
+    function pruneBufferedSnapshots() {
+      if (!hasPendingStateSubscription()) { clearBufferedSnapshots(); }
+    }
+    function armBufferedSnapshotDeadline() {
+      if (bufferedSnapshotTimer !== null) { window.clearTimeout(bufferedSnapshotTimer); }
+      var deadline = Infinity;
+      bufferedSnapshotsById.forEach(function(list) { deadline = Math.min(deadline, list[0].deadline); });
+      bufferedSnapshotTimer = window.setTimeout(function() {
+        clearBufferedSnapshots(); failCommunication('queue_timeout');
+      }, Math.max(0, deadline - pageTimestampMs()));
+    }
+    function bufferSnapshot(subscriptionId, payload) {
+      if (!hasPendingStateSubscription()) { return; }
+      var list = bufferedSnapshotsById.get(bufferedKey(subscriptionId, payload && payload.connectionEpoch)) || [];
+      var bytes = encode(payload).length;
+      if (list.length >= 16 || bufferedSnapshotCount >= 128 || bufferedSnapshotBytes + bytes > 512 * 1024) {
+        failCommunication(); return;
+      }
+      list.push({payload: payload, bytes: bytes, deadline: pageTimestampMs() + 5000});
+      bufferedSnapshotCount += 1;
+      bufferedSnapshotBytes += bytes;
+      bufferedSnapshotsById.set(bufferedKey(subscriptionId, payload && payload.connectionEpoch), list);
+      if (bufferedSnapshotTimer === null) { armBufferedSnapshotDeadline(); }
+    }
+    function flushBufferedSnapshots(subscriptionId) {
+      var record = subscriptionsById.get(subscriptionId);
+      var key = bufferedKey(subscriptionId, config.connectionEpoch);
+      var list = bufferedSnapshotsById.get(key) || [];
+      bufferedSnapshotsById.delete(key);
+      list.forEach(function(item) {
+        bufferedSnapshotCount -= 1;
+        bufferedSnapshotBytes -= item.bytes;
+      });
+      if (!bufferedSnapshotCount) { clearBufferedSnapshots(); }
+      else { armBufferedSnapshotDeadline(); }
+    list.forEach(function(item) {
+      var payload = item.payload;
+      if (payload && payload.__kind === 'state.error') { deliverStateError(record, payload); return; }
+      deliverSnapshot(record, payload);
+    });
+  }
+    function onStateMessage(envelope) {
+      if (disposed) { return; }
+      if (!envelope || envelope.sessionId !== config.sessionId || envelope.documentId !== config.documentId) {
+        recordHostMessageDrop(envelope, 'stale_document');
+        return;
+      }
+      if (envelope.kind !== 'state.snapshot' && envelope.kind !== 'state.error') { return; }
+      var payload = envelope.payload || {};
+      var subscriptionId = String(payload.subscriptionId || '');
+      if (!subscriptionId) { return; }
+      if (Number(payload.connectionEpoch) !== config.connectionEpoch) {
+        recordHostMessageDrop(envelope, 'stale_epoch');
+        return;
+      }
+      var record = subscriptionsById.get(subscriptionId);
+    if (!record) {
+      payload.__kind = envelope.kind;
+      bufferSnapshot(subscriptionId, payload);
+      return;
+    }
+      if (envelope.kind === 'state.error') { deliverStateError(record, payload); return; }
+      deliverSnapshot(record, payload);
+    }
+    function activeEventRecords() {
+      var records = [];
+      eventSubscriptionsByName.forEach(function(record) {
+        if (record && record.active && records.indexOf(record) < 0) { records.push(record); }
+      });
+      return records;
+    }
+    function onEventMessage(envelope) {
+      if (disposed) { return; }
+      if (!envelope || envelope.sessionId !== config.sessionId || envelope.documentId !== config.documentId) {
+        recordHostMessageDrop(envelope, 'stale_document');
+        return;
+      }
+      if (envelope.kind !== 'event.emit') { return; }
+      var payload = envelope.payload || {};
+      if (Number(payload.connectionEpoch) !== config.connectionEpoch) {
+        recordHostMessageDrop(envelope, 'stale_epoch');
+        return;
+      }
+      var subscriptionId = String(payload.subscriptionId || '');
+      if (!subscriptionId) { return; }
+      var record = eventSubscriptionsById.get(subscriptionId);
+      if (!record || !record.active || record.connectionEpoch !== config.connectionEpoch) { return; }
+      var meta = {
+        name: String(payload.name || record.name || ''),
+        subscriptionId: subscriptionId,
+        dropped: payload.dropped === true
+      };
+      record.handlers.slice().forEach(function(handler) {
+        if (disposed) { return; }
+        try {
+          handler(payload.payload === undefined ? null : payload.payload, meta);
+        } catch (error) {
+          recordUserHandlerError('event', 'event.emit');
+        }
+      });
+    }

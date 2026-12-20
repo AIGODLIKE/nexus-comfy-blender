@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";function isEqualsSameValueZero(e,t){return e===t||Number.isNaN(e)&&Number.isNaN(t)}function isObject(e){return e!==null&&(typeof e==`object`||typeof e==`function`)}export{isEqualsSameValueZero as n,isObject as t};

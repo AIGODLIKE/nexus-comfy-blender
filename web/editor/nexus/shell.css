@@ -1,0 +1,42 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { background: transparent; }
+body { font-family: Inter, "Microsoft YaHei", "PingFang SC", sans-serif; color: #eee; }
+body.litegraph {
+  --nexus-window-radius: 10px;
+  background: transparent;
+  clip-path: inset(0 round var(--nexus-window-radius));
+}
+body.litegraph::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  border: 1px solid #525252;
+  border-radius: var(--nexus-window-radius);
+  pointer-events: none;
+}
+#nexus-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding-block: 1px;
+  box-sizing: border-box;
+  background: #171718;
+  /* The host reads this radius for pointer hit testing. */
+  border-radius: var(--nexus-window-radius);
+}
+#nexus-titlebar { position: relative; z-index: 10000; display: flex; align-items: center; flex: 0 0 38px; gap: 10px; padding: 0 10px; background: #252526; border-bottom: 1px solid #383838; user-select: none; font-size: 12px; }
+#nexus-titlebar img { width: 25px; height: 25px; object-fit: contain; }
+#nexus-mode { color: #b9b9b9; }
+#nexus-save-status { margin-left: auto; display: flex; align-items: center; }
+#nexus-titlebar button { height: 27px; padding: 0 10px; color: #eee; background: #353536; border: 1px solid #484848; border-radius: 5px; font: inherit; cursor: pointer; }
+#nexus-titlebar button:hover { background: #49494b; }
+#nexus-titlebar button:disabled { opacity: .5; cursor: default; }
+#nexus-titlebar #close { display: grid; place-items: center; width: 30px; padding: 0; border-color: transparent; background: transparent; }
+#nexus-titlebar #close:hover { background: #a32e35; }
+#nexus-window > #vue-app { flex: 1; min-height: 0; height: 0; width: 100%; position: relative; isolation: isolate; contain: layout; overflow: hidden; }
+body.litegraph .agent-shimmer-outline::after { content: none; }
+@media (max-width: 950px) { #nexus-mode { display: none; } }
+
+.nexus-placement-icon{display:block;width:22px;height:22px;background:url('./placement.svg') center / contain no-repeat}

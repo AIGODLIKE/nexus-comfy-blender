@@ -1,0 +1,4040 @@
+{
+  "component": "Nexus UI Web",
+  "version": "0.2.15",
+  "source_repository": "https://github.com/AIGODLIKE/NexusUIWeb",
+  "files": [
+    {
+      "path": "assets/brand/nexus-web-icon.ico",
+      "sha256": "de593e0cc780d4def21728ae08604d7744b3002d9ec1e41c37281d8ad2ff98ed"
+    },
+    {
+      "path": "assets/brand/nexus-web-macos-icon.icns",
+      "sha256": "1ac47a230be6602f9a2d6af901dddb33f0a67637255c39b4aebeebdeb3b0e1af"
+    },
+    {
+      "path": "nexus_web/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "nexus_web/NOTICE.md",
+      "sha256": "e4f170514d8b4f89bf5d046c34cccc3b5fc114092b25132dfc2b7c899a56fd5a"
+    },
+    {
+      "path": "nexus_web/THIRD_PARTY_LICENSES.md",
+      "sha256": "0df09ece070a07565d8fe17d7f25a860142d145e555214283d0a9905dfbb76f2"
+    },
+    {
+      "path": "nexus_web/__init__.py",
+      "sha256": "b6f5b9ad8e750a3ac41c6de9939989be81f20747853ce3d2ee3b0b5877dbf79f"
+    },
+    {
+      "path": "nexus_web/_app_client_lifecycle.py",
+      "sha256": "9eee7b377aef8d67b93c851531ab6fc8e2c7c52b8737fcdee7631352d6df9e59"
+    },
+    {
+      "path": "nexus_web/_app_inputs.py",
+      "sha256": "5b150b19731b376af0349e1f689e783051e4da4f9cde27dfd73b9d4216b71331"
+    },
+    {
+      "path": "nexus_web/_bridge_resource_facade.py",
+      "sha256": "7b84024b012f0be91e251cf64b943220f865e62236e16649eac40d68cb4cddac"
+    },
+    {
+      "path": "nexus_web/_browser_facade.py",
+      "sha256": "783da68373afd39eea7917787df5ada2a6623005434c702fe3104788b3b03f7a"
+    },
+    {
+      "path": "nexus_web/_drag_facade.py",
+      "sha256": "da3a433b1e47dff54fc667a8240a8fed07ff8969924c5378594d66138695ce85"
+    },
+    {
+      "path": "nexus_web/_public_conversion.py",
+      "sha256": "fa278c0d507187f05f619a6e6299f567d87bf6e6fb2159b3179a9569b9f08603"
+    },
+    {
+      "path": "nexus_web/_public_messages.py",
+      "sha256": "7eb9b6818bf967238c2132fe73b49ae79e29ccdeff8f9c36abe648cf14360d4d"
+    },
+    {
+      "path": "nexus_web/_typing.py",
+      "sha256": "40174dfa15dcca40d104585bab2709867282ae0c71ddf44ee2b104ed4cd96bdd"
+    },
+    {
+      "path": "nexus_web/_window_layout_facade.py",
+      "sha256": "6e8ef1cda63bd3fe60cdad038a59d307a1f0dfcbbacf7449d0bc85004fc8f045"
+    },
+    {
+      "path": "nexus_web/_window_target_conversion.py",
+      "sha256": "485d2f112cef54535f064141c9e3f85fe2ba6ead00124e66c956c6ed122e7581"
+    },
+    {
+      "path": "nexus_web/api.py",
+      "sha256": "350071e042b01cb7632b9ff864b990e9d1948ba2dfba16938c92be1beaa5937f"
+    },
+    {
+      "path": "nexus_web/api_resource_io.py",
+      "sha256": "1f0b5cfaae87bef1ad4f50aeddfb91e4a33df0716c2669229bcc1f2c1d66cfd9"
+    },
+    {
+      "path": "nexus_web/app.py",
+      "sha256": "e403f0f1706eecb619f759bfdf975b58aa565fe743f6af5dec8717aa5c967d0d"
+    },
+    {
+      "path": "nexus_web/area_targets.py",
+      "sha256": "a2cfb8cd69738bba35a3b7fb0079af13d5c9fb7cc08e69a20621e8e989f1daa2"
+    },
+    {
+      "path": "nexus_web/availability.py",
+      "sha256": "9be74dbacc091436cd75917e4a4e639c1006d5e79ba6c3f582789d60560887f6"
+    },
+    {
+      "path": "nexus_web/backend/__init__.py",
+      "sha256": "2ce626c252193192d32b4bcd06782d257ec5e63676a153d595f2c651b7eadb68"
+    },
+    {
+      "path": "nexus_web/backend/driver_state.py",
+      "sha256": "f1614fe3670fb1634eff10d39b46d35bd319afd1af5defd0569ff9e2aab537af"
+    },
+    {
+      "path": "nexus_web/backend/environment.py",
+      "sha256": "87b53aeec17f7df90c5e39c2f1739167f0cbb8fffd86ea5294e7d3158861cc29"
+    },
+    {
+      "path": "nexus_web/backend/input/__init__.py",
+      "sha256": "c1e05b71af70df6c055f4db93fb0d5ebb227bda0d1d3b0a33252981cb5d40216"
+    },
+    {
+      "path": "nexus_web/backend/input/event_operator.py",
+      "sha256": "d58d9e9ee08ad4fc2844beff2c63e1330ae4ffc4828e47db31a8de7197688e79"
+    },
+    {
+      "path": "nexus_web/backend/input/pointer/__init__.py",
+      "sha256": "c096a1ff732111d7354fd96afae9cbc9f52493abe1ccbcf47f6ec4ffc1b4989b"
+    },
+    {
+      "path": "nexus_web/backend/input/pointer/cursor.py",
+      "sha256": "474fdb6cb65b4d0c474eb37b51e20b0312d14c1f736662f3a510233fed6ef3db"
+    },
+    {
+      "path": "nexus_web/backend/input/pointer/macos.py",
+      "sha256": "3d739650ee2ad28c55278d336431e580386a37f39875b54b4529da830d29ed1c"
+    },
+    {
+      "path": "nexus_web/backend/input/pointer/windows.py",
+      "sha256": "bfc8d74598df72af2296d7759fa03ce7243a6153f14056009bda06a4a21e0367"
+    },
+    {
+      "path": "nexus_web/backend/registry.py",
+      "sha256": "d85d667a3504ea0d0e4fd2662aa495817fc460e236d93d3df9d951ea95ee3c4d"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/__init__.py",
+      "sha256": "0b902f126e53ff3f88dd4dd375668054081945a9a086d7895833011ffd3d3928"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/__init__.py",
+      "sha256": "920916e34a87115dbc9a4b66cb5d6e8bf52053e9af4834c879c80838cc0e7355"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/macos.py",
+      "sha256": "83bf7dc38e8f432120e132af024a13c3b365cfe2397325508b0c9defd4999dfe"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/windows.py",
+      "sha256": "0bc2ec81d5d6a09d4d6b210265b857b4595e01b79a3fc9a7f982de16bc524c29"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/windows_dib.py",
+      "sha256": "d842e2ad371460653e7880e018b60eda0f4025bade6c343c04672f035259d4c6"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/windows_memory.py",
+      "sha256": "aa55f5c20cbfe94d86a2da0e93277a03f57b5c5a3ee5524be488a89d0db6aa7d"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/clipboard/windows_wic.py",
+      "sha256": "8244d573c71942bc95495bf40be9c679158eb2ff09450cb92b3c86fddc03d7e0"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/external_file_clipboard.py",
+      "sha256": "dd48e49d5015325734d3abb3bfabfb8665c68a7d87118a378db4263e7f5b723b"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/external_file_drop.py",
+      "sha256": "bbe7802af01c423745cf4492e7e0fa228054f99946ebdc0425dc80b3e66d84a0"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/file_dialog.py",
+      "sha256": "b914652dd9ff706cdbc073427550888d9e58489d9241bd435293e87da70958a0"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/images.py",
+      "sha256": "5b25cfb63842beeef75f5bb809d534bc0f3d621f2d59625f53360b0ee27aa8d9"
+    },
+    {
+      "path": "nexus_web/backend/resource_io/meshes.py",
+      "sha256": "48e90dd950db1a9b8000fae632e11d49bbea1e926658fe332c938349d43d876f"
+    },
+    {
+      "path": "nexus_web/backend/runtime_downloader/__init__.py",
+      "sha256": "f53697f1d0b4cd70cd103f2f3b82c0cf291fa81d86e2cf5a482d1e3daead38bc"
+    },
+    {
+      "path": "nexus_web/backend/runtime_downloader/blender.py",
+      "sha256": "857de1f8a1d7a72ee36b7f55dceea41e40d9da339db14e67022d1e9f3bb65fba"
+    },
+    {
+      "path": "nexus_web/backend/runtime_downloader/panel.py",
+      "sha256": "7efb21841e2a6c70318b89daf76deead798ce41da2d428cbda03d1f681e68733"
+    },
+    {
+      "path": "nexus_web/backend/runtime_downloader/picker.py",
+      "sha256": "24909fe9f66cb612fd5535911ec6497318e4c467365c2f6cd7b08462c9379c15"
+    },
+    {
+      "path": "nexus_web/backend/viewport/__init__.py",
+      "sha256": "61e741b4e8bd67d5146f3f82a8cfe396974148b43bf16db5b5c8e8515ff86024"
+    },
+    {
+      "path": "nexus_web/backend/viewport/area.py",
+      "sha256": "54ff2e6f5aa4029708e599469bdbdfca39f06a60eb3e0cb70d53b1cb63056e6f"
+    },
+    {
+      "path": "nexus_web/backend/viewport/display/__init__.py",
+      "sha256": "45fe360e654c91b2d8dd1a240926fa2e824b7a83d894bdfe3bbc2ce1e2d7d2e9"
+    },
+    {
+      "path": "nexus_web/backend/viewport/display/common.py",
+      "sha256": "eddc81822d52e3e5f7062ebf0d865417e61f950ac67f6c75281af0343c40c4c1"
+    },
+    {
+      "path": "nexus_web/backend/viewport/display/macos.py",
+      "sha256": "7886b97648aec2d1c30389203cd66034e8acb9401e44b2cbdec7907a31966eb6"
+    },
+    {
+      "path": "nexus_web/backend/viewport/display/metrics.py",
+      "sha256": "5c35940467639215017e1e3acb4902ebbf600a955c4bd08954bc6382fbf7a7a0"
+    },
+    {
+      "path": "nexus_web/backend/viewport/display/windows.py",
+      "sha256": "368931d2d5677123c0529da7359cab6eb003057f2192db27b2055418bf0bd077"
+    },
+    {
+      "path": "nexus_web/backend/viewport/drag_preview.py",
+      "sha256": "6febd123f53d30f622213212672c6c5eb599e5d1a8515c62e9808471372ed65d"
+    },
+    {
+      "path": "nexus_web/backend/viewport/draw.py",
+      "sha256": "65c11de8a38b868a5b4032b29cf4926c343e5daa406475243e80d6193748c944"
+    },
+    {
+      "path": "nexus_web/backend/webui/__init__.py",
+      "sha256": "425517254ef087efa5fcc3c3acdda0ae8110bf812c948ae183c5f2f9de1d2dd2"
+    },
+    {
+      "path": "nexus_web/backend/webui/actions.py",
+      "sha256": "eb0c6a8ff005bbc2314ba84015038e41ec8035a07036e2bf6ec3771a39bee96e"
+    },
+    {
+      "path": "nexus_web/backend/webui/interaction_transform.py",
+      "sha256": "43f6a88449c292a1362b5abdc3958b5c73ae24ac0f941835712ce338d6147bf8"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/__init__.py",
+      "sha256": "89933ff50414a8dc69997f2f8c0ec29b5bde5a9a73a7e9373e60957bb25d5f14"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/common.py",
+      "sha256": "d1d191f3107c6f592f55c7da5163b405397f3b9d75b5aac77edc0bac6fafb9a2"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/context.py",
+      "sha256": "b2287a5d89d40e2bfa45bd4fca61703714787952e52adc2cfb34716d6ecdbbaa"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/fingerprints.py",
+      "sha256": "e9976d0f492f4cd73b257eb878cd4bb8eaf084f54df382a3a720c060ba70bedd"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/providers.py",
+      "sha256": "16d6ac09e5f5133b4b370d9d678e057daa80313da34d333575026ce92be50455"
+    },
+    {
+      "path": "nexus_web/backend/webui/state/watchers.py",
+      "sha256": "0d240505de0982ef69bcc1eda6dc56bde7e4d17a1c5b4927388ed1d192d98c88"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/native_compile.py",
+      "sha256": "bade53b35e187f7da2136a5b037e079e5b61ed9c5775dd107a4183d49810eaac"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/probe_cleanup.py",
+      "sha256": "945a39c1ac166c1ac0ea1891a614cb37536e0396e6ec40894f5cb18d861d77d6"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/repo.py",
+      "sha256": "72ea827705b107abeca689aad148f7cf7854e98106f622bf900ffdf01f84fc0a"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/runtime_inputs.py",
+      "sha256": "be2d14d4708cf881a5b32c67d64b439ea73b03bd8dde3163362cc024f4ef94e0"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/runtime_licenses.py",
+      "sha256": "0a0f27c8759dab6c9b75c2da534b2f9135ab83316fb323cb36d053081fc937fe"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/standalone_notes.py",
+      "sha256": "df3ea0a8964cba59c08c8fb115073f19b1647e1cad2ba0eeaaa69e8acb0daa43"
+    },
+    {
+      "path": "nexus_web/build_scripts/_shared/template_source.py",
+      "sha256": "fe89b2604919f3053cf07fea285bcf9ced862fe5fd9c067280e04fe1cd24650d"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/build_package.py",
+      "sha256": "b9cf2bb1a574f83177851eeddbc406ff719a3addf4f4c4397f69572681be82e2"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/check_installed_runtime.py",
+      "sha256": "31aebd9f98b796ed65d8e39067a256c4a1f831ed745c44f0b136de9705edac29"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/framework_update.py",
+      "sha256": "d210a07192af6c618ac3e1e67001b9ff745365aed639784eb89b294f7eef6f2d"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/install_local_runtime.py",
+      "sha256": "491c273afa45a1ba96c9f0e107ffa2175069c0fe97a3011ba89495657e7f194d"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/install_public_runtime.py",
+      "sha256": "78026c89742e3a9c5537a3cb89c7d40cecb7133e9b0234f79442124ab2b469aa"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/install_steps.py",
+      "sha256": "0c6ba2d009bd050fd48808bf70ef3c24272228cfa10f8994635c5f196c1fa9ef"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/validate_bridge_bundle.py",
+      "sha256": "5445a636d6954a0a1b162c4dfd249b8ecb06237aee3ac9bca5b669d3eb4168bd"
+    },
+    {
+      "path": "nexus_web/build_scripts/delivery/verify_manifest_transition.py",
+      "sha256": "ff1fc911b9a4c8c0147705010414c41a70658e9c15141940d751917724f21fa1"
+    },
+    {
+      "path": "nexus_web/build_scripts/fetch_cef.py",
+      "sha256": "97cd75a5f391bf0b40fea38fa923d0de59dc159d839c0c135c92258e52721702"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/embedded_sources.py",
+      "sha256": "c773ecd6871f50a3a371cca1b99664b0daa12dcd94133f3d92d7c005c6d0002d"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/helper_protocols.py",
+      "sha256": "79e880e952ee71ad390c2b151dd7dc6652d54cc00fe14ff9b31675d3b2aa8209"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/native_contracts.py",
+      "sha256": "950a66df277cd03b636354dc9ffd2c6a7be44f318d2dd41553a8d76cee297a66"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/provider_build.py",
+      "sha256": "1168ae50c405a205b75d3ea820e2c5a75ec126181a793a53890ed76ca5faf77e"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/provider_history.py",
+      "sha256": "c05529bfbec8c08ba456c21d06d4bc75a5f2e3b5c77b8df4d153af4348daa276"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/release_version.py",
+      "sha256": "c0923f87ee0480f4e352a11d9ad9232c7921d9407c675bde688dab1b2953715f"
+    },
+    {
+      "path": "nexus_web/build_scripts/generators/websdk.py",
+      "sha256": "17eee656db58ee3067e68a96bbeb6610e45d632c584d272dcd07c4b89f56dcc7"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/bridge_delivery.py",
+      "sha256": "5a3289850bef6b5b008d39cc81c7059f096f65d1043ad7fa970f56d54f56a2d5"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/build_frame_broker.py",
+      "sha256": "9943e55a8665604c598c1501e0e12f1d47ddd03ae56ba5142faf4abe48940309"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/build_helper.py",
+      "sha256": "93a2d1739428613c20e8ac85a8aef311b5ef038c5d7a846844a6b97cddb5cc1b"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/build_inputs.py",
+      "sha256": "8360b49b6f176a4f14f3b92d6fc99c19d09c210de83e9b09bf884587bef1906d"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/build_native.py",
+      "sha256": "fa508c8e2361f4b48ba50acd0dac0ee2e4448b55983a5b1eb4bfdb9081d0b38e"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/build_proof.py",
+      "sha256": "dcaa32ab4e2522b9fc1948bc20824b613028f9f75e70e21c27f226c2612eadc4"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/package_runtime.py",
+      "sha256": "b13a89aebb89395cfb63aae8d0cc66738c87773758beddae484bf38d116225f9"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/package_text.py",
+      "sha256": "da001895e6c845077ff2e701cd2f6296c97c08f6fe08e0c1f48c46978bf5f500"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/runtime_candidate.py",
+      "sha256": "007aa0eceb7d6a822373110e8bc46685bc44035297c022070752fbb736c2dba1"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/runtime_confirmation.py",
+      "sha256": "c307e7ca0c01443661cd844f6f044bab155c81e6a9b5df70676c3966ea58a3d2"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/runtime_transaction.py",
+      "sha256": "2bb3b0a8672e86bc52834ea161ba3881c4435750be974a4b9e96498a6ed2b519"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/signing.py",
+      "sha256": "d6466da7bdf014cd0a85641386ffe5688f0a80170742ee62bc81f8f3cabe5156"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/templates/runtime_installer.command",
+      "sha256": "05674e4253ffbc323aea5c444e024a0e68bab93633e34ebe033a6a3d99f49946"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/templates/runtime_installer.py.in",
+      "sha256": "b93846d393c9e32b0010e6dddd22651288079bf27233e2a803cdce5c62fe4f39"
+    },
+    {
+      "path": "nexus_web/build_scripts/macos/verify_native_compile.py",
+      "sha256": "a0c1a23441873dfd2b41e1c56803cdde8d38beb4bab6c704b14ddde8e324ff19"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/Build-NexusWebUIRuntime.ps1",
+      "sha256": "7fefb6fcfeeac851670f71ea3127da0a9dcfcb8c7d2963cad31dd417472cdd0d"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/Build-WindowsBridgeMinimal.ps1",
+      "sha256": "ca99ddb7e207522b683bffb8a8d53db77155de9b5ce1d3e185d544193dea9671"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/Invoke-NexusWebWindowsRuntimeRefresh.ps1",
+      "sha256": "3e327a6bc3b2b34f15c1a3b953aa05474e6cf14ef945a96c8775f1629421c67a"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/Package-WindowsRuntime.ps1",
+      "sha256": "d4bea1f0a5e22e8b082d72dd022aec27d35f36b9d08249a37055c415c27b1e30"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/bridge_build_proof.py",
+      "sha256": "5b72cfd67be9740bf1fe394eca7fd74e82670fdd5c4564d805d5fc4a05f19151"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/build_identity.py",
+      "sha256": "2035a470c7a03c163105040a58089964c0cde3df8839d2ddb57b0f543a425627"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/build_proof.py",
+      "sha256": "a1f93eddabce733272eae879c9510ee09cfdc4277228c2f2c5adcbac8a204a5e"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/defender.py",
+      "sha256": "70a3916e9efae9ce2938e9d5fefad22552e8e73e3faed10a655aa0df747ca96d"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/framework_delivery.py",
+      "sha256": "c6d99bfb447a18d96d5ab4497e46ecf7614bca0e78a4cc0f49ecaf76d1fcc3c6"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/helper_resource_smoke.py",
+      "sha256": "bd04ac5443119fda7de7cf65fa8edba1e41f11841b55fe43738a00f365cfecc5"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/helper_smoke.py",
+      "sha256": "4b637bfa175d591f055e7d722b77fa9b150a2d887b8cddbef2c7ecc682712ed1"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/package_runtime.py",
+      "sha256": "117348b24a1358b460c7dc3c5c670780cc7ba9ca3b657cb9ecd0962fb83d11c1"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/package_text.py",
+      "sha256": "0d169cc600a39cce134d1f044ac46a771f16682691bf92bbd96d015f711a6a1a"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/pe_imports.py",
+      "sha256": "6867a62fa3ac3cf26120cd20234a03912048247af1901e915a710af46a7a3772"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/process_check.py",
+      "sha256": "36f0435334acda915c73ee26c822c6b0abe25ead2abe6be7749c2fe72a4219f2"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/runtime_components.py",
+      "sha256": "d9d5ba9a3b29db665ae70b5cc35a5dfecd2e8698c10c7958f36123078bd3543b"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/runtime_confirmation.py",
+      "sha256": "5bc20f0a3fdfb52aa469c5014cefa41c333decdd4758cdebfdb2849e68d33686"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/runtime_recovery.py",
+      "sha256": "291b84f4ee03bbf2a56f3f3b28bbc3416442dcf6d1cd021a27b91ce8512f0782"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/runtime_transaction.py",
+      "sha256": "e3d7a1d1793c23de9be7f30163fc0a11572445fb3ac0f981e01ab57d28bc869a"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/runtime_zip.py",
+      "sha256": "4fc57a1b6d7c3cf08e2ebf7ca4712759ee9782697c855fa504c80489b6114226"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/templates/helper_resource_smoke.js",
+      "sha256": "63fd3b9442227206141d3fd6d5d26db224b673525e0fcec9926b66e993c0d82c"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/templates/release_guard.ps1",
+      "sha256": "f362337fa95ebb9a291f70bcc754384d06f6cff247b0f689bb2d557345907ad8"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/templates/runtime_installer.bat",
+      "sha256": "ea0ae798c07eeaaee385812c791325c736ac56328293b6899254aa3298ef2eac"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/templates/runtime_installer.ps1",
+      "sha256": "423f54a5be00a9a68f0c65bce4fe7a1effb45103fe03f14cfb87f78195158b50"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/verify_native_compile.py",
+      "sha256": "7dbdcfd14807dfcbf626e038c3e545d4bd36779bd9297ce92edfe53da8378562"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/zig_resolver_artifact.py",
+      "sha256": "e7f11247256e1890e417e30abfb110400675dba88ad271580db1a9bef4d6ec6d"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/zig_resolver_build.py",
+      "sha256": "de39cb8780eac9d52cd0b8ae2da7a1ff2545d66e510983d9faa02c84e5962c36"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/zig_resolver_checks.py",
+      "sha256": "12cf820cb7de3cd2b41983807a688852513122ce74bff74542674c48c8c07a7d"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/zig_resolver_errors.py",
+      "sha256": "c117fbb8fad9cc79add9404b02c8d2156162951c0fd58e39a74a65e874ef252d"
+    },
+    {
+      "path": "nexus_web/build_scripts/windows/zig_tree_identity.py",
+      "sha256": "fa18ac0801cf542dc074f323e9ebd9187ce30f4972f28db3980ff1e4e1469a82"
+    },
+    {
+      "path": "nexus_web/bundles/macos/arm64/bridge.build-proof.json",
+      "sha256": "396105d93c3f80fa9c87223c36002c3f2d311cf400c74521741d6087d686427d"
+    },
+    {
+      "path": "nexus_web/bundles/macos/arm64/bridge.json",
+      "sha256": "b49f6a5556bb48b37b780a34e410a83f5b8a2a5de2d3a9129afba1d78a6fcde1"
+    },
+    {
+      "path": "nexus_web/bundles/macos/arm64/libnexus_web_bridge_macos_arm64.dylib",
+      "sha256": "64b145154370cccaeb0bcb1326a2c5c4351f8b0b3aeef35d8089e7fbb08cfc70"
+    },
+    {
+      "path": "nexus_web/bundles/windows/x64/bridge.build-proof.json",
+      "sha256": "44288244661136aad58448ee05fd32c95acc5b546973d4485afb80d31406dbbe"
+    },
+    {
+      "path": "nexus_web/bundles/windows/x64/bridge.json",
+      "sha256": "ae537bf6ceb10ca7d5b26fc0552376188e7c92079125467ac569ae067863f827"
+    },
+    {
+      "path": "nexus_web/bundles/windows/x64/nexus_web_bridge_windows_x64.dll",
+      "sha256": "14f286f1c5b11a787e54fbf8aad118f4d5e9b20fc7196b8e1c727c3643d9b76c"
+    },
+    {
+      "path": "nexus_web/cef/__init__.py",
+      "sha256": "f4073d2f2d3c68c351c2cf3ebd4da8d4b587aecc5d9c076e0e673a89920dbb85"
+    },
+    {
+      "path": "nexus_web/cef/args.py",
+      "sha256": "58ea2e11e535203b15e93630743e08c021fe9bbef532c00f6ff5f1b56327cf36"
+    },
+    {
+      "path": "nexus_web/cef/cef_version.toml",
+      "sha256": "1084d8d974999ea646a61023f4523e15b8ffd5a0318e66b909f7e5bb8b682813"
+    },
+    {
+      "path": "nexus_web/cef/commands.py",
+      "sha256": "c4609f39584074777a45e2a188c8dd400291ea2d5b636fd660e5120949de6088"
+    },
+    {
+      "path": "nexus_web/cef/control.py",
+      "sha256": "475a33d7dc97c220935f707c7ed1955468b8b62a95e880aef626c8d54700515b"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/CMakeLists.txt",
+      "sha256": "489dc0748d7912932dc9c5f09754725b070ba7bf23af4d61d5b5e05e8d49c3be"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/README.md",
+      "sha256": "f6316f1d9aee94b4ecd0299e61c2100c3ed1a4372bd0ca7b2a1e13cd9f844878"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/base64.cc",
+      "sha256": "182dbdde1f5bb4aa5386ec78288e03c4e505eb3e7450ef71db88abbf46f02ae7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/base64.h",
+      "sha256": "c422aa402a6c0703d532d9db4066641a84f69d3492c280adb59e0840d8e4c6c2"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/browser_state_key.cc",
+      "sha256": "7e3554824633f4304bd9eb78ef3d249ab9fee662f8520150c8a2e610e7c942da"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/browser_state_key.h",
+      "sha256": "0d141668cb25f564f0837a9f30864898416a40cda2c4873548f70ba59af91db0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/control_buffer.cc",
+      "sha256": "0e47825b3c71c6f4fc88657590026fa7c77cc67e744c77c932bf92a4a63f7a17"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/control_buffer.h",
+      "sha256": "3194917e53a1657a2a8df80e9635659050f3d2dd7aff7a84f721c3f789527424"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/control_protocol.cc",
+      "sha256": "1dbe4cbd830481f65fe51b2f91dc8c75e4b7f37d63b69d9c5c5a6c265cf635fd"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/control_protocol.h",
+      "sha256": "e34d6733a07b2f3693a01d6dd4e39e733e9a3004a42dd1e4e084eb4c8aa24c4f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/event_payload.cc",
+      "sha256": "a6fe1a6e3f413801766785477c7730c713c8991e6fc16a00b420a80deadde143"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/event_payload.h",
+      "sha256": "4f44f5fdf5186fed9cacc28177fd774d6dc48e65d4def2847e281d1bb08e2f1d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/frame_channel.h",
+      "sha256": "421d573f8ccddbcf5ed0a79e724017af462ee44044244454ace8bfc491dc7a49"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_data.cc",
+      "sha256": "fd7d9b321d062a3a5311331bf0c6a921d2f88a0c59eac2386850534401e35411"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_data.h",
+      "sha256": "8154f4f8dcf8a1011c12816842d11526c7de3df1aa9d33896a293f4892ac57c8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_faults.cc",
+      "sha256": "75be90ee9c72d51ff2e8f9d1e30ac938b23e74a91e0dabcd29aadfd597315fab"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_faults.h",
+      "sha256": "3abc355602c841d3e1b6ac9523f1707f3779f8fdc59dbd498989cd4126780761"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_message.cc",
+      "sha256": "f45a53a1c3118b10aba1ed8fa2e5a8f3049e16bfa9f541678abf7e2aafbc6a1f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_message.h",
+      "sha256": "9c7f72ecece452224421534a3232de1fe583ca8e2881a384625b86fe0d3ef0fb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_upstream.cc",
+      "sha256": "46341f6633f85c6a742c5d9887f5d5ce0550e8febce2e3b001b78bb89c127dbb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/page_upstream.h",
+      "sha256": "40b31e04930d7c54d2489370a293a2930805e6e4057227d68c49776674ba14cf"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/pointer_coordinates.h",
+      "sha256": "3a0f59ebe75f30cc023d42eff30dd61e25a223602004bdb527b6d0fa4aa8bc4f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/protocol_versions.h",
+      "sha256": "f406a4198cd2b7061bd79c50949e4af1ce6a615f633b62231ca04f84dccaabc0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/standard_output_encoding.cc",
+      "sha256": "abc9ce6e6d23134facf583c34bf8024d4d2fb9f1ae3b2fdc1294639a908e9c02"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/standard_output_encoding.h",
+      "sha256": "9e1d05b5781950851d5e9a42e26bbd8d74f5d7fbb62604eb62e087be6ad18a95"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/upstream_event_ring.cc",
+      "sha256": "75d3dabfe89bcad291dfa2d395c5c8cd0f42a6f2151628701c40010a9b6fac2e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/upstream_event_ring.h",
+      "sha256": "47bcfe8c5c698f01d6f0252b3f4d4cf279c2f265766955562c8ea00b8930bb38"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/contract/webui_limits.h",
+      "sha256": "7ad6470cad520e94713d35de9744eeb628e16c300bc8ff6d312c635f013ff492"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/browser_state_store.cc",
+      "sha256": "fa2048644bc3df771292af7c059dbe67628e1b9f9bf2a91688036d369f44167f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/browser_state_store.h",
+      "sha256": "05d6b8b705cbba4f0e2683f9233ed0088b94cf9dad5851b172dd8c8f4cb32577"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_origin_registry.cc",
+      "sha256": "306170542700562b368e2ec137ff045acee7d2423d1b06e44bcc1cc1acc250f2"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_origin_registry.h",
+      "sha256": "c4f86992bda9186f8c414580c8f0349a49dad585ec487ea123d7069d29923ab6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_handler.cc",
+      "sha256": "a5b559d20557a42d2ac0ff14b90fc9aa9d93217a19b6694cbf2971af71496d67"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_handler.h",
+      "sha256": "4d86be06ba83646d079d2d24acb8763465a2cf1f0c43f0288fcc497bac3573c0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_mime.cc",
+      "sha256": "c633b50da12fe06540f21cd1e6797ec12caffef107faae34edba46d4889487cd"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_mime.h",
+      "sha256": "7adff42e915a07d94597076ac526ce240475f17c86e114edec378737abc2d8e3"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_protocol.cc",
+      "sha256": "ec2c11228f9d854377f8b0bdd31ef31175fab9f733931a08bb3cf1a7032d773d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/local_page_protocol.h",
+      "sha256": "ce9ba513902a4db7b9bf8f982af3099688be507ecb381451062799fbdb197db6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/low_latency_demands.cc",
+      "sha256": "a65baec7c3a53bc167d77519ce03079b0764565cf9ed56781070252a8d38c5d0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/low_latency_demands.h",
+      "sha256": "d186d8bd71aaf8f361e0f81eb96ea9dea7d2865d3c388a30b4278a36852f243c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_downstream_queue.cc",
+      "sha256": "3d0e5e10c80f2bce128284649434f180b74825c024024930f90b17d81ab744d8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_downstream_queue.h",
+      "sha256": "d00701cceff7cebb00be92b5577ac29fb74717486ee02f1ba530edede277bb5a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_ring_credits.cc",
+      "sha256": "82404d35e9a9544ff33b20fff2c9a2d6489faa2f70ff79558ff1b69b8cc7c3c4"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_ring_credits.h",
+      "sha256": "1b971cfa3a2ae52f8ee922aa05d20a985ef8066c27fc01da9daee90810eed7c9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_upstream_queue.cc",
+      "sha256": "d5b162f58a2ac3e3a47e9bc6583d590f7d85f4d3dc1d5d05e0285b081a6ab272"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/page_upstream_queue.h",
+      "sha256": "7bd0d38975a41620c395d9dc670c179a85ec429d33a32c5c0d634df7858a451f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/preload_resources.cc",
+      "sha256": "eb2c2fa6075a1ad299fe7da92d39787e480cf197c11ef395fd665a13c8998fb9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/preload_resources.h",
+      "sha256": "9bbd531f31169e174681f4daa175a7d00fd424de4882603fcd4932f2c96a40e6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_budget.cc",
+      "sha256": "533b82dc733d5321ec729eff2b7ffed325881a72c63271abf70bbe9ad22236e0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_budget.h",
+      "sha256": "222607db223acab0779ba8f83517540d38a7c49d963666a29a72936d2571272c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_identity_registry.cc",
+      "sha256": "28b4f3709320cae112bfdc52aa17d3a7c7ecb2f5cdb4a7dace7b3d0380db681d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_identity_registry.h",
+      "sha256": "8d0230de06851135b1a20e3d1c4d246916a68a0ca4002747547c888f16cfb7da"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_manifest.cc",
+      "sha256": "80b7562d123434808736708b844bb0e9a1956d47d7fe6d6145dc5a3ff7ac78e1"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_manifest.h",
+      "sha256": "31f36abc55dabc21a7c1ebc09759db8ab33b5bb8ba720938124f00aa4e424ae9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_read_stream.cc",
+      "sha256": "9e9858c0438dbd9488ebeb44cb1fb2072abf4b5797475679d17e27426cb9db5d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_read_stream.h",
+      "sha256": "158c448798ebbf8dd2fea923df52fb18020e29c274bb3c8e0550fadc7a1a2f26"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_reject_policy.cc",
+      "sha256": "ca7c9369d97b4c8c2ebcf38b922169d4be5038076da3b122a063d0e6d0143992"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_reject_policy.h",
+      "sha256": "b526a1db77a277ac0d9c3ed79866ddd56b9723fa2475fe4a763a19934961a19f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_scheme.cc",
+      "sha256": "2711c33b2b1ba50455b371aa2d0addbcdc8ad157dfcf229d18174daa83070b69"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_scheme.h",
+      "sha256": "8ca9d3eafd5332176efb71087be5d19fad1780a641a552d8c8a42561929d7fc1"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_scheme_constants.h",
+      "sha256": "47be63dad9501a802bc906c9d45fa4128c19bb8f9c97118561679474ddcfbc24"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_store.cc",
+      "sha256": "510edd171da159c8958664d736a7c815d037550b66767ba6f5a3d926c6a89c6e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/resource_store.h",
+      "sha256": "99d1b270da289dda1184c9ee3b52679ad86897bdc95e4f445d9ffd10f35b2d53"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/webui_event_queue.cc",
+      "sha256": "7d50a954d46da7c7e37f14a51d6d61d31430cba732815422db55da5aa1968211"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/runtime/webui_event_queue.h",
+      "sha256": "532b46bcbe622dbaf3cc3acb0cb0ec03df5c80dacf5d0d405834593d4069ab8d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/accelerated_view.h",
+      "sha256": "70fdf98efbeb94d3f1f4507ddd64ebe77e8d4254ff0668289df82c7c38d1d1e5"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_downstreams.cc",
+      "sha256": "3955631a8150854c4ec095de31bd35e82d8e596d6c3af46aa357ffd33011a71b"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_downstreams.h",
+      "sha256": "1c627941bc97b3ea0a1504f2af6596280c62431eba3dde4c58ea564777cad85b"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_state_tracker.cc",
+      "sha256": "ed503a5a2398a3e09b869c006a159f28f5f2f5ab8596b85fd1ca39e9435c2e23"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_state_tracker.h",
+      "sha256": "5e89a1638d958b24bc9bf7218a8e18fa0e59fa4f1b6274438c8d94c9c63db6b9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_upstreams.cc",
+      "sha256": "9fa5911a4859b40c87bb5034bc418808fcf43f782abb7c8b525e1de0d43c6d62"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/browser_upstreams.h",
+      "sha256": "11f9e6883171e514a4b2c661060aae9e11233da2c264cfcc874e6a2d772dce62"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/cef_input.cc",
+      "sha256": "976f5ee907bf7e81158bd33c26d1399f465801d30c436ff12526d2d344b88315"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/cef_input.h",
+      "sha256": "a4cf1ff278177b222ace79c1799dbedec7c5a4be0f855061d3019f1780b201ad"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/framework_local_url.cc",
+      "sha256": "f72d423610c8389ebe99eb25bdf114a503d383d7c1e6080bf1f1afe3c18b5991"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/framework_local_url.h",
+      "sha256": "27c45dd68c2b8df8adb200a4b3dcf28dca75902d32482b84a9e2ad7826430080"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/framework_permission_policy.cc",
+      "sha256": "337e3aae2f9153bbd6097a4aa7cb2be3bbe95bcb5ab6ea8a000d8c794bc18ef4"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/framework_permission_policy.h",
+      "sha256": "03ce75e4a7f88f8199cf77bf3fd8c163456b347b5b4da5ca0ee6546f4b96bbf1"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/local_document_resource.cc",
+      "sha256": "f7cf8ac912ce05b05d4e488f6e87b0477819fc01a8818e0f52ca458c36369765"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/local_document_resource.h",
+      "sha256": "29c54593eb259787a045c6ec049a6ed05bbcd5cd902c37c34e248e443861ff8e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_initialization.cc",
+      "sha256": "8c17838859e47dbbb441e4d664c90443a5feace6a0fa98fe7d49f49947d2ce84"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_initialization.h",
+      "sha256": "2c95c7740dac6b0180aeb5cf253357b78dbdbb7984942ee8cb8cac8eed2d2342"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_translation.cc",
+      "sha256": "f7372c3f1652e05feeca9380dc9e261fc1dee5ebc3d942c05270cf89862f3ff1"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_translation.h",
+      "sha256": "605d3073d70938f938f1ce5cbb8228adb0c1f2dec6af24d06656dc14c691456d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_translation.js",
+      "sha256": "ebbdcfb1c4f47f257cde01505d9c884ed6f4e3b7026d851497e20078e189864d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/page_translation_script.h.in",
+      "sha256": "e592cc3f9098bf2970a380e2b2e81fb47caa335d0639b1c4e13191b2145cf968"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/popup_browser.cc",
+      "sha256": "381548fa1b171f60aec1cb378d8b29cc878fa631ce0b0539d78e105293bd84ef"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/popup_browser.h",
+      "sha256": "10ef23703c1302794af0f4ecc4df8f66286a88fbc6907382842b5b5570fcca35"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_context.cc",
+      "sha256": "2282aea57c538163f9ec5c2e987737ed933b015dec1e787188fbda961e1d65cc"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_context.h",
+      "sha256": "4d07fd5190709b9f2271ab2d80bb5db718ea7d374293473357220ea07af0969a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_page_delivery.cc",
+      "sha256": "3bbf0b59a8d59a1a8b48ac0fffedd5a1e599926d199a44014e5cbb9da3cff21e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_page_delivery.h",
+      "sha256": "5144cc69011176aef94d9fda59ac79a61fdf8373bab57648e55463d0c33e89e6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_renderer_context.cc",
+      "sha256": "bd3875cdb0221f5a075d121fbae7c089c6c3e0c4a1ff77b085bbe632649fac31"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_renderer_context.h",
+      "sha256": "80086495a1474aefab99cb5dec20cee5e4563f491c5736ab24605f75b6e989da"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_upstream.cc",
+      "sha256": "e5d019db8e76bf3305bdd4669c46ba1497fc21a9ebc10e04c60e7f452fbd2449"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/surface/webui_upstream.h",
+      "sha256": "fd71a05fed3be6b45901d85097f84b869c0e6439e1ffdb49d926f9c6bb168290"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/common_behavior_tests.cc",
+      "sha256": "adbcadcd200056069d6d786bc8d3950732b2e1cd4a1957e0bf6ec5798ae5fd8c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/framework_permission_policy_tests.cc",
+      "sha256": "1f961e476199954b16ad32f9bbd2d605cc7707e29b5db71cd4ed7133ef471464"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/local_page_protocol_tests.cc",
+      "sha256": "50465e667f377ef0a858191ddd3c2b28950843b4737095b90b1c5d608c4346ef"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/page_data_tests.cc",
+      "sha256": "bb26b5d6652fc772c66cdb66448459dccbd4d9a960be0218715985522eab5193"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/page_downstream_tests.cc",
+      "sha256": "9ca9654712f8396452b93309cb0662efe44e082690a22188a098f6fc55655165"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/page_faults_tests.cc",
+      "sha256": "ab99cf48ded1c086c218718d3f2a88a49f97dc12a3eb14346d95c3da31928c92"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/page_ring_tests.cc",
+      "sha256": "4025d4af77f18e112f363d877be0d70c9e85d24bc82740c65d6b868b6a8e8734"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/page_upstream_tests.cc",
+      "sha256": "6345ebae1b6b42591bc329368845a7d31aed5cf6d5279c996e486f345f7d7062"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/pointer_coordinates_tests.h",
+      "sha256": "54b8a0bb8d96773cef36bc955eea3c92fc53045b4ea7c2e6577b466cb0a0e563"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/preload_resources_tests.cc",
+      "sha256": "9408ee7faf0afaa92ae5bdc34d26eb0fdaf6ea43dc3d6e22b96fc25c3d025db4"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/common/tests/upstream_transport_tests.cc",
+      "sha256": "7d04c4a35f60a4413b57c2e853f680a45936454c1622d70d1a55cb689e29870d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/cursor_event_protocol.h",
+      "sha256": "d989962803f173f063ec932652bee61519edf02575730cfea24a6bdd621cf9e4"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/CMakeLists.txt",
+      "sha256": "df532f8d3333bef21f0c67b9ab7e4aad8cda9616ec98b85090f240ef603bbaf8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/README.md",
+      "sha256": "dc3d9e52d3d9588668c1ee44c6c0740665dc172e52fcf952b6226441b01622eb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/app/command_line_config.cc",
+      "sha256": "8655af56ad007889ef8c03742d5998f4b93bb37743fef46d1c67242e31c603d5"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/app/command_line_config.h",
+      "sha256": "41796ee0da208e49314f0cd23300db3f6929881918a0e30e6460919449b21dc7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/contract/event_protocol.cc",
+      "sha256": "3afb089ec6968c511d8dd27a1d31a8f8b84381a10461309045f291bd41baafb8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/contract/event_protocol.h",
+      "sha256": "6d56fcece4aac4eaa7c1cb55233f877b29d8f53ffe685d388fa4ec497bfdb461"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/contract/frame_protocol.h",
+      "sha256": "88da195023448011b1cdd6f4d9bb533664e4c88dc0f2bc1a5ce74305ee36eaef"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/contract/helper_config.h",
+      "sha256": "dc3c11f2a1ca7e553c7fd55aa535180648b9967236d878ae1302be8c35ef00ac"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/contract/protocol_versions.cmake",
+      "sha256": "57e1ddbb02056f6c081841e8a85253de3284e637d6b61a449a408e7b55ad5951"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/mac/Info.plist.in",
+      "sha256": "f94ac050b3104100ee26a18cd8dc43f586b3db9f65b3a5f6ccdc6fb8830baabb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/mac/helper-Info.plist.in",
+      "sha256": "68e671bf5dfba85860fa4975a885ba65046dce82cf8ff30f0b38911fb7b83076"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/probe_app.cc",
+      "sha256": "497f504a9b4bdd930fa6a24df3e0b4208d7128c7972d92af6f26b516d42a1d16"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/probe_app.h",
+      "sha256": "94b42d9a6eb8ff71ae79a5b339cbcbf0325d672e6715d328cfae1a58c4bdd053"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/probe_main_mac.mm",
+      "sha256": "3c7346b105db4e6e44e5c72baa46bffaaa3b3bb8aa83e8f5ca1446ad9facdf5b"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/process_helper_mac.cc",
+      "sha256": "3587db7853c0e6f7ec2ab66ed19a024e35723ab37a934c2429e3fde12d3e8f80"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/browser_state_store.cc",
+      "sha256": "85be34e08ba4f926b8ee6ff6b3da518cc3b702a53edd9bb8a057204c0ddef2dc"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/browser_state_store.h",
+      "sha256": "01786267720f517ce9712a0509f6a38e245b5ad52bfa02b70f886dd15190ff09"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/control_server.cc",
+      "sha256": "030bdb6f171906c237470363caa7efdeb533d529719e75b8c1528df049ce2ab1"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/control_server.h",
+      "sha256": "2e9ff8e7cd84153acdcd04dfdcee46df3bc193ce811a886589408b0636c5eab3"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/event_sink.cc",
+      "sha256": "ab4503bb30e8901b4b3740e502a18e9ae2b68829642d7fd1a6e2cd0266aaffec"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/event_sink.h",
+      "sha256": "f2233573659c022ca5a965c4bba92aef2fd36a9d1178455d7c022e802069913e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime.cc",
+      "sha256": "a45f985735cc525cbddce92c36e5d8c0e593f3163d496fb23acccb1d194830d8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime.h",
+      "sha256": "028dc575fd832cb7646b99b93b8b4da83ecd6d79612f1ac848cc5856d29edffd"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime_begin_frame.cc",
+      "sha256": "185f90073dc03ede977220604fec2a39bc99815929e0eef8d5e45e615e6b0502"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime_control.cc",
+      "sha256": "ad241279ab202afed55efe66416e400e9270f803bb38d534ea2b63041e2ba091"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime_native_select.cc",
+      "sha256": "f433d7ef747fe9c29fbfd2011c248ef0a767f50425438eefae5f153e44bef12a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/helper_runtime_webui.cc",
+      "sha256": "0f1110d3832b76a9ef0b2780052752a6f68747197b6a5526cf1c62fea970dccf"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/macos_display_link.h",
+      "sha256": "9c0581e99765f14174b1a93b7705f680851bbceee252110dcce53cb64b10e2e8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/macos_display_link.mm",
+      "sha256": "f53781be93a07d95dbbb162310aa54ef4a0099ed4646dd2875b9eb3d73c17d69"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/resource_digest.cc",
+      "sha256": "4feb1e26fa0cd765a3625553dc81c1819e46f05f5eff663115dece996d006425"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/resource_reject_throttle.cc",
+      "sha256": "d6b6b6a0910a7cbaa5cae683d6bc55328add83b27d5dbbf982095b60113d32d7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/resource_reject_throttle.h",
+      "sha256": "653f327ecf784c84dffd2c81a4f1b1d10fcffb160132714eebf97438e833bd46"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/resource_scheme_fs.cc",
+      "sha256": "1b15be48959da4f31e84ba9f81ac77ccc607ee74c96cc578fa6422513228dd8d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/resource_scheme_fs.h",
+      "sha256": "f47d5bf460c584364957667f348b8f0018e15e2e8772b4fd357ed65b1f2a5fc4"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/scoped_posix_resource.h",
+      "sha256": "23decdecce6e9ce30b1aaced8b419039e97bc5bdc55a1e07f6818b7e9c881d78"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/status_json.cc",
+      "sha256": "b65c068a70a92801591e92addc5a0f2cbe587f8f9a5b58d6a40c41f3dc270b4e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/status_json.h",
+      "sha256": "1677b600026ee978ba224c53ec552bf1159a598e9307a1b577883648c80bc4f7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/upstream_event_sink.cc",
+      "sha256": "59c631c2dcad518464aa14d6593d8e5b38a1b82a974b84b4f5afff214b6d6c26"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/upstream_event_sink.h",
+      "sha256": "bdb67196fff8d9b36f0ce9c999aa3d797ad4e0d277728c19efa097e553650426"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/webui_event_outbox.cc",
+      "sha256": "49c96bba5c3832b765aa38906d9b1f068b8eca6b747e641c4705af6e26e2fa30"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/webui_event_outbox.h",
+      "sha256": "6b28de49757a824f65b6c53fa2d6f5ac5c6d20e2b59f7fdba42bfe1b95182ab6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/windowless_parent_view.h",
+      "sha256": "2d4ea9a951c57ca6a8795b880fa74ad3ebce159d509e172ba3a77f713a7865e3"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/runtime/windowless_parent_view.mm",
+      "sha256": "1e520a4e1b4c2ac8476416dd04857a7c155939d344a58586028b91498be9bcce"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/captured_pointer_synchronizer.cc",
+      "sha256": "6fd02de00af1aec580fe9adbd41b728e9222037cfa1b455329bce39fe5c265fe"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/captured_pointer_synchronizer.h",
+      "sha256": "e44c276759797bf167b926329873d8455f5c214f2316c1c687ea9d3ed590ea6a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/cef_surface_client.cc",
+      "sha256": "5330eb8a26e00d5aa75f8205c6eb1656c808afb85814da9557fc77a48b5632c3"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/cef_surface_client.h",
+      "sha256": "862b2fbf5ebb45c6fcdb023a2c1ca245388c258eb4df7d32c1b0b4bf16ee8938"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/input_dispatcher.cc",
+      "sha256": "4254bc0aad8dc7fea1fbe222875ece67806c09e819566bb14e2e5f45fea321ed"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/input_dispatcher.h",
+      "sha256": "6ca27e2b2fc1b3997d9c1916464c5db1325b29fcf027343f0ad5d028e45783a5"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/key_code_table.cc",
+      "sha256": "95da5566ac2bb27b7bea4a2d8878f223733039cd229fa4c84f91f7fc1183882a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/key_code_table.h",
+      "sha256": "f4821d189f9c5509774e62158c9899447677c8b1346ea3ce3e66241a4cac795f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/macos_frame_transport.cc",
+      "sha256": "d1fea82a05c40f394911adb8ec0657168d59f4e5ac6040430760094dd6171221"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/macos_frame_transport.h",
+      "sha256": "d088555259851e4aeb3fa345c6d16263bf218cb6e4a96305d9e4e505722e04ad"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/macos_popup_compositor.h",
+      "sha256": "d7fbd9f2ecab60b6ab3d6bd1025ae72b1ce0eb94f97f93ddab8a602da7280adf"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/macos_popup_compositor.mm",
+      "sha256": "1a7bcc9d8480f0f8decb5e8aec6d32632ad77639ef88353fe1fe96ffd256c492"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/main_frame_script.cc",
+      "sha256": "cca529e549f0a04969be5e5ca1c57cf68b87e53d794a15ddc8965d1c616b6bcf"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/main_frame_script.h",
+      "sha256": "997a0e3e60e9ccda96f0b3c3290057e3ad3777d29acb70c813fa2c77399e998f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_client_context.cc",
+      "sha256": "5e6c6e307784ff482df2ab681c6c85a263d64ab0f750a84af7e1faa81f764cee"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_client_context.h",
+      "sha256": "5434aa50b0f1e95b92e86d7666defcc1cb96dcfdb5ce80e74838be123cfd796d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_client_context_native_select.cc",
+      "sha256": "565340ce4e69d1f77df481ba3423f40b2f87bd2f329903669dacebfe622122e5"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_client_context_webui.cc",
+      "sha256": "4fde47270256f3789bb8d2485cbe2618712af0326bd00eae8a491a5601cc7fa6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_resource_handler.cc",
+      "sha256": "1654db9d4f7d22908f30656541d7b63c98fdc4934ea386ef64ebc1ba8de1a80e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_resource_handler.h",
+      "sha256": "551aac3f379e0aeb45246215c4c9c2b454304ae9421bdbb009c9c9c102bc98f3"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_ui_handlers.cc",
+      "sha256": "2d5aa32a541a88612352758c981ecdc2bcb5491f106d497a538ca6be69e555d0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/macos/surface/surface_ui_handlers.h",
+      "sha256": "58c9509120fc8f5abdddc0af49217598114d259b000b8c3d0315b9d86765e183"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/CMakeLists.txt",
+      "sha256": "b5351bcef3a5b3c4b24f16b70e3128fe731e142c6931ce487e7e6a8cfab41478"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/README.md",
+      "sha256": "bd65e07641285fdff223e66937215469a6bca7e9202e85ad88085e1edba26698"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/app/cef_app.cc",
+      "sha256": "87902a10e67b2a636c9e820f0d2b5a732bc93849e93eccfd23209c644c776d03"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/app/cef_app.h",
+      "sha256": "8c90cab2a0a0fe1a3e29e375657b237c10ea44257e3632c15a5eabe076f96c08"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/app/command_line_config.cc",
+      "sha256": "6acfb5819055fa5360783eaa64e719af332964f89df06c74ebc83290c3929723"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/app/command_line_config.h",
+      "sha256": "5885a81bfc9da4efe7f1c66065bd12e757b66543e1d25b930515f03bc7d3a790"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/contract/helper_config.h",
+      "sha256": "d81cd79e374a027176fdf4ecd928539f082bca476da777eb944db9e6fb21422d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/contract/scale_geometry.cc",
+      "sha256": "8c596ff9edf704fbe6b92ecf6d3b05294d42c10af84a77e886ce0d2963997c88"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/contract/scale_geometry.h",
+      "sha256": "4cbe92b113fb3229413cd746e0a22b92aaa19122db92a659abc9a7b1b249c8b8"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/frame_handoff_sink.cc",
+      "sha256": "74f72641233a55ddefb2d85587677e0ca47bf8d31e8b040a16803d70f0c0c32c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/frame_handoff_sink.h",
+      "sha256": "34f42a8928b778c2bae32f1f2890e78439535a99411819cdb404be198f93050f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_channel_id.cc",
+      "sha256": "5c7a7c36408600036801656a43c27546137809ed881e064ac455280f43fda0db"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_channel_id.h",
+      "sha256": "bd8c0c68b33ae96ff44f34e6702b156ff2095f24bb2959e474ac78db497b0c8f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_service.cc",
+      "sha256": "8d53dc420942e3a8bb4fe3d6753d8d44d521a620885d512d8576b330fdc2c4eb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_service.h",
+      "sha256": "e8cb1b56d42ecb664c043c770f47e594c6fce501b0024f21545d0e39d99efcdb"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_service_d3d11.cc",
+      "sha256": "65129251e42a4d2dfdf9b2233502a94934df91325e70c74cf4ccba22c414075f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_service_device.cc",
+      "sha256": "ebada0702d7980770d76d7d3dfa67d9c278885593ee61c9e4c8df706e6d4d524"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/frame/windows_frame_service_token.cc",
+      "sha256": "2405f144c2ec26f1e6d956a5c5c2a5212c193d184fc33a1d2da6858694c122b6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/nexus_web_ui_runtime_windows.cpp",
+      "sha256": "4336c55a4da09b4613477c32d7c0b13e0969e2813f9814ba4fff7309d9116a52"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/browser_state_store.cc",
+      "sha256": "bae1cb9a25298b9c753118c670dea6b2ff085d9a21c75d756f79c452a2f3dae7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/browser_state_store.h",
+      "sha256": "51e1be0d5e0dcff8a0197529a1a672ac5008e68f54ecfb35eb2477e44caa29b6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/control_pipe_reader.cc",
+      "sha256": "fbde79f291859f0b2abac5554313e11f32198e8c6a1a277a12dda3f3aaea5c50"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/control_pipe_reader.h",
+      "sha256": "9ed54b4df67297ede121b05c34fe4202aeb1306b64e5aca01c4701f58e0faeda"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/control_wait_registration.cc",
+      "sha256": "ef6580971a6dfd7cff5410092fb70a094827cd24282b34bfa956a3de3fee466c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/control_wait_registration.h",
+      "sha256": "97206c24d7e1ea111f433f9b18c668ce4ac8b5cd7d1e404311803d6efe076146"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/diagnostics_report.cc",
+      "sha256": "18ebb25052f08c6ff34b149633355f33346821084b4a410a25e212ff7281ff7c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/diagnostics_report.h",
+      "sha256": "90e9117613f4f064d07f4bd8a8e7f2d426f3c205677a919cb114748f7bb2e7ae"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime.cc",
+      "sha256": "db4fed0ad04de4ba910433a9e0d829694c4180a18e4cfb3cc5b93b1b1d286e46"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime.h",
+      "sha256": "817d4ca33587195dfd2687b6220cc3db242a8bd84dffcd6e657f4b8fff3f79dc"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_callbacks.cc",
+      "sha256": "a22b8a591bd7056b7cea6891e2fb3f2bfdd2b40ced0fd67404cf6d231abae73a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_control.cc",
+      "sha256": "b3718076289f30870a99380308b898dbf38a2815e2db4ab9ed578e2f6687ede6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_events.cc",
+      "sha256": "7b8b7ba2d10ba576f616a28c9d67cdc78d90c9c5fcde1c4d62c9bbf893183397"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_frame_rate.cc",
+      "sha256": "04e21ca4a36eb256887a8ff52e0f876bcd568c68aa122e9714e29412fb4a038f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_surface.cc",
+      "sha256": "4aae7da3df64230d866b1af0986513110060c96888641ebab14f29e6ea9780f7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/helper_runtime_webui.cc",
+      "sha256": "857d6d95a87fae8b8ec17c08c44c1dfb3075bc9444d7bb9e35cc1c2248de9767"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/high_res_tick_timer.cc",
+      "sha256": "cc1e0dd70940cc490dd1b3942eefab646814f0fd32cf94a518247a733ad3f5e9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/high_res_tick_timer.h",
+      "sha256": "f7baf2627eb75991b322c0b2ae71072220a493ae35a3b01d7f89dfdaee3e9b3f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/host_lease.cc",
+      "sha256": "8d4a9d63ed68ea95f6d5913c9b3ed9a4fdf86f93651633ffa3476fcced034399"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/host_lease.h",
+      "sha256": "342f2f8f98e55f414578fbf8a7b3c83e30ed7b53632cc50be65c936497f09f97"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/interactive_timer_resolution.cc",
+      "sha256": "e25be5af4884b9bc844f1eb0ade0aab81fd06948d7fbc95ee0d7ea2d747413a0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/interactive_timer_resolution.h",
+      "sha256": "8ae75147b7e1e76804aeb27f06020128ebcb42b09b6c15fc1192fccd269d7650"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/pointer_sampler.cc",
+      "sha256": "9bc641d9816a424a31359616453a57524a8df8f58e2cef85a1289c33193ada0e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/pointer_sampler.h",
+      "sha256": "4bf3c575ede136f78a5c2268b1a15d6c859d7bb778cea18618d65ab86a8ac242"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/resource_digest.cc",
+      "sha256": "f41f3a18fcfe8c939faff0a0c6cd21ff856d15d529959013bc3ba09c7e1b5996"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/resource_reject_throttle.cc",
+      "sha256": "f8703560177e7c737173c45f9e1ecdd9752aa4119a52817449f5548edc24b79a"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/resource_reject_throttle.h",
+      "sha256": "76e744aa38f9ec84c43bd3b443dace64032afe72682ab103012e0ff852b8eb40"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/resource_scheme_fs.cc",
+      "sha256": "b12da0595311788a1f8d1ef621cfb29fd62bd764f026cf269ec10ec58c46c02c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/resource_scheme_fs.h",
+      "sha256": "842bf94b0bbf58e38d77fc1b6dd072d007bcd5c459fdc0c43254612569f3e7f7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/upstream_event_sink.cc",
+      "sha256": "2e662426f4713235643e9de428f88cc4f7b0e3dffe66714cae0ad27cd06a8b33"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/upstream_event_sink.h",
+      "sha256": "349d153d7cbd9047adbb7d7c8b619544234838f5ec7aca719e5a0c1db3136892"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/webui_event_outbox.cc",
+      "sha256": "021e3189e91fb0a5f006cbce43ed53adca7250c8ecb0679b18801860f57f1b40"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/runtime/webui_event_outbox.h",
+      "sha256": "00e7d9b5df08d8c00691cbd8dc07312714b6de9a3b26ff80027e0e4bbe48db87"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/surface/cef_surface_client.cc",
+      "sha256": "3ff2bbc54ca6c2a0d63b5099e0eb145d7ea166eb4a23106162ae40d040db454c"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/surface/cef_surface_client.h",
+      "sha256": "d816f0b274a96f755c88e7dc7caff0cff63e9925ca24a09c75b6243ca2880705"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/surface/input_dispatcher.cc",
+      "sha256": "8a06921b990d4c22fcb874531a436c4ec5dc8f59a5a0517d1ea7439750134da9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/surface/input_dispatcher.h",
+      "sha256": "bd8504c6b23e356ab9bdabed05a2783e96bda5adc1aa79c0d2946e3200db10d9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/surface/surface_delegate.h",
+      "sha256": "4581dd064e0319e30a17626aca7e973da1c29076a02c4e7be3af977ee2402ffe"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/file_io.cc",
+      "sha256": "ab1b0870fa016226dfd763214c8609cbc06d9dd91995e10c8be79c0b135371ac"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/file_io.h",
+      "sha256": "88d2f61bdcd636b0c0b84a8ce7a5959f66270923cdada089c967be4981334f6d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/hmac.cc",
+      "sha256": "c3bfbe842d7dfc96c38347b1cac00ade567bf782dd890578b373f34217c43575"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/hmac.h",
+      "sha256": "5df6f177f45a211f6f3895a60900438fdfd9072e08ae3f4b88f61b5b861502a6"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/path.cc",
+      "sha256": "bfcf542d61169317dae826a1c46bf9d0629d4c3f3d2466aa216579b10e5e185f"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/path.h",
+      "sha256": "80f4cb815e9ed9627bd0b86afabdaeaca525824b258f06b221372c9df31ad6a7"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/power_throttling.cc",
+      "sha256": "c6fef1729fcf81133e109b34546711413ca3e7a667cfdea4973edf8e5027458d"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/power_throttling.h",
+      "sha256": "8a645dfbad277f54ff845cfc91d84a5354c6ed5fe4bd44f4e82a4f60b574cea9"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/scoped_resources.h",
+      "sha256": "85022f9b05f99877663fdb24b4ea6644e06db0bbf540fe80d3f6b3a79b83e5d0"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/secret_channel.cc",
+      "sha256": "8be5d79841169ec39f589e6374850af60054c4bbb15f7fdf86cc490dba779524"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/secret_channel.h",
+      "sha256": "4442db4cbd35abe771120e0ceeed859a88453885bf9d1e33c82e63350f454e6e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/security.cc",
+      "sha256": "bffcfdbe2aedf6c1a2631da0ea1e50de604155fa977e97047a001e1ffbe47ea2"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/security.h",
+      "sha256": "57921137bb629e25ab59fddd45cd6d24f2356d0b7f40fcbc8f8b72462337f63e"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/utf8.cc",
+      "sha256": "f2cbaf173dd8ad7e1b50bce41dda0577e60388636246d4dabc88c80acdaf0103"
+    },
+    {
+      "path": "nexus_web/cef/helper_src/windows/runtime/src/win/utf8.h",
+      "sha256": "a9acf9f0d22ea9aeadb585978377dc38d8dbea878a03dd8a578319ba058394f1"
+    },
+    {
+      "path": "nexus_web/cef/helper_state.py",
+      "sha256": "ba0f1840011c179965d96969c8ed47e1665ddacef72fca1d0ceae5cf512ade7b"
+    },
+    {
+      "path": "nexus_web/cef/launcher.py",
+      "sha256": "2c2727d3e48f9b83308e3b156603f46afcb5e613469b5f6d19a4a2fd835c34e7"
+    },
+    {
+      "path": "nexus_web/cef/orphans.py",
+      "sha256": "eb31308de16d1955fe4aad40d3b0566f8a59a91a49281dd32bc9b7a089450724"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/DIRECTX_SHADER_COMPILER_LICENSE.txt",
+      "sha256": "ec86947f9a8f8365279c8f5d84c4e7014e6b074791b5e92df9a60e2e59e4ab8b"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt",
+      "sha256": "bc97f6f5cde6e3ae9e9340a2eee464d081e32d7358f4a675a8c309fce1c67733"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/NEXUS_UI_WEB_NOTICE.txt",
+      "sha256": "0ed5b1cef74323e269ecf11c92318eeb45dbecb60fb4ece06509e8e984be77d1"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/README.md",
+      "sha256": "1583762c4fafee5ef210ad2732d3c04dc7f9759d3706f864333779b03eff15f8"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/WINDOWS_PROJECT_NOTICE.txt",
+      "sha256": "85f6976433e4ee4c1b001ecee9b75d99108dc5fa4813bff7f2555bd564b7341b"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/WINDOWS_THIRD_PARTY_NOTICES.txt",
+      "sha256": "dcce0bf3229dce3fd725b06afbea47ebf8c491aab1ca9ed1ad80d47de1e6b1f2"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/DIRECTX_SHADER_COMPILER_LICENSE.txt",
+      "sha256": "27a49e35d1da96eba18fba54bc882667ff0ff8c0254f16f2b6e165d605ba7df8"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt",
+      "sha256": "19512a5d0a015ef16d167272c164da49a604614a786206212a80ad486ed0be6d"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/GODWINMIX_CEF_NOTICE_en.md",
+      "sha256": "fcc4927a93f0418e448e361db22dacb2ebef56f7f5c93c11395ec99bcacd5a93"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/GODWINMIX_CEF_NOTICE_zh.md",
+      "sha256": "689e79c72691c1b47135f127ac72586e2b4ab594c13d09bf540ef561c87d00d1"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/NEXUS_UI_WEB_NOTICE.txt",
+      "sha256": "c4e7a08149f43f0d3d5b5fe6cbec43851271c45db8295ddcdfd8804337eed197"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/WINDOWS_PROJECT_NOTICE.txt",
+      "sha256": "607c074633b8a9619f715ca2c9f98ea6b6428c42223bb92fa2a6ae29594fe2f5"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/WINDOWS_RUNTIME_COMPONENTS.json",
+      "sha256": "e482aed5e9f9dc770c76db7908944defb6f8d9e8557cc4ac995474b199f0625a"
+    },
+    {
+      "path": "nexus_web/cef/packaging/licenses/godwinmix/WINDOWS_THIRD_PARTY_NOTICES.txt",
+      "sha256": "eb5c4b04c2da92c37e16ba4a971031cbb8441edf2fae1ffd4976c2d44afd2e6a"
+    },
+    {
+      "path": "nexus_web/cef/packaging/macos/README.md",
+      "sha256": "69b3b1d683e34febb8032ace30dd32b3e4f5f795ec6e034ffda147e75c84ce8d"
+    },
+    {
+      "path": "nexus_web/cef/packaging/windows/README.md",
+      "sha256": "f78abca8b0a3fb5100778e5dba6a5a95aaa1ce08e110d57f83f33c272ef34270"
+    },
+    {
+      "path": "nexus_web/cef/packaging/windows/runtime_components.json",
+      "sha256": "7c9a7f608150dac5d03258e395a60acc001b2e4d07555a5a88079ea767d725ba"
+    },
+    {
+      "path": "nexus_web/cef/page_data.py",
+      "sha256": "08aa7295aa2a67ecd264d4b5025e24af0f57008014e7f83e5d5439a2f1038caa"
+    },
+    {
+      "path": "nexus_web/cef/process_control.py",
+      "sha256": "7a4b43ae7631e9fee5b8abc09b4264dec8cf873743fc219e6caf9814a4f8fd0f"
+    },
+    {
+      "path": "nexus_web/cef/protocol.py",
+      "sha256": "9ab59da29373e4e937a4842e619f61958782d0dd54a50d75c2efdd0439114bab"
+    },
+    {
+      "path": "nexus_web/cef/secret_keys.py",
+      "sha256": "5161173ad10f06700c383f28a0c1e41041f3e4c9c858efa88089914d04e68d84"
+    },
+    {
+      "path": "nexus_web/cef/version_config.py",
+      "sha256": "a67dd13eb6028518d218e57d04400c633de94d22bd0f7ba06470861970306ed7"
+    },
+    {
+      "path": "nexus_web/cef/windows_lifecycle.py",
+      "sha256": "4751fba509c8ee5ddfa3f4367acd9b14cb7f28a4006cd32bec14db2a1ac4cd82"
+    },
+    {
+      "path": "nexus_web/client_context.py",
+      "sha256": "427dd69e9f245d4cd5275638b73552288c7ab1ddb860cd9d6c24de84b3bff625"
+    },
+    {
+      "path": "nexus_web/contracts/__init__.py",
+      "sha256": "540f6867e243a0e455e006d864d4ea3858a4ea345dd5713b63bcf28065772222"
+    },
+    {
+      "path": "nexus_web/contracts/availability.py",
+      "sha256": "e276150b08dfa38c5998ad08e8e1b621867add824af50ff01aa7f8119aa7fe42"
+    },
+    {
+      "path": "nexus_web/contracts/browser.py",
+      "sha256": "e2aab3491e9f2fa40fd2cddf765b5ac8e781fc164accb6294618ebca8fb55d4f"
+    },
+    {
+      "path": "nexus_web/contracts/client_context.py",
+      "sha256": "ef1befb04b47fca9ed79bb105232259d04510ee505936d7d48a63fbf88c56054"
+    },
+    {
+      "path": "nexus_web/contracts/codec.py",
+      "sha256": "0b03385aced5b7dda90a6f2aba8a71ce6adecc0bbae7128e4f83e5c47f2e4eb8"
+    },
+    {
+      "path": "nexus_web/contracts/drag.py",
+      "sha256": "e95f1be156fc2ae1df946db9583ff38b3e91d9dfebdbc2a37ee929b7bd109282"
+    },
+    {
+      "path": "nexus_web/contracts/dynlib.py",
+      "sha256": "4125613685586e4982fa63e6e18f11236c69609495e33fc2ccffc1272c41168b"
+    },
+    {
+      "path": "nexus_web/contracts/errors.py",
+      "sha256": "897b526f021eedacafa3a30803d9b4bf5409ac278d9bbce9b5cb3e0782b4d921"
+    },
+    {
+      "path": "nexus_web/contracts/interaction.py",
+      "sha256": "b301c724004698a46ef2ef6327162a3a09fa2d6daf75637f25c79c98df0b2706"
+    },
+    {
+      "path": "nexus_web/contracts/json.py",
+      "sha256": "991202981fec1afe30a8abc3a4bbc78f4a3733275365c3fa97185d6e3f8b34b3"
+    },
+    {
+      "path": "nexus_web/contracts/native_surface.py",
+      "sha256": "a12a983d997376d61212ce0fce52f3955ac923e7f74fce0486a970e711d20e02"
+    },
+    {
+      "path": "nexus_web/contracts/platform.py",
+      "sha256": "3e72fbb27699056d2bffd0802506caefa63f7b6cb88d57f74676ea384b724ef1"
+    },
+    {
+      "path": "nexus_web/contracts/provider.py",
+      "sha256": "c578b34b98e489ad715ba684bb55a562f9cfedbb4eaa8029cfdd1bfcade6ed42"
+    },
+    {
+      "path": "nexus_web/contracts/session.py",
+      "sha256": "c4d77d85d7ee8d88f63a9eaf7ffffd21c97326e6e2f89aa21a35ae31c23bfe46"
+    },
+    {
+      "path": "nexus_web/contracts/source.py",
+      "sha256": "e44134a0f7f133157358678beb327acd433b5fde43ffe2902a260308ffbb9229"
+    },
+    {
+      "path": "nexus_web/contracts/thread_affinity.py",
+      "sha256": "293bd882cbf5d173c44a96d91427c70fd9f831334d8d276a826c112b993bdbae"
+    },
+    {
+      "path": "nexus_web/contracts/types.py",
+      "sha256": "9117ed39d6ea397cb341b8213f1c652219e450c75c11e3b15edc179f03e36007"
+    },
+    {
+      "path": "nexus_web/contracts/ui.py",
+      "sha256": "ee008563b06cd74115ee8e41a6adbc7a688480f9c1c86057c57e3238c62536ab"
+    },
+    {
+      "path": "nexus_web/contracts/window.py",
+      "sha256": "ca8057a1bc322627d95117cb250b2840544996d6dc3d717bfd9a70b7f63775d2"
+    },
+    {
+      "path": "nexus_web/error_reporter.py",
+      "sha256": "e80f03cf9d775f810c77f42b881664f68057112d95da07cffeb6b60fe6f80efc"
+    },
+    {
+      "path": "nexus_web/extension_lifecycle.py",
+      "sha256": "6b8e26688b5c7b6933411e0e00fc838e9b9e1776090611acf7451c0803a402cc"
+    },
+    {
+      "path": "nexus_web/host/__init__.py",
+      "sha256": "f07a12cf239364e4b93c0eb9acc919c1da6293cddf62724b1ab9adc1edce8677"
+    },
+    {
+      "path": "nexus_web/host/_port_helpers.py",
+      "sha256": "6d7de00bcdc3b2cd9e91ed15b177138109f80550b37fe8b2551c5b6c22ac2744"
+    },
+    {
+      "path": "nexus_web/host/drag/__init__.py",
+      "sha256": "88f96c4c5884248e94044d203a9501d34e74e1ab9818bb23abdec7ed7b6b1073"
+    },
+    {
+      "path": "nexus_web/host/drag/events.py",
+      "sha256": "5ccc6c8de4ca2d1e722122c798096df72153ae0e6fb73599558b66b835ae630a"
+    },
+    {
+      "path": "nexus_web/host/drag/session.py",
+      "sha256": "2ed4bc740474a690b9b3724c0f0e225928a65589aea7f378cc7df55b98350fd2"
+    },
+    {
+      "path": "nexus_web/host/drag/targets.py",
+      "sha256": "f2ebe47cdbabe6123a4cb79120b1c39d9930856dae529a007af323b0eaa8845b"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/__init__.py",
+      "sha256": "b3555ae4abd7ab88bedaf886f0a0691f7a9ba80b1598b6cd671b2198a79c80b3"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/animation_redraw.py",
+      "sha256": "b1e581a6c1af7b7802e1f8025becb631beefd1a449bd4129a7a70115bb8f0b30"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/backend.py",
+      "sha256": "d31dfdc50dda89231ca6142f47bae4ac0428786c9d03c066063b828afee0b440"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/downloader_events.py",
+      "sha256": "523e3cf610c45f6a7e81edc3535f35628338cab6d8faa214c44a143ba9946374"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/event_pump.py",
+      "sha256": "7d9f6743c1ba4663f025d628d7ebdd08a5245654fa2b5d23601f6e5bb7d13c30"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/port.py",
+      "sha256": "4c932d55014060242a043056c7084b16228bfa3a8791ae8d151191435ef48b7c"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/registration.py",
+      "sha256": "9d126bfd68ff94b3121be3d2126fb6119c3a0b5b7a6c305c984aca6452aee692"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/runtime.py",
+      "sha256": "9dcfeeb223cbab62e2b0cf3a781080f39dd5e8f72334816fea1ecbb4d981a987"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/scheduler.py",
+      "sha256": "aca3e8f835f2bb635081a6779149f4e98ec337bf661fb6a59a09e777b17edeb2"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/state.py",
+      "sha256": "0526739842a434d373d516f480a812a1a330fc7eb6deee281bd31c94c5955e43"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/timer_resolution.py",
+      "sha256": "ee36e6107584e64c78713203d5b1f54123d46877b410118e23f77cb0f160f616"
+    },
+    {
+      "path": "nexus_web/host/draw_loop/types.py",
+      "sha256": "2c36e4c72c24d8686b68981e335717bbdff071848ff6046b7611702a49acc447"
+    },
+    {
+      "path": "nexus_web/host/input/__init__.py",
+      "sha256": "9b29f18d742cfefe26a9effa18b2b1ec6a982545885378fdffa9325ede2a27af"
+    },
+    {
+      "path": "nexus_web/host/input/cleanup.py",
+      "sha256": "c77d7cec4272ed07da3cd2fe07466940283416b3143c9f126b5ab0938d45ad22"
+    },
+    {
+      "path": "nexus_web/host/input/events/__init__.py",
+      "sha256": "fbc7d03167edd446fdffbcaca6cb392736041114166bee2404f483ec9d22ae83"
+    },
+    {
+      "path": "nexus_web/host/input/events/activation.py",
+      "sha256": "9f1d31285353f1b8d541e2c1c2c43f14e8ff2bf472abfc562fb91d9081205508"
+    },
+    {
+      "path": "nexus_web/host/input/events/backend.py",
+      "sha256": "0351f575b6e0a84d1ac2607eeb4b06c763e6c4faf827c65f034d529e5007ded6"
+    },
+    {
+      "path": "nexus_web/host/input/events/dispatch.py",
+      "sha256": "0e5750351ba5c263c3a263460f1bc880e0250a79b325126f418ca658f1e3c482"
+    },
+    {
+      "path": "nexus_web/host/input/events/pointer_adapter.py",
+      "sha256": "76ab9cd9925d769e82c814576ce74e795956f15257fac1f735829e3b618423db"
+    },
+    {
+      "path": "nexus_web/host/input/external_file_drop.py",
+      "sha256": "4769e20ba3aae24ecc42bb8aab9f7e8d6181b8d15f269d9fd272915a672c24d8"
+    },
+    {
+      "path": "nexus_web/host/input/external_files.py",
+      "sha256": "64ba684126309c3d8a1a6b899fa062b13bc8f4fe07724942401a134eb5531c00"
+    },
+    {
+      "path": "nexus_web/host/input/ime/__init__.py",
+      "sha256": "0ecfbe815ff249d3d80896578df072892bb4360b8e2f3da5ff7f3dd69f669cab"
+    },
+    {
+      "path": "nexus_web/host/input/ime/candidate.py",
+      "sha256": "a906858a55031ed000a3bac1d6b4678043440bd1d671a639696ffb299f3bd9ad"
+    },
+    {
+      "path": "nexus_web/host/input/ime/contracts.py",
+      "sha256": "0fae9454ce68177bd0ed1f60c49b89a13db8eed41badda933f533397eecca254"
+    },
+    {
+      "path": "nexus_web/host/input/ime/dispatch.py",
+      "sha256": "fbebaa298c665e6ee9473ea2ba834e249042587a06eaaa52f7a93ae65a6a6286"
+    },
+    {
+      "path": "nexus_web/host/input/ime/platform_binding.py",
+      "sha256": "4d8fa9044d2e66cf4aa850e297bbdff515fe88a401333b31c4481c5a4c896b61"
+    },
+    {
+      "path": "nexus_web/host/input/ime/port.py",
+      "sha256": "5d861f38a8a9d58e16f29b2ed039752626d4c8b7783efe5825bd2fd16175ff08"
+    },
+    {
+      "path": "nexus_web/host/input/ime/target.py",
+      "sha256": "9c7fbc071716802de41b61e942728ac4ee31c91487b2657320767b7b5ca66396"
+    },
+    {
+      "path": "nexus_web/host/input/keyboard/__init__.py",
+      "sha256": "f13903413271ccac588101a1a655f2615f91d8b0934738b98716939e2b7b635d"
+    },
+    {
+      "path": "nexus_web/host/input/keyboard/blender_event.py",
+      "sha256": "fb05140981c667f9f6d55efb844c3cbed48f07d74689cbe1abaf9e269a7f9f94"
+    },
+    {
+      "path": "nexus_web/host/input/keyboard/dispatch.py",
+      "sha256": "27fd0f7015ddd66521f969d090a0dfdfcb0d7d86b940701d9e4893ffbd00ad25"
+    },
+    {
+      "path": "nexus_web/host/input/keyboard/ledger.py",
+      "sha256": "5c3b31fdc0f1c5454e2c85ebaa93b74290eaa64d23cafa14e3b9dc92b7fb6dcb"
+    },
+    {
+      "path": "nexus_web/host/input/keyboard/port.py",
+      "sha256": "ba1540ca5c9716545a4927de2ddcbadb819a20516fab67214d1579bce15eeda1"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/__init__.py",
+      "sha256": "15e6feeea17ccdcb556cf11424785f5915cd7bb5415d3acde5b16be095a4d2b0"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/blender_events.py",
+      "sha256": "2ad4b13c1efaef96422e03a6b317c136826679295f6015a314f432a74f8b6e07"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/button_sampling.py",
+      "sha256": "133f3ba5b0c607624e8637b914ef5bdb0c9a2246266fd38300fb5763c7337d8c"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/clicks.py",
+      "sha256": "dc04c6d6325f8a366118642a606f277103937e4e1ea338ca375c1c7f344f884b"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/coalescing.py",
+      "sha256": "feb79e923b08062214a6602ac54beb576cd786b68a270d122d6f55a63de94e7f"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/commands.py",
+      "sha256": "80aefcc8fba20afcee6bdb194f57e246fb74c043e6d70d08c8f7a711aa967a44"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/dispatch.py",
+      "sha256": "6dbe15fa237bd5a435be07c6e161c9204b22b1ccd73ed7c356b5af12d19464c3"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/drag.py",
+      "sha256": "ec41bdf23b8675eea0dd3e65171c7997ee5fd7c808a6281171d3f1ba1ea1b7f9"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/focus.py",
+      "sha256": "65e1f94c494b9b4e469ae7ea450bc6ddbac24adf6ae8e900193cc241c6e103b3"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/hit.py",
+      "sha256": "13799f4317aade4b2408262efdf567ededdfcd806d3fa55837908699a57d1441"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/hover.py",
+      "sha256": "4dd031095e5305ed3ebe6324b6ea483838717779505d10318b0ba3fe7e01ec6d"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/reconciliation.py",
+      "sha256": "dcc95db7a52b18f286f6a80a687446f32ebc52a8c16847ada739965ac6c2e66a"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/resize.py",
+      "sha256": "ce3083c4f81aac2c5d34e53fcb261c6ad12c4934de107b1cffa02d345a658ec9"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/runtime.py",
+      "sha256": "10de70b8b8308e09eb4a394b6ef0ea39d08f6918f0706d48f7a2df647a535787"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/scheduling.py",
+      "sha256": "514b1e24e55e905b36f09cbcd783a4b54f684ca47956a9d99ae38568c24d2536"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/settlement.py",
+      "sha256": "555a7472c1ae9fc8713e537ba60ff4bac37c8cbd2444a7dec603cb061443802d"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/state.py",
+      "sha256": "a4310c302a94f5b89fa46b72477e3cd298c350b2511965398e4590107448c767"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/transactions.py",
+      "sha256": "3719f8d53fa08de2c1b0ccde2998081cc46666fb9fa48d7d283d43f65c823ee1"
+    },
+    {
+      "path": "nexus_web/host/input/pointer/types.py",
+      "sha256": "a059d95318fd2606af304b8accbb6e1fa073b5a2bac44c921ea5b007dfbd8b3f"
+    },
+    {
+      "path": "nexus_web/host/input/text_focus/__init__.py",
+      "sha256": "89cfbea2cbf0fa779ae498ad6d103d149674611a13076f58cacc800b6cf35854"
+    },
+    {
+      "path": "nexus_web/host/input/text_focus/platform.py",
+      "sha256": "033972206e21e7f7aebf62c712ec4c8e8bb08e2957e58fb5d1d393b42b613b94"
+    },
+    {
+      "path": "nexus_web/host/input/text_focus/sync.py",
+      "sha256": "8209bb9a770a70c0b8aac9b988f8e69ef8ca41fe07e319333dea73ba3c68bfd7"
+    },
+    {
+      "path": "nexus_web/host/input/web_cursor.py",
+      "sha256": "8a343695fa8fb000fcfffc35981048b230ccfd1ee13b2d0e825d5a2bd373508b"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/__init__.py",
+      "sha256": "3f2bcc04b0417ef6bea201d50cf8ce0435dabb4841fd1bb0ac86479169418724"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/actions.py",
+      "sha256": "f7b61a7e2e901d79070e1a28e7359d30e850ea3515acf85163acb381c4884fd2"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/activation.py",
+      "sha256": "bc7f9d49a3840fbaa6e0fa4827f5268bc77861725dd9ca55d37b7150b944ebdc"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/hooks.py",
+      "sha256": "f641f9f53249aa5ceb0c44a1ede6e1c1d29bd4d34d8d4cc20039fb5b4a70d45c"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/runtime.py",
+      "sha256": "e124534a1d8cca209143d0e7eb17547afdf221c8f337c75d48c08b16bf01c819"
+    },
+    {
+      "path": "nexus_web/host/lifecycle/warmup.py",
+      "sha256": "900e9ff547f148883aef5cdaeab687ebc58624956be17572bc561d191007aab6"
+    },
+    {
+      "path": "nexus_web/host/resource_io/__init__.py",
+      "sha256": "71ee6acbc45cac5911b94cd91838bdc29b272eaf2d245319b08cfe7a3e1e3768"
+    },
+    {
+      "path": "nexus_web/host/resource_io/buffer.py",
+      "sha256": "adb1a7b5abb15daf0b760d75ac43b83872e74de316dc26793a39a09f96df3637"
+    },
+    {
+      "path": "nexus_web/host/resource_io/diagnostics.py",
+      "sha256": "040a4c4156e522300eb1dbe4eaa04397ce25eab08d7aa29ab629cff3b8f6cc8e"
+    },
+    {
+      "path": "nexus_web/host/resource_io/errors.py",
+      "sha256": "dd58510711e0ecaede87f5896a9fda764c2478aee305f44867f8695b821a0a5e"
+    },
+    {
+      "path": "nexus_web/host/resource_io/export.py",
+      "sha256": "9eb881e0cd7daea0f2bc82a1c0a7548be0f2a43b86f647b9a6c0a9bc9454d60f"
+    },
+    {
+      "path": "nexus_web/host/resource_io/ids.py",
+      "sha256": "05e6e39ee206290ff8d2b289c1cd21c283dabac1bb6547814d03998c2422801f"
+    },
+    {
+      "path": "nexus_web/host/resource_io/import_.py",
+      "sha256": "70e1382cf503155b399516882fd957cf6f5b11541bc7cb0cf72a6b532c5c9ae8"
+    },
+    {
+      "path": "nexus_web/host/resource_io/mime.py",
+      "sha256": "8df0649c849d7af590639df02598aed194228dadc0760b1d4b801fdf4d2f2d1a"
+    },
+    {
+      "path": "nexus_web/host/resource_io/operations.py",
+      "sha256": "0409d916905af76ebe33d25610cdb060bc2558e0ab8545db1d5004ce5cf03acb"
+    },
+    {
+      "path": "nexus_web/host/resource_io/policy.py",
+      "sha256": "55ef75bd692a0d91c8d7a2baf2e299b297d4412ac22f7dfb156e08f3cbce98a9"
+    },
+    {
+      "path": "nexus_web/host/resource_io/publish.py",
+      "sha256": "da38476297368c29a5eae1e5ac9737182356ca3c0ef02df187e3de1d899bf1a7"
+    },
+    {
+      "path": "nexus_web/host/resource_io/receipts.py",
+      "sha256": "36cba6e5a14191e47311593cfb8bc3c49387f038e8c2802d73af772e567e04cc"
+    },
+    {
+      "path": "nexus_web/host/resource_io/save_batch.py",
+      "sha256": "74f40857bd2a1e4061caa6dfaf36ba07c686c368378bd272a39db930eec010cc"
+    },
+    {
+      "path": "nexus_web/host/resource_io/tickets.py",
+      "sha256": "773a77f7a811e95c34afb26357d6349c64c34ace63f9939295c419f88893817f"
+    },
+    {
+      "path": "nexus_web/host/resource_io/wire.py",
+      "sha256": "10f8a8c9816fc0fee7bc6d291fbcbd3c8bd39fab757a152cd911b9c7f90d08ec"
+    },
+    {
+      "path": "nexus_web/host/runtime_downloader.py",
+      "sha256": "fee32a2cfac82995ffb7982e82c92f18f431006be2179a95e05ef7aff904bbb2"
+    },
+    {
+      "path": "nexus_web/host/session_port.py",
+      "sha256": "ab8d989d79a8140f7a30067ed0c4804be19a6831cc8e13095b157f5bcc0a5234"
+    },
+    {
+      "path": "nexus_web/host/update_check_page/check.js",
+      "sha256": "d03d94191e11ea40bb65ef03771927b9535d8a679b34ca4f1868313120214f2a"
+    },
+    {
+      "path": "nexus_web/host/update_check_page/index.html",
+      "sha256": "d88724dbb919b24700da9f214ed6cdc0200651fee128e8602f8106c056b51262"
+    },
+    {
+      "path": "nexus_web/host/update_confirmation.py",
+      "sha256": "cec8af1316c5d65e8b217f892d339d6507326ff378117356ceffa096ad313f6d"
+    },
+    {
+      "path": "nexus_web/host/webui_state.py",
+      "sha256": "07e9e47764fc5695d497726a9d54aab24217782d247a441bb9d4e8b9407d9007"
+    },
+    {
+      "path": "nexus_web/host/window/__init__.py",
+      "sha256": "a3b30a3916c2f5e7645fddee821d05cfeab147e2017a5788aa8b37a5ceedf82b"
+    },
+    {
+      "path": "nexus_web/host/window/area_lifecycle.py",
+      "sha256": "d2c8d6365baea225217bdd9d14ee96da7d49d7521350b7c04483f1b8ef1aaf95"
+    },
+    {
+      "path": "nexus_web/host/window/auto_reload.py",
+      "sha256": "b7b25e40d3be186dd491f7cef155237c420fb0a04906314c6d1a6dcd197172ef"
+    },
+    {
+      "path": "nexus_web/host/window/auto_reload_scan.py",
+      "sha256": "0e13d79b264865a50eaf9da2a2cdee89b8118b2260665edbf518a1568871150d"
+    },
+    {
+      "path": "nexus_web/host/window/browser.py",
+      "sha256": "3dc2eed3e112bfc4d9369e11321418ca613b0923be1438204e591a92372c511d"
+    },
+    {
+      "path": "nexus_web/host/window/display_refresh.py",
+      "sha256": "52e31cab83ecd180797d4d5e09c1ba8a05d75e8d19796d1261c85d9c107859f0"
+    },
+    {
+      "path": "nexus_web/host/window/display_scale.py",
+      "sha256": "9882b6468070683127ff62ec1881eba8b35878ce20fee231240552d9907087cc"
+    },
+    {
+      "path": "nexus_web/host/window/fill_layout.py",
+      "sha256": "3308a61e5ac58bc9135b9f23ed307acb6db511f2f0d4ef68e7ee1d21eb8b3f42"
+    },
+    {
+      "path": "nexus_web/host/window/layer_coordination.py",
+      "sha256": "98427fa3ce551b7274a96b714b73b966376248c66c61eb49a82f2ee6f09e12d1"
+    },
+    {
+      "path": "nexus_web/host/window/layout_update.py",
+      "sha256": "8f19d86b1cc08c1af114856af32c709c8703098abcbaebb4276aca2198ee8e4d"
+    },
+    {
+      "path": "nexus_web/host/window/placement.py",
+      "sha256": "db192fcd90ee3a663009a11b551a501cf60eb02aa9c8414c5d15265727891d7e"
+    },
+    {
+      "path": "nexus_web/host/window/registry.py",
+      "sha256": "389d368d28620e8ecbfcedcaa907193d86c1a30e41726fad6dc5b776641ca7e9"
+    },
+    {
+      "path": "nexus_web/host/window/session_plan.py",
+      "sha256": "04d30906d948141c98dcb2fa2ee13ea984de9314757047bffd52ba2938369c72"
+    },
+    {
+      "path": "nexus_web/host/window/surface_geometry/__init__.py",
+      "sha256": "91f6cbcb9b08c593f37a5865c7e5027e17409c511a1d9924e35b867e8666ed21"
+    },
+    {
+      "path": "nexus_web/host/window/surface_geometry/geometry.py",
+      "sha256": "a7550aba9d9eee650f0f50834b38a7764d195b4ed1abe4c94c51423771904302"
+    },
+    {
+      "path": "nexus_web/host/window/surface_geometry/sync.py",
+      "sha256": "734b36ae9933f7127029e3ecd1df2fc3c8189f050c953aae0ebb8b68b39110ba"
+    },
+    {
+      "path": "nexus_web/host/window/titlebar_recovery.py",
+      "sha256": "fe19770562f6f9e8b9b6511e56ee48ed4c5ddd5ed7d37a2f86c39586f8580ec6"
+    },
+    {
+      "path": "nexus_web/host/window/visibility.py",
+      "sha256": "5264e39c6f89e0e15c6f28faa83a4e44bfebfbd98e08d85720682cd8a7998e64"
+    },
+    {
+      "path": "nexus_web/host/window/visible_session.py",
+      "sha256": "480d1bd3783a1a51b0e5cf047cec6ec7af6c36a84e3a6820f9bc1610f700921d"
+    },
+    {
+      "path": "nexus_web/identity/__init__.py",
+      "sha256": "e0e9c0b06109b1e561009d2446f90ef5dcb7573518df86f1cda9a4ea6bceeb2d"
+    },
+    {
+      "path": "nexus_web/identity/_provider_build.py",
+      "sha256": "8b6a96533784b8fa1f8a154256e830616bd240060aae8e26b38850b0013a9f29"
+    },
+    {
+      "path": "nexus_web/identity/_release_version.py",
+      "sha256": "642fda508fe6d5d4955b0c62a006f6ed1a180615197b1bbd717fa24a6038a3d4"
+    },
+    {
+      "path": "nexus_web/identity/build_validation.py",
+      "sha256": "251d727c974efe788570e834df57758257ae901120bff2948b6089e72cdc3ccb"
+    },
+    {
+      "path": "nexus_web/identity/cross_copy.py",
+      "sha256": "983c93746eca9892732f457f5dcadb24c5953ea6efc882add8ac5b946294969c"
+    },
+    {
+      "path": "nexus_web/identity/paths.py",
+      "sha256": "e91612d0e42dfa128d08329da2baf8b76c99cf30165674e9fb8276054a38ede3"
+    },
+    {
+      "path": "nexus_web/identity/preload.py",
+      "sha256": "c5ca10d83fe85a280b64c1cab814f725ee79a5db38579bc99a5cc88fd1fa2986"
+    },
+    {
+      "path": "nexus_web/identity/preload_resources.json",
+      "sha256": "7080894094267c7c000d54fb08bb9bb4272cf391ad9d25191e1de26a322e5114"
+    },
+    {
+      "path": "nexus_web/identity/provider_build.py",
+      "sha256": "b061d65cf9d8d98d0a40ea22d931990d88cb788e1226f27ab3ff76b3e998bbcc"
+    },
+    {
+      "path": "nexus_web/identity/resolution.py",
+      "sha256": "a76b90a5ab9554ad35730015cc7e1a3fdff581a5ed8ca0249ca93f52a0872c94"
+    },
+    {
+      "path": "nexus_web/identity/runtime.py",
+      "sha256": "a8a7575c5be736f4857f0e264444e4d7833426df65c6a89d4efffc0142d7f14a"
+    },
+    {
+      "path": "nexus_web/native/__init__.py",
+      "sha256": "7bf278c42746940e691bdded502b0e27184e16377e30a9fc82550c8ec2046830"
+    },
+    {
+      "path": "nexus_web/native/abi.py",
+      "sha256": "6e141f1b0e926c483c4c53bd8ee6ff84d0f26365eebddc9ffaf0a3765e2587ad"
+    },
+    {
+      "path": "nexus_web/native/bridge.py",
+      "sha256": "9a99b94d4b4db251deb15858ef5fc47c850a202ebda72d451f37bc97f136135b"
+    },
+    {
+      "path": "nexus_web/native/bridge_contract.py",
+      "sha256": "0d85ff283eb5d296cbfec9097731aa30081724749a90d390b98fd66cad115ae3"
+    },
+    {
+      "path": "nexus_web/native/bridge_ffi.py",
+      "sha256": "10587f4edcbb81482f7220eadc6e9ff7ad2077d2fe86393347d141254a05eeba"
+    },
+    {
+      "path": "nexus_web/native/bridge_load_types.py",
+      "sha256": "64633c10024aafcecc7c9bfc6295f400bfecf3213fd06e2a4873d4dd1e8773cf"
+    },
+    {
+      "path": "nexus_web/native/include/nexus_web_bridge.h",
+      "sha256": "c127b9876c7119c59e8a79ee793edc224bc0259f00a802bbadae4b2357e7e484"
+    },
+    {
+      "path": "nexus_web/native/include/nexus_web_bridge_contract.h",
+      "sha256": "19441049ff15b6bf154652698f0a3d445d430d2f757935bae8540842af87895d"
+    },
+    {
+      "path": "nexus_web/native/include/nexus_web_frame_broker_client.h",
+      "sha256": "84b62b3baaa8549b35058b08524a7d2c8e74592b5197ef8e6ea82e73062c8da2"
+    },
+    {
+      "path": "nexus_web/native/include/nexus_web_page_fault.h",
+      "sha256": "12bd7e15316982b6defd386e5267493dba853a9c979adb3d361497d3e51266ad"
+    },
+    {
+      "path": "nexus_web/native/include/nexus_web_windows_frame_shared.h",
+      "sha256": "3b907d3347dd0a3276edd6670fef1c6470dce79a6545d488891bc8a255285e2c"
+    },
+    {
+      "path": "nexus_web/native/loader.py",
+      "sha256": "7e4c49f278a44c6fdb8a951632f76977eaf0c7198fd7652ec8240ad6363fd8d6"
+    },
+    {
+      "path": "nexus_web/native/platforms.py",
+      "sha256": "ed42c692857bf950e31cd585a9df1e3d4c3fa456daafb4a8697e51f1005d1ce1"
+    },
+    {
+      "path": "nexus_web/native/render_policy.py",
+      "sha256": "eb18cbb8af93e8066de91bf80e29d6016aa43858c6b63e8c0118d7d65e9f3446"
+    },
+    {
+      "path": "nexus_web/native/src/common/README.md",
+      "sha256": "149201195956ef2da1d8e5b5c3d28ce1ba31db0855efb8f8acbd6a2905f10630"
+    },
+    {
+      "path": "nexus_web/native/src/common/nexus_web_page_fault.c",
+      "sha256": "253783c0e02f25498f766c5a6de154d591de48276b401d20c62ab98816621060"
+    },
+    {
+      "path": "nexus_web/native/src/common/nexus_web_present_rect.h",
+      "sha256": "642fcb990720433e61d3ab73601d651e4e447df37b32376497c38a3d86f2a3b9"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_bridge_macos.mm",
+      "sha256": "4cb5c4905c99216493b30cab17a4b397e50a2e79a4581c992f70354d66352410"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_bridge_macos_gpu.h",
+      "sha256": "e9c87df845919eef283418cc6642ca351c7a53e12af1b1742da44337fb36acbf"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_bridge_macos_gpu.mm",
+      "sha256": "820bc2c2285a895976a2086b2179b68190d88293deb3cc3ff76b7d27a41c7b65"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker.mm",
+      "sha256": "d4c502283236752a7f72eac1ebb2d15796ef6ad48dcc4019a2e408b3bc4822f0"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker_authorization.h",
+      "sha256": "28c0de86cd0d33f480601ca9ad2512e0ca18ce48261816a86219edba86b90365"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker_authorization.mm",
+      "sha256": "599d33d82b6582c0101bfff78300264310d649885753cf5a3fbf1b60ddadf84b"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker_client.mm",
+      "sha256": "1b3eb3adf2b6493b9f437ee82da23384e4a691bbb0ef077b0e17e6f06c9be8c1"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker_runtime.h",
+      "sha256": "0e911a221f464f3006ce1bd3ce37edfd270a397f2cbb00418cbc093c8d91f14e"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_frame_broker_runtime.mm",
+      "sha256": "dbd7b39301894350a67eab0b08dd3d1d55e95104d5f8c6cf890f3ff27921b7e5"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_latest_mach_frame.cc",
+      "sha256": "aa9c3660ae60f53ce2b02706f8ad663d11299897f269137a7cc514e7dfe7769a"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_latest_mach_frame.h",
+      "sha256": "69d07cf06cb90a1dba0874ff9934e8af7e8e786656aedcdf8eb46812bcd59ed5"
+    },
+    {
+      "path": "nexus_web/native/src/macos/nexus_web_macos_resource.h",
+      "sha256": "af78ebae6f16186442720bc638a24897491877743222c1695bdd659971a29e8f"
+    },
+    {
+      "path": "nexus_web/native/src/windows/README.md",
+      "sha256": "f860092649cab4e6ccf851f7aeccfe485c89be79a5961b15f94493a583e0f345"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows.c",
+      "sha256": "792775d6ff980ea9efa9e23d8c76e2bf6e8904e75960fad52dc14edc9f8860a8"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_cpp_shim.cpp",
+      "sha256": "980a274fabbe48fb2f8c4e485dcdaa96a8934721967b3388a60c77cf393f010d"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_cursor.c",
+      "sha256": "afe9d5a89b482efbac4662ae02cbe8c3cfbbe59807f1d44c17835e6ea3843fab"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_gl.c",
+      "sha256": "0201b30d87c69a3a7732395890c22ae62803396c45f7af8e45fc58ed2d0ac3f5"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_gl_geometry.c",
+      "sha256": "cc7e09d632a7be7b6d986cef1f8f7e7097bf52e4685fff42ab2240c00f473395"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_gl_internal.h",
+      "sha256": "435a1401097698ec2507bc8e12d53b014b42e682745717ac46ea4b6f8c1cf1c6"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_gl_quarantine.c",
+      "sha256": "ea798085a1adf93b9dd3b68d438fb95461415a479c7ebf588aa369f97f3d1397"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_gl_resource.c",
+      "sha256": "d31631d8ef1c9da26ecd5d32321532283b06c35b680aae80d57dc278a5fba2d1"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_internal.h",
+      "sha256": "d3ac71006b30866430d9571124b7733fc654aa030321b62d3c1f8cd131e1679a"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_raii.h",
+      "sha256": "a8bb26fe2b6e780f6b9ad52fec9be1bb0d432075d7af5897dddfceafd3169eb4"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_resource.cpp",
+      "sha256": "ac5cdf46173cdb1339c8b99ffab7882ed2ceda5f58f625cd94e0eb2dc5ac749d"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_slot.c",
+      "sha256": "c71042264fb8af06370e7d79cbbbe8ee5121866fe21f881c8c7ca434f6f30067"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_symbols.c",
+      "sha256": "9a1481013920f3ed495fcb8de5a5ba6397f1a4c78c470a29aceff2b43e81e03e"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_teardown.c",
+      "sha256": "d98d2dd611c6a632c1812d71275fcd874e9d47b1318d0b27fe3ad15557b4a128"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_token.c",
+      "sha256": "1a74d10e03b32c01330868f92b025e4ef01dc5c53910bc7fb3c95fb96b2700ea"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_upstream.c",
+      "sha256": "9067107dbe6113c38aa1c847400d5e015976b020bcce19ccab193fcd8a24616b"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_util.c",
+      "sha256": "0f8d52ce05d234807f3fdf41dde4dd75c7a8d05c336b1e33712eda7ca2377350"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk.c",
+      "sha256": "4bdf7e89a15660ac1229b6d5fcf75a10682664556e598cdb2f165f504f4836d0"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_context.cpp",
+      "sha256": "f7526032e0fc8ae97b375daae91af00d7c55e720740806b53fa86152b159aafa"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_context.h",
+      "sha256": "16163847e6e8a68120e22dc40e354648cba628b7a8633c2ac5c956e0c5b1a853"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_external.cpp",
+      "sha256": "138e53990e9254ca2731aa73f4e4d9fab3021e92202fce56d037b4f75218e118"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_external.h",
+      "sha256": "63519d037d53dcc6c7cc71a8f789533462d5d34c25e6914d0d03b9cec4310eb4"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_internal.h",
+      "sha256": "1d874bc566993a854c098fccc6f0f01ee13a11f7c7fbfb9f4cf49dec6e267332"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_owner.h",
+      "sha256": "57f6685a879764c90dfe96e00e2515d68364ef2450d79d6131748714bdb857c1"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_resource.cpp",
+      "sha256": "bd609faec1a60947b94e11a1be9d9a25b2bdf85c43162fde80c5000a682b8db7"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_state.h",
+      "sha256": "b9b9072ac7d13c669ae6692a7559d09c08fdfbb0e33a5d555a757f55db034b1a"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_sync.c",
+      "sha256": "150cba28b35aa320e015f539a9c863aa16703901f5048c42362ffb3d8bb43e7a"
+    },
+    {
+      "path": "nexus_web/native/src/windows/nexus_web_bridge_windows_vk_transaction.cpp",
+      "sha256": "e0e8a82a8708540b585cba37e3a768ba39b6239aefc9325635dc5a28b004afe9"
+    },
+    {
+      "path": "nexus_web/native/surface_import.py",
+      "sha256": "068e9bf1cb0fa00d5f94974e5440ae7331c1ec6a3a14440a7b32926ef69f2e6c"
+    },
+    {
+      "path": "nexus_web/native/symbols/__init__.py",
+      "sha256": "9b3e5639bd15b59ffd02fb112a2a13ef184aa4d951d9b43ce141072ce74787dd"
+    },
+    {
+      "path": "nexus_web/native/symbols/atomic_json.py",
+      "sha256": "a5ee5b0608b6fc899b5e546085c75638a61b10a1acd217f3d9cf70660a3239b2"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/README.md",
+      "sha256": "77d20b6d02da1c466361a309671d612d7c1a917b33cc132662e79895d8f68263"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/THIRD_PARTY_LICENSES.md",
+      "sha256": "142c052c2e42ad6947dcce327fb8091eba73b180d8898994516556a829e67866"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/blender_symbol_extractor.exe",
+      "sha256": "396639355a15281ea4b4833afb02e3fd47620deac9b1a529fd7f1699342832ac"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/resolve_blender_symbols.py",
+      "sha256": "b618c6655efee3fd00805dc93efac37ba03486ae8d5ee3fd6967b405ad802c8e"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/app.rc",
+      "sha256": "136df6769b59e9a34eb46d2863e67bbc8172432f4435a8f6d81d59ee484935b1"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/build.zig",
+      "sha256": "ce51baf67769c238ec43f6ebaa45b97d7892f8a43b97d3cf9363fd02c3cbfded"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/analysis.zig",
+      "sha256": "497fc32171a3b5152ce79dd869b17c5a106929894b6f285492dc929a148daed5"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/cli.zig",
+      "sha256": "165dd00df9737d3920edf07ea64b6516a33c08cd577a146b1bdaf6761a2d2778"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/codeview.zig",
+      "sha256": "aae482bc7beeeb89014ec9629622b7d1f5a95822a4dcff6bb7b8b2a9f29984ef"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/constants.zig",
+      "sha256": "b64de15e91c5a684df7359620db6b345c730739a7927e810ffd56bf1d725d511"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/json.zig",
+      "sha256": "ee2c2284c6784b794892a5714ca5a87514b690c3057f9c623bb0b72879aef38f"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/limits.zig",
+      "sha256": "26fcf8304bd0233e27e7a5d024de2c08fb4ce8ee53d8f0db755e8bc36387a717"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/main.zig",
+      "sha256": "6954b01843db0ee848e6911a71e55529284fd19a03b4a7753d6f9f3eb530369c"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/msf.zig",
+      "sha256": "9f04996a7e108cfc6ae8b0bf98a835dd4f78e8d37ab848347fe267c06fd7a668"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/offsets.zig",
+      "sha256": "2a9c15504d3b0342d52e186ac7082d0ea3cad82c7c8aa33b0efcfc9f512c89dd"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/pdb.zig",
+      "sha256": "59c1b1bf7c6802bae61910289395e8a988a9c432a9017c99b59c9f61600667c5"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/pe.zig",
+      "sha256": "a1ac8a0ed3ff8f42280dcaf843392d1176a01edef718a543a9f1e71af33f253e"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/symbols.zig",
+      "sha256": "718a9af69100ed036f76ba203c2f807969337cfb6fd2c24a688148e78a69d37f"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/targets.zig",
+      "sha256": "e52fcd082dab0f5eb7d2c2e7ba08f495fabc615a0514dabf307197d9ec8417e6"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/targets_public.zig",
+      "sha256": "47e51f3a025a660e1c68a13609a36e591708f822d54d12b0fec981560debac05"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/tests.zig",
+      "sha256": "7643ed023ccd93273fefc16cc93ebf108ed33ea9d7b6b587736af888a7152004"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/tracer.zig",
+      "sha256": "b2ba836e9c32d7decc612e6a05680c5f7645ed06153f3e54451b745073810781"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/zydis.zig",
+      "sha256": "aead166e0e754934c7ee57fc0b22b24c03480ac4cdee996ee11ea86ca58ae458"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/src/zydis_abi.zig",
+      "sha256": "e7f500bed50fdf11aa743b74978bb6fcde9bf7c58607a4f0beca7afce6ba7c5a"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/toolchain.json",
+      "sha256": "662e950ee60dc305a30660b7c7a22bdf9e446f259d7914a4a9e2e77f0642ae74"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/tools/generate_targets.py",
+      "sha256": "407e48632c6fc8254df4b9bb190ff2c89fecadd705cd945faa5930e909bc476b"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/vendor/zydis/LICENSE.zycore",
+      "sha256": "7991ec4481a82c51d196f7440fda34c578aab51f8b9c7023935c6e03b57638bd"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/vendor/zydis/LICENSE.zydis",
+      "sha256": "e5e99718209e94baaf3e9cbf6f64aa3329c9e73c63b1ab47e10f29d81974e6f3"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/vendor/zydis/Zydis.c",
+      "sha256": "9095c26de08b3f6b8233d54589944a719f1014b1496c75e4d76f1a917babbedf"
+    },
+    {
+      "path": "nexus_web/native/symbols/blender_pdb_resolver/zig/vendor/zydis/Zydis.h",
+      "sha256": "26920ccfc15f17f3d86c2c5072df4b202eaa4273c34bd6c9f638beb1a1bcb983"
+    },
+    {
+      "path": "nexus_web/native/symbols/cache.py",
+      "sha256": "c1e044c5e40c58679bf26b24811b6751ce939bee1096c76d7f1bc9a3af393216"
+    },
+    {
+      "path": "nexus_web/native/symbols/contract.py",
+      "sha256": "73f58c8c8edccc803e6a01608584e0f614fc6733bb74321159ad6f5eb88fbe18"
+    },
+    {
+      "path": "nexus_web/native/symbols/extractor.py",
+      "sha256": "eae4cacb54b730fdcd6400c0633ef1abf2acfe5dd63b7a03eb3945d7c1871a33"
+    },
+    {
+      "path": "nexus_web/native/symbols/fsutil.py",
+      "sha256": "5650d7d8f1a74e85674093d8cd5fd9b708dad6858353b07d382f0049cd7c20fa"
+    },
+    {
+      "path": "nexus_web/native/symbols/identity.py",
+      "sha256": "1ca0246d81d35b0f4b61998b8a6370e6ca886f71dad892625a1a90fcb330d2be"
+    },
+    {
+      "path": "nexus_web/native/symbols/models.py",
+      "sha256": "c296670c2f1e83d3109ece33fc52788d8f5cbd9c22143dbeb9f402d21070595e"
+    },
+    {
+      "path": "nexus_web/native/symbols/payload.py",
+      "sha256": "a035b386a61c2eb9b30ec8cd147d61b9fbe5b174d96f038153841c64a42c0a89"
+    },
+    {
+      "path": "nexus_web/native/symbols/payload_config.py",
+      "sha256": "e1cbdc44dc6fe7f70c215826997a9a9e907cf9b783ddfd4a1846571d5573445f"
+    },
+    {
+      "path": "nexus_web/native/symbols/pdb_dirs.py",
+      "sha256": "921118e22733cb2766405a7e974438beeafdb7404ae2c5e08f48c032a37ef8d6"
+    },
+    {
+      "path": "nexus_web/native/symbols/resolver.py",
+      "sha256": "924afd96e19644891d8776d69aaf56ebe1323af5cee67ef31734dded505661ba"
+    },
+    {
+      "path": "nexus_web/native/symbols/state.py",
+      "sha256": "8caa7d2dc65df1d39d12692e3bd8fc9c449aa3721e4d3c63c497d039faf0c6d0"
+    },
+    {
+      "path": "nexus_web/native/windows_bridge_config.py",
+      "sha256": "7fcde1d1a9cafa04a858ec15f6f6c04fa730d8efc0dc866ede729c6ba1822101"
+    },
+    {
+      "path": "nexus_web/provider/__init__.py",
+      "sha256": "d1dd7082cae8c662dc400aa52c5218b9049e2e7cf5152dad8a80351ab56fa361"
+    },
+    {
+      "path": "nexus_web/provider/bridge.py",
+      "sha256": "ef0e77e5b411759b843866743faf1061d0afd321b951fc12b00542828b21cdb2"
+    },
+    {
+      "path": "nexus_web/provider/callbacks.py",
+      "sha256": "f5c790aa699cd14e4a060359b090407377d9c0605d447961da0369796c505cb5"
+    },
+    {
+      "path": "nexus_web/provider/codec.py",
+      "sha256": "4b368330adee71fa7e3bcfd34f18fa28a24c3f97db3407439291c2dd93e40d48"
+    },
+    {
+      "path": "nexus_web/provider/convergence.py",
+      "sha256": "233e168e11b1276cd5f4ac28c2d564b38fc0339a5850c2dcb3cfb804c0254df6"
+    },
+    {
+      "path": "nexus_web/provider/drag.py",
+      "sha256": "ddc189df488ab721490a3e4a004b555e35809609d2c220fa25c52b832377baa8"
+    },
+    {
+      "path": "nexus_web/provider/election.py",
+      "sha256": "108b82fd1337844ebb005555375b09d201fefc6cdb86feedebfa3197e904b386"
+    },
+    {
+      "path": "nexus_web/provider/hooks.py",
+      "sha256": "7e7ba98c104079355c2fa9fe5074f56ff75c9acb53b32cddc97941a27eba2c84"
+    },
+    {
+      "path": "nexus_web/provider/host_lifecycle.py",
+      "sha256": "8db278c2592f286a7670bc441008b9afebf0bfd6718ec7187052529c50690c1b"
+    },
+    {
+      "path": "nexus_web/provider/identity_guard.py",
+      "sha256": "586cdb035f06fcb2661a21bc2bdf7c2ff7fa49026e2990318ab3e1ef8dbb4795"
+    },
+    {
+      "path": "nexus_web/provider/local_clients.py",
+      "sha256": "78e690c11abcf19a89522d573491db0a4d79f96d17021730b19bc1d1841fdd3b"
+    },
+    {
+      "path": "nexus_web/provider/local_endpoint.py",
+      "sha256": "1f3378a07a2e2f45aa3a509ed808ce59abc8cd5894bfa76fd56a529520c953fd"
+    },
+    {
+      "path": "nexus_web/provider/payload_validation.py",
+      "sha256": "b6d89ab7fa77e77b51766e6073f11609dc87a5cc894ef1c880518d3ef1806cf8"
+    },
+    {
+      "path": "nexus_web/provider/reclamation.py",
+      "sha256": "cfcfb94c33e25c955b9e0f960721b709125062bddbafff3d0a4628c6d7f57091"
+    },
+    {
+      "path": "nexus_web/provider/registry.py",
+      "sha256": "81869f9f19d1c48efb8364ba1e8df4e2ced7faafbfac2e877c31df7a86d959c8"
+    },
+    {
+      "path": "nexus_web/provider/transition.py",
+      "sha256": "527ba4091637e48ac6ddf93ad2e5138d9978a474500f7b7b3949b0430f3a62ea"
+    },
+    {
+      "path": "nexus_web/public.py",
+      "sha256": "235aee78cfa1d4a966aa3624620dde98f66c04fe319a8211b50429f1a7e8a12f"
+    },
+    {
+      "path": "nexus_web/py.typed",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "nexus_web/runtime/__init__.py",
+      "sha256": "e0df3931e019fe795e0c699658fc58850c306fad24fc072dd1de117a322e2ad4"
+    },
+    {
+      "path": "nexus_web/runtime/availability/__init__.py",
+      "sha256": "3721a6b7fb6f98a011468a70899605955f1d4f8fb0962bc1ebe92b309fe9afbf"
+    },
+    {
+      "path": "nexus_web/runtime/availability/checks/__init__.py",
+      "sha256": "f3ec6256308cec6d9fefe670b9f53898901e25254d91127392d40bde80e8903e"
+    },
+    {
+      "path": "nexus_web/runtime/availability/checks/full.py",
+      "sha256": "d16d77683b2b90339ea115144b709077304b19aace413c6148e86c1c8ac7e18e"
+    },
+    {
+      "path": "nexus_web/runtime/availability/checks/lightweight.py",
+      "sha256": "6d7d146f67b51c74eeddce01994fc4cd200e63f90201252bc87a9ea31b047088"
+    },
+    {
+      "path": "nexus_web/runtime/availability/checks/preflight.py",
+      "sha256": "6c17c2f8aac8c3a5a0842253fc7e11c64cd280c52109466ba6de4f53ed608cf4"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/__init__.py",
+      "sha256": "120b0d599de150ee744e64618392cc126a6a32668f9728d54d48470cb81ae9ad"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/cleanup_snapshot.py",
+      "sha256": "345e1669416316051aa6499cc6c6a050f943940420eaedabb77cea8ef3747f11"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/discovery.py",
+      "sha256": "75757f9aabd0b6953fb330c1e21dffe885e98eeb95bb68b11924236507a1018e"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/file_lock.py",
+      "sha256": "8adbe7dab3aff670c44e1c1ec69ae6c3202034c60d5dfb1ea417f1c5c398c618"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/file_operations.py",
+      "sha256": "1434351918355637915dfbe8c3434741f8d7dd543f30194677bdc2e0c581fe35"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/fsprobe.py",
+      "sha256": "842be4f8febad9fc5138e16563d4008c3a814316a112a7984532a6086ef0ad27"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/install.py",
+      "sha256": "3be2132bee31ac07c7dc25ef00963d2f12b7ee014374ae23fcdd2ddee30f7c12"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/install_model.py",
+      "sha256": "4990ebb713f59dfdd986a4013c240c4116713b2a2c0ec47200cf017cc38bec1b"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/inventory.py",
+      "sha256": "1ba16f1d92e173a01f5df5093aeac11b9bbea1100e2e22c266b60caa530e1db3"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/macos.py",
+      "sha256": "8da98f50d6f4fcd1feffda649c02f03aa21791d05849e53b6dc4dbf238277f5a"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/macos_build_proof.py",
+      "sha256": "5aa0493af3d0093db63683e0e62972f391297e29abd95ac2dfeb5a207114a7af"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/macos_identity.py",
+      "sha256": "545bf464c65bbdd5731692614d4f57647169dd4849a8d1c1babe5b42ff1d7ede"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/metadata.py",
+      "sha256": "73c321edd03bfb70a6e0b6a532b06fc0d9d5e66fa896195914a623d4381014d9"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/origin.py",
+      "sha256": "bc1c8edc665ae877fa21a214f873e97f258ccf88b4eae89049c3464413e2bfec"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/ownership.py",
+      "sha256": "5baa4c8bd1e460bbb1b5ba762ae42b799e4b04b994b196190f3ada84a3bb8135"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/public_runtime.py",
+      "sha256": "4f8a1b5e82038c05652ce1fa9de78bd26658ff84a48aee6bebeeed0ff6dd84fd"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/result.py",
+      "sha256": "66c8a7e787a3be73f28c11d9738b8161d5c38da3524a5d10a5286eb4ba398ff2"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/usage.py",
+      "sha256": "8c0895da9a8a8baa640cace7c23141733b6b45ae3779b3f39260afadbe88a827"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/usage_probe.py",
+      "sha256": "86a0afde187fef066f1cb331d31879f6178ea913c0d21f69ca06fc093c44d72e"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/versions.py",
+      "sha256": "8eb29dd1173cada05130ff3cdda8840784daddfda1a0bc3e699679b6106ce801"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/windows.py",
+      "sha256": "b8da621f1886532c4d962c54cc952addd1938eb9503680a8d2ffe7f343219e73"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/windows_build_proof.py",
+      "sha256": "023910ddb65043b9ee6dfe5c7d71710d927a8b020c064a57534e9d058b9756a2"
+    },
+    {
+      "path": "nexus_web/runtime/availability/package/windows_sandbox.py",
+      "sha256": "2bfd6ab3b9bddf92f9953995b1eac9a463cc75ef65974eeb5cce83381e7a769e"
+    },
+    {
+      "path": "nexus_web/runtime/availability/runtime_info.py",
+      "sha256": "531c867f71d1a9347e19e46782604ed39d139c5b30f97671def34f30783f1db9"
+    },
+    {
+      "path": "nexus_web/runtime/availability/static_cache.py",
+      "sha256": "56b4bf94aa4d9f9dc91cc33ec0510a5f2715e6f3acb6ca6341302585500c8c94"
+    },
+    {
+      "path": "nexus_web/runtime/gateway/__init__.py",
+      "sha256": "bf6f3156c31651a46b66f02bd720a4b7b25b0e69898538506fe209696834d203"
+    },
+    {
+      "path": "nexus_web/runtime/gateway/helper.py",
+      "sha256": "a98d7b7aca840677824c0083b36c6822a8f47011f60edf184f386c084a0f42e6"
+    },
+    {
+      "path": "nexus_web/runtime/gateway/manager_access.py",
+      "sha256": "29b8a887f71790680b0faa46cea1ee3f0855feab208aa01eeaf565b40114b812"
+    },
+    {
+      "path": "nexus_web/runtime/gateway/sessions.py",
+      "sha256": "55e13c65a66b4f15720fe54d34d48ccea7c842cd2705043a174b1b1753a76578"
+    },
+    {
+      "path": "nexus_web/runtime/gateway/source.py",
+      "sha256": "ca6abdea5f67376f1384fe7114c2c65b494a9738162610a076ee896fd7f60553"
+    },
+    {
+      "path": "nexus_web/runtime/geometry.py",
+      "sha256": "0d5d080e69ac9c96c2e6c14e63df66135f33680cc4c4970917c07cd5f3812964"
+    },
+    {
+      "path": "nexus_web/runtime/helper/__init__.py",
+      "sha256": "4258671c415c421a8f9497cde0e0b0285dcca278df8bff5d6be578e927752eb9"
+    },
+    {
+      "path": "nexus_web/runtime/helper/compatibility.py",
+      "sha256": "9cd443481fb93203dd9108c9ebd9ef97d544198165f8cf075f95e7e26a837902"
+    },
+    {
+      "path": "nexus_web/runtime/helper/control_ack_log.py",
+      "sha256": "f1d7ee3e912d3ff009554568d85a8568d3b0975f83a71b589d750e1a5e87a648"
+    },
+    {
+      "path": "nexus_web/runtime/helper/control_channel.py",
+      "sha256": "105b0fc7ee336b27a7e063b260416131f1c923f3afbb95c41d51051b9aaa8929"
+    },
+    {
+      "path": "nexus_web/runtime/helper/control_client.py",
+      "sha256": "68698f14a4c0be860bef19b941dd0522c9641127a7bdade619c09e3489ec9221"
+    },
+    {
+      "path": "nexus_web/runtime/helper/control_dispatcher.py",
+      "sha256": "6b0221e4eb6ebc44f0c2d5658d56e341ace729cb6fc2216460490976f10a2a57"
+    },
+    {
+      "path": "nexus_web/runtime/helper/control_results.py",
+      "sha256": "bcd30d723f71721c94812515b5b27cb5f4865ba62e5412d4139dacef0e1fd92b"
+    },
+    {
+      "path": "nexus_web/runtime/helper/event_readback.py",
+      "sha256": "ef27030ffa50efaa365ebbb58ebe098f07fac3bd10b9836f578bcf2de1eb1d15"
+    },
+    {
+      "path": "nexus_web/runtime/helper/frame_broker_service.py",
+      "sha256": "582ff6be136bd3f06a8503dc6baf267f79436dc2275ed353cd10121cc597b378"
+    },
+    {
+      "path": "nexus_web/runtime/helper/frame_ready.py",
+      "sha256": "8a8eb375052e02e4065e316134c8f63e2e861ab7981ba343e2033a9f672f8b8b"
+    },
+    {
+      "path": "nexus_web/runtime/helper/host_policy.py",
+      "sha256": "201c9b1f8ad345679e40d0202adbfa0688b1a7c59eb3a78c5c3207cf30dd08a3"
+    },
+    {
+      "path": "nexus_web/runtime/helper/lifecycle.py",
+      "sha256": "06da9beeea68e9d6a4a35b95e8a55c3fe240c99c7541d156bfcf0df5503a9a88"
+    },
+    {
+      "path": "nexus_web/runtime/helper/lifecycle_policy.py",
+      "sha256": "e1e94944a4bc07a778306690d0058bc9b985ae544e98d2c23d89d8c8c07afea9"
+    },
+    {
+      "path": "nexus_web/runtime/helper/page_delivery.py",
+      "sha256": "d7a0a20fb225f7af290097323c650a8536bc39e25a8c7c2c25c6afed2f8672af"
+    },
+    {
+      "path": "nexus_web/runtime/helper/page_faults.py",
+      "sha256": "e968ba470e566f6c4c58d161c1caad9df01555d26d0f777caf8f3f9fd81356ed"
+    },
+    {
+      "path": "nexus_web/runtime/helper/pool.py",
+      "sha256": "b55cddcc2bf929a3c132a3cb69c1c0944b7546e77cf0df04c6f940b7dfd66751"
+    },
+    {
+      "path": "nexus_web/runtime/helper/ports.py",
+      "sha256": "94ae98690c2b80226b0bee327a074137531129c27b5f4fd2c2610a1da7d0576d"
+    },
+    {
+      "path": "nexus_web/runtime/helper/preload.py",
+      "sha256": "ea01751bcff8487b476a9ddc92fc292d95313fa4f12af57ff604ef149c3690ba"
+    },
+    {
+      "path": "nexus_web/runtime/helper/process_handles.py",
+      "sha256": "7d0debae20073c217fc902f54be7d7385c7d08a84817c002d43f1105a1366d1e"
+    },
+    {
+      "path": "nexus_web/runtime/helper/process_owner.py",
+      "sha256": "a03643289bd2c099655e77f4d4631be7ba8e9e24e9848e8d790b53254aff6817"
+    },
+    {
+      "path": "nexus_web/runtime/helper/registry.py",
+      "sha256": "d90afcd834fd11e706110808ef32c4378a2f9dadb2a626cc45e0db5905a311c3"
+    },
+    {
+      "path": "nexus_web/runtime/helper/state.py",
+      "sha256": "242c0983df464ceea093ff6181c708774b816c0686a464e3e294b0051779475e"
+    },
+    {
+      "path": "nexus_web/runtime/helper/surface_controller.py",
+      "sha256": "c2a3668a955b95ef17b2852ef97296c9769149900656fd851a987f716a3a2fd0"
+    },
+    {
+      "path": "nexus_web/runtime/helper/upstream.py",
+      "sha256": "c5e13d361313316691991f9a7b050f14b2222eca1d33f7865857329ef701a1a1"
+    },
+    {
+      "path": "nexus_web/runtime/helper/upstream_native.py",
+      "sha256": "6054f971c1e20d89a95d98a1dd0ccf2418b24c20e833e1dc61d811131ee6a8de"
+    },
+    {
+      "path": "nexus_web/runtime/helper/upstream_pending.py",
+      "sha256": "1f6b9157741fe9bc7ca8213f683cca23b543bd99b39cd8cb6519ad9acf51f8f4"
+    },
+    {
+      "path": "nexus_web/runtime/input/__init__.py",
+      "sha256": "998502dcefb7364ab546cd063d581915fa806686c9ba5a3626d5b05fe5bccf70"
+    },
+    {
+      "path": "nexus_web/runtime/input/blender_window.py",
+      "sha256": "d79938245b0944b86d66ee5346a8b33420b18f65c2da995a212fb0d99dcf2bb7"
+    },
+    {
+      "path": "nexus_web/runtime/input/cursor.py",
+      "sha256": "e5bf97a2b17f53895269461d08b38a4214a3f061ab3c3e523fe5f293f8053a17"
+    },
+    {
+      "path": "nexus_web/runtime/input/hit_geometry.py",
+      "sha256": "d02a3c0c6ac10f8aee8147c19f321acf6ae46c7478ec90f1f592b9677fe61134"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/__init__.py",
+      "sha256": "1eaf81452147191996c44e29b47dab5a9d3ff580fa83ee5b52f76347092422b9"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/commands.py",
+      "sha256": "2a6ef89c1fc2ae34cdac93b1e33df899e6bd4f5de1c1cb8b988d56fb5f272249"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/__init__.py",
+      "sha256": "8e55c0e21b3e593abad156447007b81e7bdb7d7b339960e24ff79cac83dcdd7f"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/_type_aliases.py",
+      "sha256": "50299546ae6fa568389f07c88fa438c44fa95d031db3eefbb5eed299c0761e8d"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/common/__init__.py",
+      "sha256": "a207e190469d9757735654868ce6f45fe56862c70ee19aa4dbe1aa8622159404"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/common/binding_state.py",
+      "sha256": "bb9191a9331b9d8964453e968682d185a34629cf785d6f84e355354eb88f12d9"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/common/callback_ports.py",
+      "sha256": "10a3aedc3e4b127ada81fb8f83170dbff8060e15d263fb8158568215533c9b0d"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/common/document_snapshot.py",
+      "sha256": "641f25577a9e4a6362db0075d8ee24740f8204640c0a596b088053963cd6f6b3"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/common/opaque_value_coercion.py",
+      "sha256": "77b96ad6b470e998105a938c6bfc7038a4a1ed1a303d1c5d67906a68ab349a19"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/__init__.py",
+      "sha256": "fcde700f4825e0127aba9afc833da431e47dd509447fa5811e46d68c47ab431b"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_objc_runtime.py",
+      "sha256": "ba5626cce2d44d8fd1713739e8839f335a0f0878ebca3f9694a740fd784934b6"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_document.py",
+      "sha256": "7cee315cd825d9772e8ce54a8942fae0503bf50a3da731b1ba39a2816ebd5d1e"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_libffi.py",
+      "sha256": "1eaf54f5ce15a1ff431c11711f71aadcf1e7bccf5975e545c72725ef2b2dde3d"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_objc_values.py",
+      "sha256": "973a55e96b55170195ca2838e924463113bc83b3a4847782b3bd45fdc0141430"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_registrars.py",
+      "sha256": "2e0c56a042d7462d0f1eb83df5f3b0b28b46b1bba7f3fec5f2008853e722b30b"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_runtime.py",
+      "sha256": "fadd6b72f0055193a7f1d060b303ab210477019748908ed13a4a76de14ac7397"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/_tic_struct_registrars.py",
+      "sha256": "971b56687a42cc87c54573e8f27f67c97f257e81eb66ee0791be73c678e13816"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/native_window_registry.py",
+      "sha256": "369e1d80aae0476949ee05ff342578dae94a7357f18e6af3c91b9a3c2fd2c1a8"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/platform_api.py",
+      "sha256": "9f665b2887f643377f93e44d802fc678d0978b4c0157eb95d0928c85446ea4d6"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/positioning.py",
+      "sha256": "690ceb9b2febf0d5bbd1fa3d934148d23da1ee302f275019a052514b28a46fec"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/service.py",
+      "sha256": "ccec151c7f0072f65d820b2b31d3c5917a85d73693502369b96e3260c760eeb6"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/session_state.py",
+      "sha256": "9ede28e28ea449055b5c1bc1b47dc3b51b3d372eb05ba7a02e5b73c73aa4d312"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/text_input_client.py",
+      "sha256": "3a8f39cba67592287df11433ad55c66f1dd4a0cda957c1231b716af02596bc79"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/macos/view_patcher.py",
+      "sha256": "d9c3671c50dadd92dc5c67fb47dfd36b1a6d57fa48b263be219bbf363c793230"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/protocols.py",
+      "sha256": "1da5642685b5f13542d4b5c3c0fcc0fe6fa0add051dbfdadb34ba3712c60cb4f"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/__init__.py",
+      "sha256": "759dcefc8e9e4f63c4dd13e3bcb7c53e69fdcff01e85020ccb9d512004d9a483"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/handle_values.py",
+      "sha256": "0b3881e37445c42833f3d4fe29a5df18df20b4612fa9e4dfa0e5e5e637c9762d"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/hook_runtime.py",
+      "sha256": "3f47f36a7d5984bd2793b2ce3b442fc5e62876ebb48d3eb1335ee6ccc3f02100"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/platform_api.py",
+      "sha256": "191a104855de6d4887cb28c9c24b39f098a93a40b8769be7d525fe787e8679b4"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/positioning.py",
+      "sha256": "d60cf0fd6bfee277985295ccc399ff382e4fa00ddfa96f2094a5a195b2f2e72b"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/screen_projection.py",
+      "sha256": "72f14d76529d2dbb1726a343fb186d819ea57cbe9a331961544208416fa0b35d"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/service.py",
+      "sha256": "cee4967dfc9ad68e93af5d752339ba14cd2d18677b5e87556fa92d4d6c4cf611"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/service_state.py",
+      "sha256": "72e50624fda10f936e0a992187139b2e97fab3bccecc2405b315ff0df5fa3e22"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_bridge.py",
+      "sha256": "29a6cc5e47aa5697b492725aaacbba374c6be6c6fc465b7c871b9758962a6aa5"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_bridge_composition.py",
+      "sha256": "6f9aeddf2875fccaf165c5d4a703cfef8d557b3bb3ba52ea467a2f56f054db50"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_bridge_helpers.py",
+      "sha256": "e49c91a29868ce8a31c2fb0cfafd3161761107fbeee584a912c3ac226af8ab7c"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_com.py",
+      "sha256": "bcf99001adfd82239ab9ec5dd4efd86a9bb5f53b871579382f23044a85a95e5b"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_composition.py",
+      "sha256": "69b413bfc0879b2551cf160412fbc481961970c6950750bb04c005c48c2e4fe5"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_geometry.py",
+      "sha256": "34f797381e0c698df30196f38e6dd0802192c055b24195e6e31900e8c1320c31"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_status.py",
+      "sha256": "2b10f609543442746cebcd6c7da01d9d3a6c15dda0758e0dd4d2b4cceb63f044"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store.py",
+      "sha256": "4d75c442151eff24d8c62f4ac74846f2f3250fbaaf4c0b34c2e8c263f7350d67"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store_com.py",
+      "sha256": "b5d698e12dbd45914c9cae064d2ec3b885ac826d975333df49a14f04c692fd8c"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store_editing.py",
+      "sha256": "b9d8580de9f57ae7196a35f72076f98cb8717068b790580f9adad2b08bcaa6ea"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store_get_text.py",
+      "sha256": "16a03cca20dccc754c653aed8d0eb4c9c0ac07fdef0938653596ab9c1deac2bd"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store_layout.py",
+      "sha256": "74b52f1417596959122a7e29e202b3d1b3bd0a60fdd7c275e22b0cc10fc55314"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_text_store_state.py",
+      "sha256": "85d68c76aa669bae887685908737d251dc881a18e25ae07fac82d1d84b902ae6"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/platform/windows/tsf_types.py",
+      "sha256": "1cdacf68ae19739f542d91dfbb1d37690eef18885871de6c4a0d5790245f02a6"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/probe.js",
+      "sha256": "7fa524260fca53e36bd3dd9b3306cb71487f7794c28231e2bf2e0f8274da0114"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/probe.py",
+      "sha256": "3b22324704bf110c9d17817c65061b9b742d5bb4598ae7b305b9d61e6dda8175"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/readback.py",
+      "sha256": "bebf1299422122f5eb84adc134198d513bc36fcf9e14d1d1f2e3f8eceee8ce41"
+    },
+    {
+      "path": "nexus_web/runtime/input/ime/text_ranges.py",
+      "sha256": "329c441d40d90468ef91495824184adcdcd7ced7a9ef1573ea56c413346b9497"
+    },
+    {
+      "path": "nexus_web/runtime/input/keyboard.py",
+      "sha256": "49c73e67530b637115fdb6bcecd2252228d967c8fae9aadee39b042b058add9c"
+    },
+    {
+      "path": "nexus_web/runtime/input/protocol.py",
+      "sha256": "95e54f1ca853562a4652233e55fcf1ff72542a0593ed191dc9cf8b422aeb729e"
+    },
+    {
+      "path": "nexus_web/runtime/input/router.py",
+      "sha256": "0476651b2d90bf6d4d712d894df7a39e88e1b3fdca3b5c0d3def9847200597d7"
+    },
+    {
+      "path": "nexus_web/runtime/input/windows_native_window.py",
+      "sha256": "832774ab29017de8b7a3f16ea8c3c26a32e794a83c6107de3b3f257472b25f37"
+    },
+    {
+      "path": "nexus_web/runtime/input/windows_window_identity.py",
+      "sha256": "c8e90c6719d918782c5c74dbe9667d5fb4a47d155fd439261ceb311a8bb8ecbb"
+    },
+    {
+      "path": "nexus_web/runtime/local_page_mime.py",
+      "sha256": "f3c685f6185e8b1a90fc2d338ad16bb356f95ad7df5dd19593ef918aa9252091"
+    },
+    {
+      "path": "nexus_web/runtime/manager.py",
+      "sha256": "3a516155341fa12c76f14030f2256c9645e5cc7f17f011d233f640aae547fae5"
+    },
+    {
+      "path": "nexus_web/runtime/manager_protocol.py",
+      "sha256": "be8fff854aedef9c294e4da2ea06ce56151c4a4d30d327235725186c7c8db538"
+    },
+    {
+      "path": "nexus_web/runtime/native_session.py",
+      "sha256": "fc16a9ea1725ce00993a45393108c3cfe3b73b6f060aba80df987cf12784cef6"
+    },
+    {
+      "path": "nexus_web/runtime/native_teardown.py",
+      "sha256": "c3112d36a13092bfe9fe3bb84de31ea4cecca38792410ee0deedd0dc4a60cb43"
+    },
+    {
+      "path": "nexus_web/runtime/preload.py",
+      "sha256": "b05ac2947364465714eeb376644b5e43b40b57d25290af98b98b4132d5c99210"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_core.js.in",
+      "sha256": "4735a7ac8fc6836d7a38128d54ce73ae2f58dfd6498a29e55d252128734ff75f"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_lifecycle.js.in",
+      "sha256": "8c9fd0c1da86e9b550c43c659933ca43ab753bfdcad18c352e80ecdfa5cbd76c"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_state.js.in",
+      "sha256": "1e0a1c3711aeaf204ad3e9dfeb6c2ee0b653105cc34ee2dd49ba5831e1cce222"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_subscriptions.js.in",
+      "sha256": "49f4d1952abb61ba45c7132b187f792cc9fb35d629ff1d3fc37fa69930c441e2"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_transform.js.in",
+      "sha256": "1365bdcc9f1a380f3620dbc41e8a94c017bacdd95ad6ca7fdbb3065be7f14539"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/bridge/webui_bridge_transport.js.in",
+      "sha256": "6d06dfd5bcd31e14316f80d17405c783dbe525a3a40d4648b954f242c44dc7cc"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/interaction/native_select.js.in",
+      "sha256": "87bb20ab250bcca52ebbbdd43c1206218308951fc504b20469b117ff211e6fe4"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/interaction/webui_interaction_geometry.js.in",
+      "sha256": "caeff8fb65cf9f46942fa35cfadddd83046b66f17791624a2cdc8f846c936e64"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/interaction/webui_interaction_preamble.js.in",
+      "sha256": "fd9fabd2b0266415aa4dcab27921ab870a57209c463602de52c71198e0b4d5d1"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/interaction/webui_interaction_snapshot.js.in",
+      "sha256": "beee8d9b94b63a25cbd8916732b86ee1f68f8e3ef6e20b8a029c31ee26182e96"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/local_app_interaction_defaults.js",
+      "sha256": "8a3127f397858086dc3f4385757e2af028065017d5502163b3590a608c026e25"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/local_page_mime.txt",
+      "sha256": "21bb89f9b2ea0ec788533f30a524cbc2e6837fcf7ee8b83ed9f9de40b3982df4"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/webui_bridge.generated.js",
+      "sha256": "d1716e0e4ee0e107c647af7aefc8cde3e413638648e2c903f0e42fbf5e5bf113"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/webui_interaction.generated.js",
+      "sha256": "f73be2aa7487e9236d2d1171deb856da753fc2ac6676154063bc5f9ea5516d92"
+    },
+    {
+      "path": "nexus_web/runtime/preload_resources/webui_receiver.js",
+      "sha256": "ae1f7cb6a038fbbc344925c234d83aca9abe5510285c115d1b137e537108db75"
+    },
+    {
+      "path": "nexus_web/runtime/session/__init__.py",
+      "sha256": "281aad2f665c673304154d79d36d8ad73364ce254f99d2890beaed5aa79c7eb7"
+    },
+    {
+      "path": "nexus_web/runtime/session/error_codes.py",
+      "sha256": "aeb1f20dc68e40f553d7fd97af2dd849d130908b12890eefa4541f3eb06353c6"
+    },
+    {
+      "path": "nexus_web/runtime/session/host_port.py",
+      "sha256": "6ccf254200042bbc85dfab49acf8f5aacac12e5233e2a24952e7257b9755a48a"
+    },
+    {
+      "path": "nexus_web/runtime/session/refresh_budget.py",
+      "sha256": "ec82486630b7a3e2afcc87ac44bdfbb0f900de885e707ecd3add26ce2f15b8a8"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/__init__.py",
+      "sha256": "c8f17236726d6574f283d51840ddec913f38c114c26b4d57a6b684595d971b84"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/records.py",
+      "sha256": "901f10f804ee849cd45c6050ed5c55d0ccb1141bb7ebf7de4eafeecbf2753127"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/request_validation.py",
+      "sha256": "4d433582af1027c878f96f9a0f7e16a8825fc9079df32d0f8f35c26322b56e86"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/slot_table.py",
+      "sha256": "d2289de8cc90abae086fca7bd7b0084ad999ebaa347d9a1b1202d2c374134400"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/snapshots.py",
+      "sha256": "2916e567b5164c7918513ce6e4937c5d503bc1dc94fd37d00baad57e83e19347"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/store.py",
+      "sha256": "300992aa8a1dd3414285628656d00ae70d4deb4d74c370cb908b0635ddfbcfb1"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/terminal_history.py",
+      "sha256": "d601a3de8ca9d7cc328349605a0bf98ef601fee70f8315c0492787054c5245dc"
+    },
+    {
+      "path": "nexus_web/runtime/session/state/transitions.py",
+      "sha256": "cd68fc661e9292db7926ad45ac2b911660bede70a23f8fa1cc9ee4c4681efaa9"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/__init__.py",
+      "sha256": "bf2b49e8972ea966f5c85c23c19b6013b084d9cf945ec7120c931e9b6d8b25e1"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/diagnostics.py",
+      "sha256": "e9f03f84d38b5e02283557c08fe3f04af239913cbf272d0b3ededf13b635b356"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/draw_monitor.py",
+      "sha256": "a9549ebb11d0e29965641669930e4c6d48d77b45c7fd2185a02aaad8baa04a43"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/frame_channel.py",
+      "sha256": "23b0b4dafb631715f81145204547bfb5fb5ea69fb2723f926dad7f12719dbe18"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/lifecycle.py",
+      "sha256": "9c3d9363e2491de866aa627245bc6095ac047ae74c30745cd50a8a1f0a280f6d"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/model.py",
+      "sha256": "ef7d969079e7f7797c58c7969b94d86f2bb373e8c79af64d0468cad7eb47bd73"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/native_bridge.py",
+      "sha256": "0452fc327b70fdfcfd35993069755891cfee2a9d08dd9893ae1319fb91c8bc97"
+    },
+    {
+      "path": "nexus_web/runtime/session/surface/timing.py",
+      "sha256": "839300271a18ee2147885aa746ef0529af92250ab1ad7b7be955f66c87ab962e"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/__init__.py",
+      "sha256": "f041922f5ca248e17cddb642917d83272e0dde26f5dae5b2d1773f080bfbf7ae"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/browser_controller.py",
+      "sha256": "f8680119a8659c4388cd9ee14fec9d244c7131f6d900f552c912591deedc8226"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/coordinator.py",
+      "sha256": "7c4cf48606c3721018924e94dc7ed1e02e4e0dcc86d5a703b985f38662a4e595"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/geometry_sync.py",
+      "sha256": "1e16e2d23d788a6b3131d3c431cfe57ac7ef168fabd3a8d8eb61ccf7333a5cf5"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/input_dispatcher.py",
+      "sha256": "92122806e7cc89aa2f90d3d1dd5569884e537bcd6cbe337412c8c9da730ccc32"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/page_faults.py",
+      "sha256": "a7e7029f14f3681bdcfdf2fbed62d06ce156686902b1ea479824c8abcfbd730f"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/startup.py",
+      "sha256": "05fb597934d3dc4adf96f7df41eab0befbb4a20b5f541d5357cc43b1ae063e38"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/state.py",
+      "sha256": "9a213e726227d271e407608ba0ffb861115aae65cabd0317888f9c71fe98486b"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/surface_assembly.py",
+      "sha256": "59d81b7209faedc8d6c709049a0b272d320de377a5813dcb68880c3fedaaf6bf"
+    },
+    {
+      "path": "nexus_web/runtime/session/visible/surface_transactions.py",
+      "sha256": "7591f48478db9cce98f2376ca26badee543b005cc867815b952d1c76a69acf24"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/__init__.py",
+      "sha256": "b56ea15d81808f21661ee4e11ba1455588c1284c1844763708fa65a2825ca98e"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/animation.py",
+      "sha256": "bef78dac523da1fc84aad22cd47fde9bdd6ac51ae96b4995cd6e715b1478af60"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/event_pump.py",
+      "sha256": "6ad872f491b5242225501f15235b81f6a262af579e5db9296dc3589287aa9514"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/interaction.py",
+      "sha256": "ec2d942a1c12f1e73b69cfafe8f6b73454f122f1d3fa9395b0c5bb5adb194a1b"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/lifecycle.py",
+      "sha256": "4b55ba819de9c1a3b2097ac7afc83a144e941e348010844a4f8e2f5fdafd44ea"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/message.py",
+      "sha256": "027bd1b91fef2ebb3676c63b1891c03706708b8a7db1b34d680abcbf8057fd75"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/page_translation.py",
+      "sha256": "4c77fad21091e177900781f6d871d88f054c1fa2b0a04e2d113eb552c12dddee"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/popup.py",
+      "sha256": "0afd750d2ecaaebe2349a87d8dc706a3ed016921d61c335a7605b52e726eb967"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/request_dispatch.py",
+      "sha256": "826ca033ea49e27d930041eae108851cb2309e979aea8e5cac10bc711e9dc827"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/resource.py",
+      "sha256": "2263cd72956c71c5fad12116c361d9db8f5f2b6adabff142f5a1cd50ebb51b82"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/support.py",
+      "sha256": "fd0a271020b0054321d95825e5c483960534730d5898c2e71b90fc2e24071dd7"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/text_focus.py",
+      "sha256": "40310723474452602adf6b590a27d37cd7765bd39b47810e9e247d6179b89304"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/transform_events.py",
+      "sha256": "506a2014e09542c515acfe1f2755c0119a68ccde7aa5d824efb1ec736453c46a"
+    },
+    {
+      "path": "nexus_web/runtime/session/webui/window.py",
+      "sha256": "88e02454d124e2a3a1769ef924ed51dd6da7a8d62aba540f18f784237f49681c"
+    },
+    {
+      "path": "nexus_web/runtime/source/__init__.py",
+      "sha256": "0c1f6a718e57b32df2e71f27fbcbe5d92ac8bf904f0d4075030dc50fe5f34503"
+    },
+    {
+      "path": "nexus_web/runtime/source/html_meta.py",
+      "sha256": "60e8744293f4a8121048df9de4e50cd24994b36116a1b6d64e8dbf29fe42e9c6"
+    },
+    {
+      "path": "nexus_web/runtime/source/page_validation.py",
+      "sha256": "4707a9470bdee9e86f5fcfeeaa2f2e3833adfa451dca70e7bed4422fe845a235"
+    },
+    {
+      "path": "nexus_web/runtime/source/permissions.py",
+      "sha256": "aeb2e464c5775add66c93459bad9b1c36a8bb8fc7d8f1b25dae7fa7de58866f3"
+    },
+    {
+      "path": "nexus_web/runtime/source/remote_url_rules.py",
+      "sha256": "70bb678714811c086e33fa5fc7692268e78df8d53e216e8b278cf508ff675b8e"
+    },
+    {
+      "path": "nexus_web/runtime/source/resource_resolver.py",
+      "sha256": "f718de4b9bb8c4ad8524e08925159ba07e91c65e3203a9747601a8c144f19d5c"
+    },
+    {
+      "path": "nexus_web/runtime/source/size_limits.py",
+      "sha256": "dc4622e1e2aa2267de6499242339a1c7e4d8bf086323488f4fa055ccd2bce8e9"
+    },
+    {
+      "path": "nexus_web/runtime/source/value_validation.py",
+      "sha256": "f843008c26795e6c9bbaab3cc00a138eec6ab7344e6e045ec335002b8f66355c"
+    },
+    {
+      "path": "nexus_web/runtime/source/window_source.py",
+      "sha256": "23ca4c2e047b2ac4cc68160f462027e1233e91d96cf0ef258c8c26dedc66a626"
+    },
+    {
+      "path": "nexus_web/runtime/timing.py",
+      "sha256": "10e620ab2800fc445ee5416fe97dada74266af0874a12bd9e3b00c2a93c1df18"
+    },
+    {
+      "path": "nexus_web/runtime/web_limits.py",
+      "sha256": "17488c3affbdd0ea0b33f28f57fa6043f5a93092572a1671bc832916929393fb"
+    },
+    {
+      "path": "nexus_web/runtime/webui/__init__.py",
+      "sha256": "35e869bc04d5840c8e3508417633e89f59e8290d5e684f38a036f9dab957ad82"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/__init__.py",
+      "sha256": "f3342b9b98279ec749e59f8a432ec0fb374e306c0546ce665a2655435c839fb3"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/builtins.py",
+      "sha256": "10bea7b64500cd7dde3daedd5298b6c1b926e8367115ebc52431da216bf5a3db"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/guard.py",
+      "sha256": "b5136bdb7df81845f581394bacaeaa31e336c7cd43af5ff10fae012f41698a6e"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/registry.py",
+      "sha256": "c9c7d232f14363745e1a1484ff7ae72c680a78bb8446852fd77bb006fa09c17a"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/resource_scope.py",
+      "sha256": "dab1d9d0c693750c60eac469c3252ed7fe5387c02b3aa430f3452dee707f91b2"
+    },
+    {
+      "path": "nexus_web/runtime/webui/action/signature.py",
+      "sha256": "4aab8743be111b33c5fc508d9fde24b30c732ff31d71a04683534154c5281e0e"
+    },
+    {
+      "path": "nexus_web/runtime/webui/animation_protocol.py",
+      "sha256": "b8e00b3cf2a05ad9b443842a0784d26f4d1c749b40df7f8d041d382bf9dd2294"
+    },
+    {
+      "path": "nexus_web/runtime/webui/bridge.py",
+      "sha256": "6797823533fbf8f37ecc485121aaa17433e77c1a821848fcbfa33bcdfedc3300"
+    },
+    {
+      "path": "nexus_web/runtime/webui/bridge_facades.py",
+      "sha256": "87503df143e0b95ac0b59223f13cdf3a29815394add18113179bd25ce961f09b"
+    },
+    {
+      "path": "nexus_web/runtime/webui/budget.py",
+      "sha256": "a2fc889a53202b881331f053a2014879ac5cce42479d34796d885d2448857de2"
+    },
+    {
+      "path": "nexus_web/runtime/webui/declaration_tokens.py",
+      "sha256": "b4d668043d7f0713b9a45e52e2a6d6fa35b338a9ab88357b29e5a34fb7f11034"
+    },
+    {
+      "path": "nexus_web/runtime/webui/event_dispatch.py",
+      "sha256": "6c64f02b20e7367dd19a609045f086a342181ca8f7a4d3a9cbc0e667addf7233"
+    },
+    {
+      "path": "nexus_web/runtime/webui/helper_event.py",
+      "sha256": "8cad15bbc75caef4ead4619289a637a405d5fa68daf1a6df32a4aa116109af2e"
+    },
+    {
+      "path": "nexus_web/runtime/webui/host_message.py",
+      "sha256": "2f7bce97d6d909aabc8fa70b5c3bd267b1f66a2459d5900d6e119e014af17aeb"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/__init__.py",
+      "sha256": "fd4b7ca479719c4f69b323f1a0ecdd3688ae91739f72c68d5417166dd95359f4"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/snapshot.py",
+      "sha256": "81dcac4d7d775ea1e51f9128a0b42abae15fde79d89bce6063c9478e374ba2cb"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_backend.py",
+      "sha256": "bca98096a7f318bc995249c3a4465f1dc51a2d618711b36051157a9ce488d2d8"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_controller.py",
+      "sha256": "ab89d892233406730a74b02db2079b18c33fb22f55e555698b4c1403ed68ee1b"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_controller_runtime.py",
+      "sha256": "086bae0b938c3e8a0eeaec6f159d0cab46d73b648d76bb25419baf5c0525a878"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_controller_support.py",
+      "sha256": "edb10252769715224c7d060241535899e5793aa065cd7967e564da21b31ac355"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_finalize.py",
+      "sha256": "867448d9131224e6564ae70d43d206bbb1abef726a785dd828c68c887e3f9e33"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_ledger.py",
+      "sha256": "63bdecb07a15e9121389a78f11e83c9719af8b3c60ef9fc5bfded471c6703d67"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_payload.py",
+      "sha256": "a6d6938d107cd3304ece34dadc700a206259ab29bc39cfd456dffc35e56d2fc8"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_protocol.py",
+      "sha256": "e9a0e160191b8cac7e15b3a9b62e7f14ca606f726cd38b1b8ddaf6bc0a99a5c4"
+    },
+    {
+      "path": "nexus_web/runtime/webui/interaction/transform_smoothing.py",
+      "sha256": "f45ddde82fb1fabce645631ccd4eac6d8ff131e8e1c59cdbd0c4cb896d2da923"
+    },
+    {
+      "path": "nexus_web/runtime/webui/protocol.py",
+      "sha256": "4255573babff3df683a0dff4a0013fec788eb0da72b4dea59270637a65c0af58"
+    },
+    {
+      "path": "nexus_web/runtime/webui/protocol_base.py",
+      "sha256": "2c529c54a71babb149dd6ba7f3bcb8d4545cdc898ae2a08e8ba2dc59a7b8f807"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/__init__.py",
+      "sha256": "8f24b2306b9b8f29a35a7ea7c76c42b969ffad6ce69b50549c5127e58ff5c6af"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/async_cleanup.py",
+      "sha256": "28c530aab59d43ef400305631c6b2c0caea082158485ea0b8142a5aea84eed0c"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/cache_security.py",
+      "sha256": "1ab3aa59100a0168de856b55b5d666983df7ff0895be84707b523db6de2723a5"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/dispatch.py",
+      "sha256": "0fbf2fab1d7a8cde09cc405b6bf20d3a29a75ca7803b50d10842f0a0ecd1b7d2"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/file.py",
+      "sha256": "0c5512a629ed1171f28062acbe61e03ce2c636489e5ebedfee7a6ea93fe81d63"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/float32.py",
+      "sha256": "254eb13c8e0f4b4e41b9f82fe42fe229dccef8265d0ede5a181f07a50ecada1e"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/image_adapter.py",
+      "sha256": "09390717abf7858069ed30ad9e6f2cfddd6a06ad167b14f486d1db7aff2c403d"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/image_file.py",
+      "sha256": "9b840d428f829e1067721ad60ecd18d1b5f34a928d4ffb884ec376042b191695"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/image_source.py",
+      "sha256": "44f7c607d39f068564580b6ce933a9454fecaf81ac3634171aec1063e656d340"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/import_lease.py",
+      "sha256": "ce03d64558b18c30790e3c2c86a09a30045208c8cc262c33396d82ed177ef817"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/io_protocol.py",
+      "sha256": "75557dfb71bb4a23c22a1be0833354d77b9e0a000bd335b63fd8c44cd63332ae"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/io_wire.py",
+      "sha256": "bc977f5ca94aade73712a834ee451eb5857af1b613d3c0cf78590e8c1f76d9dd"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/issue.py",
+      "sha256": "d99440816a022befdd90c5e073554cc01d11cf2190e5fa4a0bbacb6fa397c7ae"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/ledger.py",
+      "sha256": "372aac1c263b8721800751d9e2de1edff9d849b20fc197ebafff36f177d920ef"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/ledger_file.py",
+      "sha256": "90b3d697e62985fde9fbfdd87de691aa2c5da6c9b71568f5ca0d7980a67fb7ad"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/ledger_grooming.py",
+      "sha256": "3621fdb1521f826c238341ba178eeea4399ab14feb2f04b09b3deccc6c122f6d"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/manifest.py",
+      "sha256": "cb89934c4c4d605308a7e515c409d197e17791e882e3fbe6a3c4863e6de51bdb"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/mesh.py",
+      "sha256": "9906fddc79d83ff6e0255f17dfa19c0f978962b3b45f19825940a9842b1e35ce"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/mesh_adapter.py",
+      "sha256": "5c9bebdf93895b1049fc6670a39d4098a33d9be1053c9c131fd48b0f993b0aec"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/protocol.py",
+      "sha256": "f2e7d995259c6e1a6d7d58bcccda12485aff8a79a1163870d85aec561f77c316"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/public.py",
+      "sha256": "1dff707be9d633c93560b979cee260605f2b03eeca05789cc15a1f94b87ed395"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/types.py",
+      "sha256": "302e1db6e8b3aa625d071943cb8f5ed5f6bd73727f75cc4409b955a1232a6d44"
+    },
+    {
+      "path": "nexus_web/runtime/webui/resource/upload_ledger.py",
+      "sha256": "0dc21ac0a9bb9c89104adb3a701aef381cff8172112cbf592ee01cf49cf571b8"
+    },
+    {
+      "path": "nexus_web/runtime/webui/session_identity.py",
+      "sha256": "bd3429a5593a7afe8ed96ad11e6a1ea94201795cf0880bb1658f01a268d9c7b9"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/__init__.py",
+      "sha256": "bcc3535fda4044569a6f88ee9710f8838dc05eb5b6b3aca9ad93265c5e9b2bb5"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/facade.py",
+      "sha256": "60d591b848a39bd0abd1dffd0a6d0014f61bf2558bac731a60a2342434e010fd"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/guard.py",
+      "sha256": "a6c6576e44dedadb146faf7ef560a6a960a152751f22b16b82f61ba78690f4b5"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/payload.py",
+      "sha256": "4596409425d90f78082e5550e1acf23a18e9fb58acac20a93e449671af02594a"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/provider_context.py",
+      "sha256": "07ffa78d196c1e7c453ed10e83a2f24810e337d4c741ffdfe9c9641c1df2657b"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/query.py",
+      "sha256": "e23c1db604ca13e0b7025509cc2079e75066a5d02e351d4930ae3ab59978382f"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/registry.py",
+      "sha256": "7ffa7103133252f04e8debb4630d4773056f530c9c92999f7cab75bcef0eded7"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/scheduler.py",
+      "sha256": "0a9287a8452cbd26eaccb1f6937c047c1f1505175714f99d56a90b3cebe1f5ab"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/scheduler_flush.py",
+      "sha256": "5deeab7e737ac0a038a036f2c08583e61a7a539a290e722afd72275610f25407"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/scheduler_flush_plan.py",
+      "sha256": "cba4b2e15641aa882a13482ff862444b02976b158a2559ef1d6bc21e606ffa28"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/scheduler_registry.py",
+      "sha256": "2260d47b5cafca326dcb71778298138d8cf2083e393f99982eeea2047a04a6ed"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/scheduler_support.py",
+      "sha256": "b35ca652d82159e9abeaae0282339d93b7385a23763489a88aa10d83ee8f4374"
+    },
+    {
+      "path": "nexus_web/runtime/webui/state/types.py",
+      "sha256": "34cde43430bbe223e5501ac8dc7f15a7ac0eaa3498f855b7bcd487a19363dfd5"
+    },
+    {
+      "path": "nexus_web/runtime/window_target.py",
+      "sha256": "dd7a883c0a21ad007c0329d3b701f587e6098adc226729168a19f3d9c756be73"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/__init__.py",
+      "sha256": "eef50cdca5fe352337d37d87e9d1766e800df1a10e47985fda9cd4ccf6bbb5e6"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/__main__.py",
+      "sha256": "3b0f859b5a40fbb1d1a17d3d0ccfbcc57b1213d37429d1e8bcd1f2dbe5aad5df"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/artifact_download.py",
+      "sha256": "1501c58e07fed5c7b101379d53dd17412e9b352e4e0fb46be43778506fc49856"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/cli.py",
+      "sha256": "8bbf48c3a163033f94698431f03ca28994a308f4585b4821a26e6591503e3620"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/compatible_update.py",
+      "sha256": "6497d831abe8b16c2b57cf5a366534df51102107ccf4a4919c62c5b6347c3637"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/controller.py",
+      "sha256": "caefc5aeb60baaa8c7b281941357565cd242a085429e199221593ff910d1ec82"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/controller_contracts.py",
+      "sha256": "02d5a18c7469245d614aed42c86d54b0e411e82501d0c60e52c3fc1903dbd7da"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/diagnostics.py",
+      "sha256": "26b93f85fa4ce73a9b143eed400d927e4600ee9d77ddfd81fc1f7d12cf5f66e6"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/download_cache.py",
+      "sha256": "06a5e4d927c4ba43afefe57d9c668475f88fff5bc15d894ae98c5263521efbbd"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/install.py",
+      "sha256": "e1d1cccee1b296b3130b547e5a101df70962d01daeec032e4bcb7a1052c4c6a9"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/install_orchestration.py",
+      "sha256": "16746c2130b152e56212dc64d286d16594e745db6fe205a16b8e383000c429a3"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/job_manager.py",
+      "sha256": "35dc13a5540724b66db4c1473beadfec139011c07e04918d2e022bf6927d4d7a"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/job_runtime.py",
+      "sha256": "8f6fbb72ef8ae4b861703640dfd2f06a92656fe845b4f73e0eaffb7d1a482552"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/model.py",
+      "sha256": "5e6d4f1436489a080d6187a079b2b1bac6df718f270ac9d1736f330dd562cd51"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/package.py",
+      "sha256": "50fa679d7cc501e5f6148f72323150ab9b77024a0a43148425e98d26e07951ce"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/panel.py",
+      "sha256": "4ac8f7d17dfa73ce43e2c58d6d8376a76e794a4462848cd78201cea38310d11a"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/panel_copy.py",
+      "sha256": "746daf669c07375ffa3a8b195c90316609048e382ef36461f341f441ddcacc52"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/panel_session.py",
+      "sha256": "3358c9260d7ed6fb8f9116911b532c57a040b55cc20a48d560d15ae55c5f5460"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/platform_identity.py",
+      "sha256": "2e74c274cbd33fa5e02fa838afbf6d6699c64a466356883783d1a80feedda58e"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/prepared_package.py",
+      "sha256": "ca092af19dc1930aeffd3a2ffec993679409337364fe41bf9f24cb17ffb7c17d"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/recovery.py",
+      "sha256": "0773f05783d98faf48275d1f66f42cb2a95bf51e68b0dae0bd3c303efc80c7eb"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/request_startup.py",
+      "sha256": "8d8214f6025b2b0c1c2eeba12433ddf1c642dacd8acdf903cd245ecbfa7d8c16"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/selection.py",
+      "sha256": "86cfc30f335758796e1a4e46b4dbb9ee597a7e953f8ad612c23eb4df5accdc73"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/transactions.py",
+      "sha256": "4bdeabae2d168a5a99289946877dbdb38fdcf171a706b9cb884b83d36c765e30"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/transfer.py",
+      "sha256": "60966d0773c706121bb1dc8ae23df392f5d5be7b08d54464fcb3f68a1e762ead"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/update_check.py",
+      "sha256": "cf40875f528ac1d1b7b4d3b5436ed8fd6907f399848b268a4f854df0ab2952d7"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/update_coordinator.py",
+      "sha256": "4556be3e8884e0e42715263cc1a5905f64d7c07190bcf334315e1ee14501d48f"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/update_model.py",
+      "sha256": "508c9c81c92e4015c02c3987449a81d9be81cdb5bde5750fa520d7cb285ced05"
+    },
+    {
+      "path": "nexus_web/runtime_downloader/worker.py",
+      "sha256": "c8d818603f6b3d169cda646320518ef177de7e2425c7417bcaf6b0a095afdcd5"
+    },
+    {
+      "path": "nexus_web/sharing/__init__.py",
+      "sha256": "2fd0be223f222d335841644e302891b9928689bf5ec180241a3df184d6fe95ce"
+    },
+    {
+      "path": "nexus_web/sharing/cross_host.py",
+      "sha256": "b405db170686ffa388dbdf0334c6c922c1e9f741925f0916bf9fe94e5f27ad4f"
+    },
+    {
+      "path": "nexus_web/sharing/leases.py",
+      "sha256": "3667aa2d30f73050ae06887b4cf05783ff2bee2edcdf9f6b22cbd10920a30408"
+    },
+    {
+      "path": "nexus_web/sharing/owner_state.py",
+      "sha256": "3007a6b978a0dd467466071dfc58bbc561c1786f0111ecf1d0edc7e2adc8fa0c"
+    },
+    {
+      "path": "nexus_web/sharing/records.py",
+      "sha256": "89c766da3b20de56623e5ce93d4a1e87aa675cfc751577e1c6eb9238161278c6"
+    },
+    {
+      "path": "nexus_web/sharing/store.py",
+      "sha256": "82271d6539f01d98b0654e4dbf983c1cbc97b78e5e177d9be5da92713133f771"
+    },
+    {
+      "path": "nexus_web/ui.py",
+      "sha256": "c03e133ab050d87a47ba1e31a3ef191d2f3c40002cb7565f4b1159cb1bbe48e3"
+    },
+    {
+      "path": "nexus_web/web.py",
+      "sha256": "0b88467cdaaa5cc6de45a0d2c7baa458e5c12dfff3e316bff3e0974213e2d990"
+    },
+    {
+      "path": "nexus_web/websdk/_source/adapters/nexus-webui-react.js",
+      "sha256": "c8dfa2f654a0daeed20c73545c7a9ded92b30f67d0233ee8206665f746b175db"
+    },
+    {
+      "path": "nexus_web/websdk/_source/adapters/nexus-webui-svelte.js",
+      "sha256": "d345b57e2d41bb496e414d5a00767d5c836d4f3594cabe260cc46b20a56e0551"
+    },
+    {
+      "path": "nexus_web/websdk/_source/adapters/nexus-webui-vue.js",
+      "sha256": "8143af11447c904c6daf7f6dc285180776bc994d0e8a12d302f776e87f3bdf0c"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/adapter-resolve-bridge.js",
+      "sha256": "70300df9b095ec949cc3670f3bd5f433d3db04a5a027278decb2627530f16267"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/adapter-umd.js",
+      "sha256": "e9b9901cb0c93113f89fe00cb578e36b2173afefac7e358ac153eb22ae1cf4b0"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/file-filter.js",
+      "sha256": "72b4f6fcde4c8375e5006503e8f09c5ae86ba66356279f5bfe03008c66ecd608"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/takeover-bridge-core.js",
+      "sha256": "f4be6506e898fd48a49f02b566ffa3abaf60c1d6c1d94f900684530f45a4c66e"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/takeover-click-core.js",
+      "sha256": "3c33093827a93b7acac5b9eb00426340400fe794c67b719cfe2ee370c086590c"
+    },
+    {
+      "path": "nexus_web/websdk/_source/fragments/takeover-data-core.js",
+      "sha256": "aa484f977dd1c5b6cb20edc654a53454942abf90c54f1bfef8006e98fa230e3d"
+    },
+    {
+      "path": "nexus_web/websdk/_source/nexus-resource-io.js",
+      "sha256": "6298a17ab692b71b8fec25bccfaf4f7fe47b34877edd4645747b4ed3044403b2"
+    },
+    {
+      "path": "nexus_web/websdk/_source/takeover/nexus-download-takeover.js",
+      "sha256": "a9e1cfd48ca0089e7f1cd4aebcb24eae49728f2b24513ad85d8b17e4a1a44d96"
+    },
+    {
+      "path": "nexus_web/websdk/_source/takeover/nexus-file-input-takeover.js",
+      "sha256": "3fdc759919b71519154362d7d06847cdc5a9f17c9006d062bbfc4c4ec75451c1"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-download-takeover.js",
+      "sha256": "8ee944e6c9666d2ad26180a3577dbc8da42d12632faa8f1f24a781ef4d76f698"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-file-input-takeover.js",
+      "sha256": "c2123d245c03ed199cac04640b3dd110fa7fd622091ae430819da142ac585622"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-resource-adapter-fabric.js",
+      "sha256": "c25572002e702381239c418299c72ea1fce0d46b4498f9e89dcd5783bcfcb99a"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-resource-dom.js",
+      "sha256": "a1653878cfb61ba70c54c895144391e4a028cb78ce236a7296fef0bd8c97b657"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-resource-io.d.ts",
+      "sha256": "f69fa61f2295e42d631dc8886aa02d0d6bc65bb5447112f8e96bdfe28243359c"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-resource-io.js",
+      "sha256": "5770cd7f34527bd8d2ba3a9eec081f28e25513817078008f83b0cf7671f564a6"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-resource-kit.js",
+      "sha256": "585697bee2f56b7bc0056f87ceb2f99d5852acfc40b4bc8166d7e7bc8e6e15eb"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-webui-react.js",
+      "sha256": "7d81814e5e7b8a92ef2d06f1833f8058b102d58781891a29bf6b23fa1403afee"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-webui-svelte.js",
+      "sha256": "e6dfe85e2166e1ae3658779b2a6bb39005d6557f782fb826e6d667f156166158"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-webui-vue.js",
+      "sha256": "a249156d937dddcb051cb755bce44af8473e204949433e4b876fd8fb940d19bc"
+    },
+    {
+      "path": "nexus_web/websdk/nexus-webui.d.ts",
+      "sha256": "6dbc1b14af88b5af067f5bd7d919a9d6d9fd5daa615aac583f19b53bd1d7921d"
+    },
+    {
+      "path": "nexus_web/windowing.py",
+      "sha256": "1a7fe57a7bf7e24cb514868a49fd220af6d5f94aab95bcb304cd26deeea368aa"
+    }
+  ],
+  "native_bridges": [
+    {
+      "platform": "macos",
+      "arch": "arm64",
+      "binary": "nexus_web/bundles/macos/arm64/libnexus_web_bridge_macos_arm64.dylib",
+      "sha256": "64b145154370cccaeb0bcb1326a2c5c4351f8b0b3aeef35d8089e7fbb08cfc70",
+      "original_source_identity": "49c2e006fa66472f6d4f84899f97d3ccc7a26d94+sha256:5b345438afa7f677cc0efa1f066c507de0248533f73c46724d2e4ba7bad37384",
+      "native_inputs_sha256": "c29a285c1aacaa352ec9f74acd08d1d68d01bafd84416e3d41ffbb4fe07cbc5d",
+      "included_native_inputs_match_build_proof": true
+    },
+    {
+      "platform": "windows",
+      "arch": "x64",
+      "binary": "nexus_web/bundles/windows/x64/nexus_web_bridge_windows_x64.dll",
+      "sha256": "14f286f1c5b11a787e54fbf8aad118f4d5e9b20fc7196b8e1c727c3643d9b76c",
+      "original_source_identity": "49c2e006fa66472f6d4f84899f97d3ccc7a26d94+sha256:3d0decf2b0ca75c197dab11a1e89598dc2b1561671afb83e88b8f2970821d908",
+      "native_inputs_sha256": "bde7c030fe6b9834804d1382063695f198fdd29e8dbba138ef9c03ada2508069",
+      "included_native_inputs_match_build_proof": true
+    }
+  ],
+  "source_commit": "48901e917adfebe8b97394791d8c17c77280a096"
+}

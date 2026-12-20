@@ -1,0 +1,24 @@
+"""Cross-language limits owned by the Web runtime contract."""
+
+from __future__ import annotations
+
+from typing import Final
+
+WEBUI_RESOURCE_COMMIT_MAX_ITEMS: Final = 64
+WEBUI_HIT_SHAPE_MAX_COUNT: Final = 32
+WEBUI_DRAG_RECT_MAX_COUNT: Final = 96
+WEBUI_PATH_POINT_MAX_COUNT: Final = 64
+WEBUI_NATIVE_SELECT_MAX_OPTIONS: Final = 256
+WEBUI_MIME_MAX_LENGTH: Final = 255
+WEBUI_MESSAGE_KEY_BYTES: Final = 128
+
+
+__all__ = [
+    "WEBUI_DRAG_RECT_MAX_COUNT",
+    "WEBUI_HIT_SHAPE_MAX_COUNT",
+    "WEBUI_MIME_MAX_LENGTH",
+    "WEBUI_MESSAGE_KEY_BYTES",
+    "WEBUI_NATIVE_SELECT_MAX_OPTIONS",
+    "WEBUI_PATH_POINT_MAX_COUNT",
+    "WEBUI_RESOURCE_COMMIT_MAX_ITEMS",
+]

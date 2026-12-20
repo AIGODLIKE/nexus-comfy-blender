@@ -1,0 +1,26 @@
+# Enforce LF line endings for text files so SHA-256 provenance digests match across platforms.
+* text=auto eol=lf
+
+# Explicit binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.exr binary
+*.mp4 binary
+*.webm binary
+*.mp3 binary
+*.wav binary
+*.glb binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.dylib binary
+*.dll binary
+*.exe binary
+*.so binary
+*.zip binary

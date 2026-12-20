@@ -1,0 +1,32 @@
+  var existingInteraction = window.__nexusWebUIInteraction;
+  var initializationComplete = parameters.initializationComplete;
+  if (!existingInteraction || existingInteraction.__nexusManaged !== true ||
+      !existingInteraction.transform || typeof initializationComplete !== 'function') {
+    throw new Error('WebUI interaction installation requires its bridge and initialization callback.');
+  }
+  parameters.upstream.reserveInteraction();
+  var version = 0;
+  var scheduled = null;
+  var disposed = false;
+  var ownedExports = [];
+  function publish(owner, name, value) {
+    ownedExports.push({ owner: owner, name: name, value: value });
+    owner[name] = value;
+  }
+  var maxShapes = __NEXUS_WEBUI_HIT_SHAPE_MAX_COUNT__;
+  var maxRects = __NEXUS_WEBUI_DRAG_RECT_MAX_COUNT__;
+  function encode(value) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(value))));
+  }
+  function post(message) {
+    if (disposed) { return false; }
+    try {
+      parameters.upstream.submit(encode(message), 'latest', '@nexus.interaction', 'none');
+      return true;
+    } catch (error) {
+      if (initializationComplete) { throw error; }
+    }
+    try { parameters.communicationFailed(); }
+    finally { dispose(); }
+    return false;
+  }

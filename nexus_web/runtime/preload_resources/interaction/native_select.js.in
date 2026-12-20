@@ -1,0 +1,216 @@
+  var nativeSelectSeq = 0;
+  var nativeSelectActive = null, nativeSelectNext = null;
+  var nativeSelectGesture = { select: null, armed: false, pending: false, suppressMouse: false, armSeq: 0 };
+  var nativeSelectTimers = new Map();
+  function nativeSelectTimeout(key, callback, delay) {
+    if (nativeSelectTimers.has(key)) { window.clearTimeout(nativeSelectTimers.get(key)); }
+    var timer = window.setTimeout(function() {
+      nativeSelectTimers.delete(key);
+      if (!disposed) { callback(); }
+    }, delay);
+    nativeSelectTimers.set(key, timer);
+  }
+  function nativeSelectAvailable() {
+    return !disposed && typeof window.nexusWebUINativeSelect === 'function' && typeof window.HTMLSelectElement === 'function';
+  }
+  function nativeSelectOptionVisible(option) {
+    var parent = option.parentElement;
+    return !option.hidden && !(parent && parent.tagName === 'OPTGROUP' && parent.hidden);
+  }
+  function nativeSelectRequestable(select) {
+    return nativeSelectAvailable() && select instanceof HTMLSelectElement && select.isConnected &&
+      !select.disabled && !select.matches(':disabled') && !select.multiple && Number(select.size || 0) <= 1 &&
+      select.options && select.options.length <= __NEXUS_WEBUI_NATIVE_SELECT_MAX_OPTIONS__ &&
+      Array.prototype.some.call(select.options,nativeSelectOptionVisible);
+  }
+  function nativeSelectOption(option) {
+    var group = option.parentElement && option.parentElement.tagName === 'OPTGROUP' ? option.parentElement : null;
+    return { node: option, text: option.textContent, label: option.label, value: option.value,
+      visible: nativeSelectOptionVisible(option),
+      disabled: Boolean(option.disabled), group: group, groupDisabled: Boolean(group && group.disabled) };
+  }
+  function nativeSelectSnapshotMatches(active) {
+    var select = active.select;
+    if (!nativeSelectRequestable(select) || select.options.length !== active.options.length) { return false; }
+    return active.options.every(function(before, index) {
+      var after = nativeSelectOption(select.options[index]);
+      return before.node === after.node && before.text === after.text && before.label === after.label &&
+        before.value === after.value && before.disabled === after.disabled && before.group === after.group &&
+        before.groupDisabled === after.groupDisabled && before.visible === after.visible;
+    });
+  }
+  function nativeSelectState(select) {
+    if (nativeSelectGesture.select !== select) {
+      nativeSelectGesture = { select: select, armed: false, pending: false, suppressMouse: false, armSeq: 0 };
+    }
+    return nativeSelectGesture;
+  }
+  function nativeSelectFromEvent(event) {
+    if (disposed || !event) { return null; }
+    var path = typeof event.composedPath === 'function' ? event.composedPath() : null;
+    if (path && path.length) {
+      for (var i = 0; i < path.length; i += 1) { if (path[i] instanceof HTMLSelectElement) { return path[i]; } }
+    }
+    var target = event.target;
+    if (target instanceof HTMLSelectElement) { return target; }
+    return target && typeof target.closest === 'function' ? target.closest('select') : null;
+  }
+  function nativeSelectPrimaryEvent(event) { return !event || event.button === undefined || event.button === 0; }
+  function stopNativeSelectEvent(event) {
+    if (!event) { return; }
+    event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+  }
+  function resetNativeSelectState(select) {
+    if (nativeSelectGesture.select !== select) { return; }
+    nativeSelectGesture.armed = false; nativeSelectGesture.suppressMouse = false; nativeSelectGesture.armSeq += 1;
+  }
+  function releaseNativeSelectObserver(active) {
+    if (active && active.observer) { active.observer.disconnect(); active.observer = null; }
+  }
+  function observeNativeSelectMenu(active) {
+    if (active.observer) { active.observer.disconnect(); }
+    for (var root = active.select.getRootNode(); root.host; root = root.host.getRootNode()) {
+      if (!active.observer) { active.observer = new MutationObserver(validateNativeSelectMenu); }
+      active.observer.observe(root, {childList:true,subtree:true,attributes:true,characterData:true});
+    }
+  }
+  function cancelNativeSelectMenu() {
+    var active = nativeSelectActive;
+    if (!active || active.cancelled || disposed) { return; }
+    active.cancelled = true;
+    releaseNativeSelectObserver(active);
+    if (window.nexusWebUINativeSelect(encode({version:2,operation:'cancel',sequence:active.sequence,elementKey:active.key})) !== true) {
+      parameters.communicationFailed();
+    }
+  }
+  function validateNativeSelectMenu() {
+    var active = nativeSelectActive;
+    if (!active || active.cancelled) { return; }
+    if (!nativeSelectSnapshotMatches(active) || active.select.selectedIndex !== active.selectedIndex) { cancelNativeSelectMenu(); }
+    else { observeNativeSelectMenu(active); }
+  }
+  function requestNativeSelectMenu(select) {
+    if (!nativeSelectRequestable(select)) { return false; }
+    if (nativeSelectActive) {
+      if (nativeSelectActive.select === select && !nativeSelectActive.cancelled && nativeSelectSnapshotMatches(nativeSelectActive)) { return true; }
+      nativeSelectNext = select;
+      cancelNativeSelectMenu();
+      return true;
+    }
+    var rect = select.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) { return false; }
+    var sequence = ++nativeSelectSeq;
+    var active = {select:select,selectedIndex:select.selectedIndex,sequence:sequence,key:'select_'+sequence,options:Array.prototype.map.call(select.options,nativeSelectOption),cancelled:false};
+    active.visible = active.options.filter(function(option) { return option.visible; });
+    var menuIndex = active.visible.indexOf(active.options[active.selectedIndex]);
+    var payload = {version:2,operation:'open',sequence:sequence,elementKey:active.key,selectedIndex:menuIndex,
+      anchor:{x:Math.round(rect.left),y:Math.round(rect.top),width:Math.round(rect.width),height:Math.round(rect.height)},
+      options:active.visible.map(function(option,index) {
+        return {label:String(option.label),disabled:option.disabled || option.groupDisabled,selected:index === menuIndex};
+      })};
+    nativeSelectActive = active;
+    var accepted = false;
+    try { observeNativeSelectMenu(active); accepted = window.nexusWebUINativeSelect(encode(payload)) === true; }
+    catch (error) { return false; }
+    finally { if (!accepted) { releaseNativeSelectObserver(active); nativeSelectActive = null; } }
+    return accepted;
+  }
+  function scheduleNativeSelectMenu(select, state) {
+    if (state.pending) { return; }
+    state.pending = true;
+    nativeSelectTimeout('open', function() {
+      state.pending = false;
+      requestNativeSelectMenu(select);
+      nativeSelectTimeout('suppress', function() { state.suppressMouse = false; }, 250);
+    }, 0);
+  }
+  function armNativeSelectMenu(select, event) {
+    if (!nativeSelectRequestable(select) || !nativeSelectPrimaryEvent(event)) { return false; }
+    stopNativeSelectEvent(event);
+    var state = nativeSelectState(select);
+    state.armed = true; state.suppressMouse = true;
+    var armSeq = ++state.armSeq;
+    nativeSelectTimeout('arm', function() { if (state.armed && state.armSeq === armSeq) { resetNativeSelectState(select); } }, 750);
+    return true;
+  }
+  function finishNativeSelectMenu(select, event) {
+    var state = nativeSelectState(select);
+    if (!state.armed || !nativeSelectRequestable(select) || !nativeSelectPrimaryEvent(event)) { return false; }
+    stopNativeSelectEvent(event); state.armSeq += 1; state.armed = false;
+    scheduleNativeSelectMenu(select, state); return true;
+  }
+  function onNativeSelectPointerDown(event) { var select = nativeSelectFromEvent(event); if (select) { armNativeSelectMenu(select,event); } }
+  function onNativeSelectPointerUp(event) { var select = nativeSelectFromEvent(event); if (select) { finishNativeSelectMenu(select,event); } }
+  function onNativeSelectMouseDown(event) {
+    var select = nativeSelectFromEvent(event); if (!select || !nativeSelectRequestable(select)) { return; }
+    var state = nativeSelectState(select);
+    if (state.suppressMouse) { stopNativeSelectEvent(event); return; }
+    armNativeSelectMenu(select,event);
+  }
+  function onNativeSelectMouseUp(event) {
+    var select = nativeSelectFromEvent(event); if (!select || !nativeSelectRequestable(select)) { return; }
+    var state = nativeSelectState(select);
+    if (state.suppressMouse && !state.armed) { stopNativeSelectEvent(event); return; }
+    finishNativeSelectMenu(select,event);
+  }
+  function onNativeSelectClick(event) {
+    var select = nativeSelectFromEvent(event); if (!select || !nativeSelectRequestable(select)) { return; }
+    stopNativeSelectEvent(event); finishNativeSelectMenu(select,event);
+  }
+  function onNativeSelectPointerCancel(event) { var select = nativeSelectFromEvent(event); if (select) { resetNativeSelectState(select); } }
+  function onNativeSelectKeyDown(event) {
+    if (event.key === 'Escape' && nativeSelectActive) { nativeSelectNext = null; cancelNativeSelectMenu(); return; }
+    var select = nativeSelectFromEvent(event); if (!select || !nativeSelectRequestable(select)) { return; }
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.shiftKey) { return; }
+    if (event.altKey && event.key !== 'ArrowDown') { return; }
+    if (event.key !== ' ' && event.key !== 'Enter' && event.key !== 'ArrowDown') { return; }
+    stopNativeSelectEvent(event); scheduleNativeSelectMenu(select,nativeSelectState(select));
+  }
+  function receiveNativeSelectResult(result) {
+    var active = nativeSelectActive;
+    if (disposed || !active || result.version !== 2 || result.sequence !== active.sequence || result.elementKey !== active.key) { return; }
+    if (['selected','dismissed','cancelled','failed'].indexOf(result.status) < 0) { parameters.communicationFailed(); return; }
+    releaseNativeSelectObserver(active);
+    nativeSelectActive = null;
+    var next = nativeSelectNext; nativeSelectNext = null;
+    if (next) { scheduleNativeSelectMenu(next,nativeSelectState(next)); }
+    applyNativeSelectSelection(active,result);
+  }
+  function applyNativeSelectSelection(active, result) {
+    var select = active.select, index = result.selectedIndex;
+    if (active.cancelled || result.status !== 'selected' || select.selectedIndex !== active.selectedIndex || !nativeSelectSnapshotMatches(active) ||
+        !Number.isInteger(index) || index < 0 || index >= active.visible.length) { return; }
+    var option = active.visible[index];
+    if (option.disabled || option.groupDisabled) { return; }
+    var domIndex = active.options.indexOf(option);
+    var changed = select.selectedIndex !== domIndex;
+    select.selectedIndex = domIndex;
+    if (changed) {
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      if (disposed || nativeSelectSeq !== active.sequence || !nativeSelectSnapshotMatches(active)) { return; }
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if (!disposed && nativeSelectSeq === active.sequence && nativeSelectSnapshotMatches(active)) { select.focus({preventScroll:true}); }
+  }
+  function installNativeSelectHandling() {
+    if (!nativeSelectAvailable()) { return; }
+    if (typeof window.registerHostMessageHandler !== 'function') { throw new Error('Native menus require the page receiver.'); }
+    window.registerHostMessageHandler('@nexus.native_select',receiveNativeSelectResult);
+    [['pointerdown',onNativeSelectPointerDown],['pointerup',onNativeSelectPointerUp],['pointercancel',onNativeSelectPointerCancel],
+      ['mousedown',onNativeSelectMouseDown],['mouseup',onNativeSelectMouseUp],['click',onNativeSelectClick],
+      ['keydown',onNativeSelectKeyDown]].forEach(function(binding) { document.addEventListener(binding[0],binding[1],true); });
+  }
+  function disposeNativeSelectHandling() {
+    var active = nativeSelectActive;
+    nativeSelectActive = null; nativeSelectNext = null;
+    nativeSelectGesture = {select:null,armed:false,pending:false,suppressMouse:false,armSeq:0};
+    var failure;
+    function cleanup(action) { try { action(); } catch (error) { failure = failure || {error:error}; } }
+    cleanup(function() { releaseNativeSelectObserver(active); });
+    nativeSelectTimers.forEach(function(timer) { cleanup(function() { window.clearTimeout(timer); }); });
+    nativeSelectTimers.clear();
+    [['pointerdown',onNativeSelectPointerDown],['pointerup',onNativeSelectPointerUp],['pointercancel',onNativeSelectPointerCancel],
+      ['mousedown',onNativeSelectMouseDown],['mouseup',onNativeSelectMouseUp],['click',onNativeSelectClick],
+      ['keydown',onNativeSelectKeyDown]].forEach(function(binding) { cleanup(function() { document.removeEventListener(binding[0],binding[1],true); }); });
+    if (failure) { throw failure.error; }
+  }

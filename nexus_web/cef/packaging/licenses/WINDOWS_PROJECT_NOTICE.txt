@@ -1,0 +1,22 @@
+Nexus UI Web Runtime Notice
+Copyright (C) 2026 ACGGIT
+SPDX-License-Identifier: Apache-2.0
+
+ACGGIT licenses its own code in this runtime solely under Apache-2.0.
+The license is included in NEXUS_UI_WEB_APACHE-2.0.txt.
+
+CEF and Chromium retain their upstream terms. See LICENSE.txt and CREDITS.html.
+See WINDOWS_THIRD_PARTY_NOTICES.txt for Microsoft and graphics components.
+
+Third-party build materials for Windows x64
+
+The two archives beside this notice contain the CEF build driver and patches
+and Chromium's matching FFmpeg source, configuration and license texts.
+Use the CEF tools/automate/automate-git.py driver with this Chromium revision
+and the dependencies pinned by its DEPS file. Use the supplied FFmpeg source
+in Chromium's third_party/ffmpeg directory to build the matching browser
+library. The FFmpeg entry in CREDITS.html identifies its license.
+
+CEF: https://github.com/chromiumembedded/cef/tree/c1a097eaa7738483abe2ea9d6297a937d6a884c0
+Chromium: https://chromium.googlesource.com/chromium/src/+/refs/tags/150.0.7871.256/
+FFmpeg: https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/ad41607c61898cf7150e0fb20fe4bbabd44922a3/

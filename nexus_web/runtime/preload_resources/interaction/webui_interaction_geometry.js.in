@@ -1,0 +1,183 @@
+  function viewportWidth() { return Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 1)); }
+  function viewportHeight() { return Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1)); }
+  var dragSelector = '[data-nexus-drag]';
+  var noDragSelector = '[data-nexus-no-drag],button,input,textarea,select,a[href],[contenteditable]';
+  var interactionSelector = dragSelector + ',' + noDragSelector;
+  function rectFor(element) {
+    var rect = element.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) { return null; }
+    return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
+  }
+  function intersectRects(first, second) {
+    var left = Math.max(first.x, second.x);
+    var top = Math.max(first.y, second.y);
+    var right = Math.min(first.x + first.width, second.x + second.width);
+    var bottom = Math.min(first.y + first.height, second.y + second.height);
+    if (right <= left || bottom <= top) { return null; }
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  }
+  function clipsAxis(value) {
+    value = String(value || '').toLowerCase();
+    return value === 'auto' || value === 'clip' || value === 'hidden' || value === 'overlay' || value === 'scroll';
+  }
+  function stylesHideInteraction(styles) {
+    return stylesHideDescendants(styles) || styles.visibility === 'hidden' ||
+      styles.visibility === 'collapse';
+  }
+  function stylesHideDescendants(styles) {
+    return !styles || styles.display === 'none' || styles.contentVisibility === 'hidden' ||
+      Number(styles.opacity) === 0;
+  }
+  function initialVisibleInteractionRect(element) {
+    if (!element || element.isConnected === false) { return null; }
+    var styles = window.getComputedStyle(element);
+    if (stylesHideInteraction(styles) || styles.pointerEvents === 'none') { return null; }
+    if (typeof element.getClientRects === 'function' && element.getClientRects().length === 0) { return null; }
+    var visible = rectFor(element);
+    if (!visible) { return null; }
+    return intersectRects(visible, { x: 0, y: 0, width: viewportWidth(), height: viewportHeight() });
+  }
+  function axisAlignedScale(styles) {
+    if (styles.display === 'inline' || styles.display === 'contents') { return { x: 1, y: 1 }; }
+    if ((styles.rotate && styles.rotate !== 'none' && !/(^| )0deg$/.test(styles.rotate)) ||
+        (styles.offsetPath && styles.offsetPath !== 'none')) { return null; }
+    var scale = styles.scale && styles.scale !== 'none' ? styles.scale.split(' ').map(Number) : [1];
+    var x = scale[0];
+    var y = scale.length > 1 ? scale[1] : x;
+    if (styles.transform && styles.transform !== 'none') {
+      var matrix = new window.DOMMatrixReadOnly(styles.transform);
+      var axisMixing = [matrix.m12, matrix.m13, matrix.m21, matrix.m23, matrix.m31, matrix.m32];
+      var projection = [matrix.m14, matrix.m24, matrix.m34, matrix.m44 - 1];
+      if (axisMixing.concat(projection).some(Boolean)) { return null; }
+      x *= matrix.m11;
+      y *= matrix.m22;
+    }
+    return x > 0 && y > 0 ? { x: x, y: y } : null;
+  }
+  function clipVisibleInteractionRect(visible, ancestor, ancestorStyles, scale) {
+    var overflow = ancestorStyles.overflow || 'visible';
+    var clipX = clipsAxis(ancestorStyles.overflowX || overflow);
+    var clipY = clipsAxis(ancestorStyles.overflowY || overflow);
+    if (!clipX && !clipY) { return visible; }
+    var ancestorRect = ancestor.getBoundingClientRect();
+    // Client metrics exclude scrollbars, but are untransformed CSS pixels.
+    var zoom = ancestor.currentCSSZoom || 1;
+    var scaleX = scale ? scale.x * zoom : 1;
+    var scaleY = scale ? scale.y * zoom : 1;
+    return intersectRects(visible, {
+      x: clipX ? ancestorRect.left + ancestor.clientLeft * scaleX : visible.x,
+      y: clipY ? ancestorRect.top + ancestor.clientTop * scaleY : visible.y,
+      width: clipX ? ancestor.clientWidth * scaleX : visible.width,
+      height: clipY ? ancestor.clientHeight * scaleY : visible.height
+    });
+  }
+  function visibleInteractionRectFor(element) {
+    var visible = initialVisibleInteractionRect(element);
+    if (!visible) { return null; }
+    var ancestors = [];
+    for (var ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      var styles = window.getComputedStyle(ancestor);
+      if (stylesHideDescendants(styles)) { return null; }
+      ancestors.push({ element: ancestor, styles: styles });
+    }
+    var scale = { x: 1, y: 1 };
+    // Compose scales from the root. A bounding box ratio also includes rotations
+    // and rounding in offsetWidth/offsetHeight, even when no scale is applied.
+    for (var i = ancestors.length - 1; i >= 0; i -= 1) {
+      var entry = ancestors[i];
+      var ownScale = scale && axisAlignedScale(entry.styles);
+      scale = ownScale && { x: scale.x * ownScale.x, y: scale.y * ownScale.y };
+      visible = clipVisibleInteractionRect(visible, entry.element, entry.styles, scale);
+      if (!visible) { return null; }
+      if (entry.styles.perspective && entry.styles.perspective !== 'none') { scale = null; }
+    }
+    return visible;
+  }
+  function number(value) { var n = Number(value); return Number.isFinite(n) ? n : 0; }
+  function radiusFor(element, rect) {
+    var styles = window.getComputedStyle(element);
+    var rx = number(parseFloat(styles.borderTopLeftRadius || '0'));
+    return Math.max(0, Math.min(rx, rect.width * 0.5, rect.height * 0.5));
+  }
+  function parsePath(value) {
+    if (!value) { return null; }
+    var tokens = String(value).trim().split(/[\s,]+/);
+    if (tokens.length < 6 || tokens.length > __NEXUS_WEBUI_PATH_COORDINATE_MAX_TOKENS__ || tokens.length % 2 !== 0) { return null; }
+    var points = [];
+    for (var i = 0; i < tokens.length; i += 2) {
+      var x = Number(tokens[i]);
+      var y = Number(tokens[i + 1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) { return null; }
+      points.push([x, y]);
+    }
+    return points.length >= 3 ? points : null;
+  }
+  function shapeFor(element) {
+    var rect = rectFor(element);
+    if (!rect) { return null; }
+    var kind = String(element.getAttribute('data-nexus-hit') || 'rect').toLowerCase();
+    var shape = { kind: kind, x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    if (kind === 'path') {
+      var points = parsePath(element.getAttribute('data-nexus-hit-path'));
+      if (!points) { return null; }
+      shape.points = points;
+      return shape;
+    }
+    if (kind === 'rounded') {
+      var radius = radiusFor(element, rect);
+      shape.radiusX = radius;
+      shape.radiusY = radius;
+      return shape;
+    }
+    if (kind === 'circle' || kind === 'ellipse' || kind === 'rect') { return shape; }
+    shape.kind = 'rect';
+    return shape;
+  }
+  function interactionRectList(selector) {
+    var result = [];
+    var nodes = document.querySelectorAll(selector);
+    for (var i = 0; i < nodes.length; i += 1) {
+      var rect = visibleInteractionRectFor(nodes[i]);
+      if (rect) { result.push(rect); }
+    }
+    return result;
+  }
+  function rectContainsRect(outer, inner) {
+    return outer.x <= inner.x && outer.y <= inner.y &&
+      outer.x + outer.width >= inner.x + inner.width &&
+      outer.y + outer.height >= inner.y + inner.height;
+  }
+  function compactRects(rects) {
+    var result = [];
+    rects.forEach(function(rect) {
+      for (var i = 0; i < result.length; i += 1) {
+        if (rectContainsRect(result[i], rect)) { return; }
+      }
+      result = result.filter(function(existing) { return !rectContainsRect(rect, existing); });
+      result.push(rect);
+    });
+    return result;
+  }
+  function rectIntersectsAny(rect, candidates) {
+    for (var i = 0; i < candidates.length; i += 1) {
+      if (intersectRects(rect, candidates[i])) { return true; }
+    }
+    return false;
+  }
+  function collectDragSnapshotRects() {
+    var dragCandidates = compactRects(interactionRectList(dragSelector));
+    var noDragCandidates = compactRects(interactionRectList(noDragSelector)).filter(function(rect) {
+      return rectIntersectsAny(rect, dragCandidates);
+    });
+    var dragRects = [];
+    var noDragRects = [];
+    for (var i = 0; i < dragCandidates.length; i += 1) {
+      var dragRect = dragCandidates[i];
+      var exceptions = noDragCandidates.filter(function(rect) { return Boolean(intersectRects(rect, dragRect)); });
+      var nextNoDragRects = compactRects(noDragRects.concat(exceptions));
+      if (dragRects.length + 1 + nextNoDragRects.length > maxRects) { continue; }
+      dragRects.push(dragRect);
+      noDragRects = nextNoDragRects;
+    }
+    return { dragRects: dragRects, noDragRects: noDragRects };
+  }

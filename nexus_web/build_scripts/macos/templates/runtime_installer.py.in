@@ -1,0 +1,646 @@
+__USAGE_PROBES__
+
+import fcntl
+import hashlib
+import json
+import plistlib
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+from contextlib import suppress
+from datetime import datetime, timezone
+
+PRODUCT_NAME = "Nexus UI Web"
+APP_NAME = "NexusWebUIRuntime.app"
+BUNDLE_ID = "io.nexuswebui.runtime"
+PROTOCOL_KEY = "NexusWebUIProtocol"
+ICON_PLIST_KEY = "CFBundleIconFile"
+ICON_FILE_NAME = __EXPECTED_ICON_FILE_NAME__
+EXPECTED_PROTOCOL = __EXPECTED_PROTOCOL__
+EXPECTED_BRIDGE_ABI = __EXPECTED_BRIDGE_ABI__
+EXPECTED_CEF_VERSION = __EXPECTED_CEF_VERSION__
+EXPECTED_CHROMIUM_VERSION = __EXPECTED_CHROMIUM_VERSION__
+IDENTITY_RELATIVE_PATH = __IDENTITY_RELATIVE_PATH__
+REQUIRED_ENTRIES = __REQUIRED_ENTRIES__
+HASH_CHECK_ENTRIES = __HASH_CHECK_ENTRIES__
+SCHEMA_VERSION = 1
+ROLLBACK_MARGIN_BYTES = 128 * 1024 * 1024
+PACKAGE_PREFIX = "nexus-web-ui-runtime-macos-arm64-"
+IGNORABLE_VERSION_METADATA_FILES = frozenset({".DS_Store", "Thumbs.db", "desktop.ini"})
+USAGE_DIR_NAME = "usage"
+TRANSACTION_LOCK_NAME = "transaction.lock"
+UPDATE_PENDING_FILENAME = "update_pending.json"
+INSTALL_PENDING_FILENAME = "install_pending.json"
+HELPER_STATE_FILE = "helper-state.json"
+PROCESS_TOKEN_ARG_PREFIX = "--nexus-web-ui-process-token="
+IN_USE_MESSAGE = "运行组件正在使用中，或无法安全确认使用状态；请关闭正在使用运行组件的程序后重试。"
+PENDING_TRANSACTION_MESSAGE = "检测到未完成的运行组件安装或更新事务，请先恢复或完成后再重试。"
+
+
+def fail(message: str) -> None:
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+def user_root() -> Path:
+    override = os.environ.get("NEXUS_WEB_UI_HOME")
+    if override:
+        return Path(override).expanduser()
+    return Path.home() / "Library" / "Application Support" / PRODUCT_NAME
+
+def runtime_root() -> Path:
+    return user_root() / "runtime" / "packages" / "macos-arm64" / "v1"
+
+
+def runtime_data_root() -> Path:
+    override = os.environ.get("NEXUS_WEB_UI_DATA_DIR")
+    base = Path(override).expanduser() if override else user_root()
+    return base / "runtime_data" / "v1"
+
+
+def is_json_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def file_lock_held(path: Path) -> bool:
+    flags = os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        try:
+            return False
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    except OSError:
+        return True
+    finally:
+        os.close(fd)
+
+
+def acquire_exclusive_lock(path: Path, *, root: Path) -> int:
+    validate_tree_path(path, root=root)
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags, 0o600)
+    except OSError:
+        fail(IN_USE_MESSAGE)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        fail(IN_USE_MESSAGE)
+    return fd
+
+
+def release_exclusive_lock(fd: int) -> None:
+    try:
+        with suppress(OSError):
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def pending_transaction_exists(root: Path) -> bool:
+    for name in (UPDATE_PENDING_FILENAME, INSTALL_PENDING_FILENAME):
+        marker = root / name
+        if marker.is_symlink() or marker.exists():
+            return True
+    return False
+
+
+def parse_legacy_helper_state(raw: object) -> tuple[int, str, str | None] | None:
+    if not isinstance(raw, dict) or any(isinstance(value, (list, dict)) for value in raw.values()):
+        return None
+    runtime_id = raw.get("runtime_id")
+    process_token = raw.get("process_token")
+    helper_pid = raw.get("helper_pid")
+    helper_pgid = raw.get("helper_process_group")
+    host_pid = raw.get("host_pid")
+    executable = raw.get("executable")
+    if not isinstance(runtime_id, str) or not isinstance(executable, str):
+        return None
+    if not executable or (process_token is not None and (not isinstance(process_token, str) or not process_token)):
+        return None
+    if not is_json_int(helper_pid) or not is_json_int(host_pid) or not 0 < helper_pid <= 0x7FFFFFFF:
+        return None
+    if helper_pgid is not None and not is_json_int(helper_pgid):
+        return None
+    return helper_pid, executable, process_token
+
+
+def legacy_state_file_in_use(state_path: Path) -> bool:
+    try:
+        raw = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return True
+    state = parse_legacy_helper_state(raw)
+    return state is None or legacy_process_is_alive(*state)
+
+
+def pid_alive_status(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def command_matches_helper(command: str, executable: str, process_token: str | None) -> bool:
+    command_text = command.lstrip()
+    candidates = (executable, f'"{executable}"', f"'{executable}'")
+    starts_with_exec = any(
+        command_text == candidate
+        or (command_text.startswith(candidate) and command_text[len(candidate) : len(candidate) + 1].isspace())
+        for candidate in candidates
+    )
+    if not starts_with_exec:
+        return False
+    if process_token is None:
+        return True
+    token_arg = f"{PROCESS_TOKEN_ARG_PREFIX}{process_token}"
+    return re.search(rf"(?<!\S){re.escape(token_arg)}(?!\S)", command) is not None
+
+
+def legacy_process_is_alive(pid: int, executable: str, process_token: str | None) -> bool:
+    if not pid_alive_status(pid):
+        return False
+    try:
+        completed = subprocess.run(
+            ("ps", "-ww", "-p", str(pid), "-o", "command="),
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=1.0,
+        )
+    except (OSError, UnicodeError, subprocess.TimeoutExpired):
+        return True
+    command = completed.stdout.strip()
+    if completed.returncode != 0 or not command:
+        return pid_alive_status(pid)
+    return command_matches_helper(command, executable, process_token)
+
+
+def ensure_runtime_not_in_use(root: Path) -> None:
+    if held_usage_lease(root / USAGE_DIR_NAME, IGNORABLE_VERSION_METADATA_FILES, file_lock_held) or legacy_records_in_use(runtime_data_root(), HELPER_STATE_FILE, legacy_state_file_in_use):
+        fail(IN_USE_MESSAGE)
+    if pending_transaction_exists(root):
+        fail(PENDING_TRANSACTION_MESSAGE)
+
+def validate_runtime_source(app: Path) -> None:
+    if app.name != APP_NAME or not app.is_dir():
+        fail(f"Mac 运行包必须是 {APP_NAME}：{app}")
+    executable = app / "Contents" / "MacOS" / "NexusWebUIRuntime"
+    if not executable.is_file():
+        fail(f"Mac 运行包缺少 executable：{executable}")
+    info_path = app / "Contents" / "Info.plist"
+    try:
+        payload = plistlib.loads(info_path.read_bytes())
+    except (OSError, plistlib.InvalidFileException) as exc:
+        fail(f"Mac 运行包 Info.plist 无法读取：{exc}")
+    if not isinstance(payload, dict):
+        fail("Mac 运行包 Info.plist 不是字典。")
+    if payload.get("CFBundleIdentifier") != BUNDLE_ID:
+        fail("Mac 运行包 bundle id 不匹配。")
+    if payload.get(PROTOCOL_KEY) != EXPECTED_PROTOCOL:
+        fail("Mac 运行包协议版本不匹配。")
+    if payload.get(ICON_PLIST_KEY) != ICON_FILE_NAME:
+        fail("Mac 运行包图标声明不匹配。")
+    icon_path = app / "Contents" / "Resources" / ICON_FILE_NAME
+    if not icon_path.is_file():
+        fail(f"Mac 运行包缺少图标资源：{icon_path}")
+    try:
+        with icon_path.open("rb") as handle:
+            if not handle.read(1):
+                fail(f"Mac 运行包图标资源为空：{icon_path}")
+    except OSError as exc:
+        fail(f"Mac 运行包图标资源无法读取：{exc}")
+    validate_identity(app)
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def load_identity(app: Path) -> dict[str, object]:
+    identity_path = app / IDENTITY_RELATIVE_PATH
+    if not identity_path.is_file():
+        fail(f"Mac 运行包缺少身份文件：{identity_path}")
+    try:
+        payload = json.loads(identity_path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"Mac 运行包身份文件无法读取：{exc}")
+    if not isinstance(payload, dict):
+        fail("Mac 运行包身份文件不是字典。")
+    return payload
+
+def expect_identity(payload: dict[str, object], field: str) -> object:
+    value = payload.get(field)
+    if value is None:
+        fail(f"Mac 运行包身份文件缺少字段：{field}")
+    return value
+
+def validate_identity(app: Path) -> None:
+    payload = load_identity(app)
+    expected_fields = {
+        "schema_version": SCHEMA_VERSION,
+        "status": "ready",
+        "kind": "macos_nexus_web_ui_runtime",
+        "platform": "macos",
+        "arch": "arm64",
+        "web_protocol": EXPECTED_PROTOCOL,
+        "bridge_abi": EXPECTED_BRIDGE_ABI,
+        "cef_version": EXPECTED_CEF_VERSION,
+        "chromium_version": EXPECTED_CHROMIUM_VERSION,
+        "helper_executable": "NexusWebUIRuntime",
+    }
+    for field, expected in expected_fields.items():
+        if expect_identity(payload, field) != expected:
+            fail(f"Mac 运行包身份文件字段不匹配：{field}")
+    required_entries = expect_identity(payload, "required_entries")
+    if not isinstance(required_entries, list):
+        fail("Mac 运行包身份文件 required_entries 不是列表。")
+    for entry in REQUIRED_ENTRIES:
+        if entry not in required_entries:
+            fail(f"Mac 运行包身份文件缺少必要条目：{entry}")
+        if not (app / entry).exists():
+            fail(f"Mac 运行包缺少必要条目：{entry}")
+    file_hashes = expect_identity(payload, "file_sha256")
+    if not isinstance(file_hashes, dict):
+        fail("Mac 运行包身份文件 file_sha256 不是字典。")
+    for entry in HASH_CHECK_ENTRIES:
+        expected_hash = file_hashes.get(entry)
+        if not isinstance(expected_hash, str):
+            fail(f"Mac 运行包身份文件缺少摘要：{entry}")
+        if file_sha256(app / entry) != expected_hash:
+            fail(f"Mac 运行包摘要不匹配：{entry}")
+
+RELEASE_PATH = "Contents/Resources/nexus_runtime_release.json"
+
+
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            fail(f"运行组件记录含有重复字段：{key}")
+        result[key] = value
+    return result
+
+
+def verified_release(app: Path) -> tuple[int, int, int] | None:
+    hashes = load_identity(app).get("file_sha256")
+    if not isinstance(hashes, dict):
+        fail("无法核验组件身份。请核对安装包或联系维护者。")
+    path = app / RELEASE_PATH
+    digests = [digest for name, digest in hashes.items() if Path(name.replace("\\", "/")).as_posix() == RELEASE_PATH]
+    if not digests and not path.exists() and not path.is_symlink():
+        return None
+    if not path.is_file() or path.is_symlink():
+        fail("组件发行记录不是可读取的常规文件。")
+    data = path.read_bytes()
+    if digests != [hashlib.sha256(data).hexdigest()]:
+        fail("组件发行号与身份文件不符。请核对安装包或联系维护者。")
+    return parse_release(data)
+
+
+def parse_release(data: bytes) -> tuple[int, int, int]:
+    try:
+        record = json.loads(data.decode("utf-8"), object_pairs_hook=unique_fields)
+    except (OSError, ValueError, RecursionError):
+        fail("无法读取组件发行记录。请核对安装包或联系维护者。")
+    if (not isinstance(record, dict) or set(record) != {"schema_version", "version"}
+            or not is_json_int(record["schema_version"]) or record["schema_version"] != 1):
+        fail("无法识别组件发行记录。")
+    version = record["version"]
+    if not isinstance(version, str) or len(version) > 64 or not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
+        fail("无法识别组件发行号。")
+    major, minor, patch = version.split(".")
+    return int(major), int(minor), int(patch)
+
+
+def directory_size_bytes(root: Path) -> int:
+    total = 0
+    for path in root.rglob("*"):
+        if not path.is_symlink() and path.is_file():
+            total += path.stat().st_size
+    return total
+
+
+def ensure_disk_space(root: Path, package_bytes: int) -> None:
+    required = max(package_bytes * 3 + ROLLBACK_MARGIN_BYTES, ROLLBACK_MARGIN_BYTES)
+    free = shutil.disk_usage(root).free
+    if free < required:
+        fail(f"磁盘空间不足：需要 {required} bytes，可用 {free} bytes。")
+
+
+def validate_tree_path(path: Path, *, root: Path) -> None:
+    resolved_root = root.resolve(strict=False)
+    resolved_path = path.resolve(strict=False)
+    if not resolved_path.is_relative_to(resolved_root):
+        fail(f"公共运行包路径逃逸：{path}")
+    current = root
+    with suppress(ValueError):
+        for part in path.relative_to(root).parts:
+            current = current / part
+            if current.is_symlink():
+                fail(f"公共运行包路径包含不安全链接：{current}")
+
+def utc_stamp() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+def unix_ms() -> int:
+    return int(datetime.now(timezone.utc).timestamp() * 1000)
+
+def package_id() -> str:
+    return f"nexus-web-ui-runtime-macos-arm64-local-install-{utc_stamp()}-{secrets.token_hex(4)}"
+
+def install_id() -> str:
+    return f"install-macos-arm64-{utc_stamp()}-{secrets.token_hex(4)}"
+
+
+def atomic_write_json(path: Path, payload: dict[str, int | str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+    temp_path = path.parent / f".{path.name}.tmp.{os.getpid()}.{secrets.token_hex(4)}"
+    try:
+        with temp_path.open("w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, path)
+        fsync_directory(path.parent)
+    except OSError:
+        with suppress(OSError):
+            temp_path.unlink()
+        raise
+
+
+def fsync_directory(path: Path) -> None:
+    directory_fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+
+
+def available_current_package_id(root: Path) -> str | None:
+    try:
+        payload = json.loads((root / "current.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get("schema_version") != SCHEMA_VERSION:
+        return None
+    package_id_value = payload.get("package_id")
+    if (
+        not isinstance(package_id_value, str)
+        or not package_id_value.startswith(PACKAGE_PREFIX)
+        or Path(package_id_value).name != package_id_value
+    ):
+        return None
+    version_dir = root / "versions" / package_id_value
+    package_root = version_dir / APP_NAME
+    ready_path = version_dir / "ready.json"
+    candidates = (version_dir, package_root, ready_path)
+    if any(path.is_symlink() for path in candidates):
+        return None
+    if not version_dir.is_dir() or not package_root.is_dir() or not ready_path.is_file():
+        return None
+    resolved_root = root.resolve(strict=False)
+    if any(not path.resolve(strict=False).is_relative_to(resolved_root) for path in candidates):
+        return None
+    return package_id_value
+
+
+def remove_unpublished_version_dir(root: Path, version_dir: Path, package_id_value: str) -> None:
+    if available_current_package_id(root) == package_id_value:
+        return
+    validate_tree_path(version_dir, root=root)
+    try:
+        if version_dir.is_symlink() or version_dir.is_file():
+            version_dir.unlink()
+        elif version_dir.exists():
+            shutil.rmtree(version_dir)
+    except OSError as exc:
+        print(f"失败安装残留清理失败，可手动删除：{version_dir}：{exc}", file=sys.stderr)
+
+
+def validate_kept_runtime_version(root: Path, versions_dir: Path, keep_version_dir: Path) -> None:
+    validate_tree_path(versions_dir, root=root)
+    validate_tree_path(keep_version_dir, root=root)
+    if not keep_version_dir.name.startswith(PACKAGE_PREFIX):
+        fail(f"当前运行包版本 ID 不匹配：{keep_version_dir.name}")
+    if versions_dir.is_symlink() or not versions_dir.is_dir():
+        fail(f"运行包 versions 目录不存在或不安全：{versions_dir}")
+    if keep_version_dir.is_symlink() or not keep_version_dir.is_dir():
+        fail(f"当前运行包版本目录不存在或不安全：{keep_version_dir}")
+    keep_package_root = keep_version_dir / APP_NAME
+    validate_tree_path(keep_package_root, root=root)
+    if keep_package_root.is_symlink() or not keep_package_root.is_dir():
+        fail(f"当前运行包主体不存在或不安全：{keep_package_root}")
+    ready_path = keep_version_dir / "ready.json"
+    validate_tree_path(ready_path, root=root)
+    if ready_path.is_symlink() or not ready_path.is_file():
+        fail(f"当前运行包版本缺少 ready 哨兵：{ready_path}")
+
+
+def classify_inactive_runtime_entries(
+    root: Path,
+    versions_dir: Path,
+) -> tuple[list[Path], list[Path]]:
+    inactive_dirs: list[Path] = []
+    metadata_files: list[Path] = []
+    for entry in sorted(versions_dir.iterdir(), key=lambda path: path.name):
+        if entry.name in IGNORABLE_VERSION_METADATA_FILES and not entry.is_symlink() and entry.is_file():
+            metadata_files.append(entry)
+            continue
+        if not entry.name.startswith(PACKAGE_PREFIX):
+            fail(f"存在无法识别的条目，停止清理旧运行包：{entry}")
+        validate_tree_path(entry, root=root)
+        if entry.is_symlink() or not entry.is_dir():
+            fail(f"旧运行包不是安全目录，停止清理：{entry}")
+        inactive_dirs.append(entry)
+    return inactive_dirs, metadata_files
+
+
+def remove_classified_runtime_entries(root: Path, inactive_dirs: list[Path], metadata_files: list[Path]) -> None:
+    for metadata_file in metadata_files:
+        validate_tree_path(metadata_file, root=root)
+        try:
+            metadata_file.unlink()
+        except OSError as exc:
+            fail(f"新运行包已激活，但版本目录元数据清理失败：{metadata_file}：{exc}")
+    for inactive_dir in inactive_dirs:
+        validate_tree_path(inactive_dir, root=root)
+        ensure_runtime_not_in_use(root)
+        try:
+            shutil.rmtree(inactive_dir)
+        except OSError as exc:
+            fail(f"新运行包已激活，但旧运行包清理失败：{inactive_dir}：{exc}")
+
+
+def require_single_runtime_version(versions_dir: Path, keep_version_dir: Path) -> None:
+    remaining = tuple(sorted(path.name for path in versions_dir.iterdir()))
+    if remaining != (keep_version_dir.name,):
+        fail(f"新运行包已激活，但 versions 目录没有收敛为单版本：{remaining}")
+
+
+def remove_inactive_runtime_versions(root: Path, versions_dir: Path, keep_version_dir: Path,
+                                     previous: tuple[list[Path], list[Path]]) -> int:
+    validate_kept_runtime_version(root, versions_dir, keep_version_dir)
+    inactive_dirs, metadata_files = previous
+    remove_classified_runtime_entries(root, inactive_dirs, metadata_files)
+    require_single_runtime_version(versions_dir, keep_version_dir)
+    return len(inactive_dirs)
+
+
+def same_runtime_tree(left: Path, right: Path) -> bool:
+    left_info, right_info = left.lstat(), right.lstat()
+    left_mode, right_mode = left_info.st_mode, right_info.st_mode
+    if stat.S_IFMT(left_mode) != stat.S_IFMT(right_mode):
+        return False
+    if stat.S_ISLNK(left_mode):
+        return os.readlink(left) == os.readlink(right)
+    if stat.S_ISDIR(left_mode):
+        names = {path.name for path in left.iterdir()}
+        return names == {path.name for path in right.iterdir()} and all(
+            same_runtime_tree(left / name, right / name) for name in names
+        )
+    return (
+        stat.S_ISREG(left_mode)
+        and (left_mode & 0o111) == (right_mode & 0o111)
+        and left_info.st_size == right_info.st_size
+        and file_sha256(left) == file_sha256(right)
+    )
+
+
+def matches_interrupted_install(entry: Path, staging_app: Path) -> bool:
+    if not re.fullmatch(PACKAGE_PREFIX + r"local-install-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", entry.name):
+        return False
+    for child in entry.iterdir():
+        if child.name == APP_NAME:
+            continue
+        # An interrupted atomic write can leave its temporary ready marker.
+        if not stat.S_ISREG(child.lstat().st_mode) or not (
+            child.name in IGNORABLE_VERSION_METADATA_FILES
+            or child.name == "ready.json"
+            or re.fullmatch(r"\.ready\.json\.tmp\.[0-9]+\.[0-9a-f]{8}", child.name)
+        ):
+            return False
+    return same_runtime_tree(staging_app, entry / APP_NAME)
+
+
+def check_installed_releases(root: Path, previous: list[Path], staging_app: Path) -> None:
+    candidate = verified_release(staging_app)
+    current = root / "current.json"
+    validate_tree_path(current, root=root)
+    for entry in previous:
+        app = entry / APP_NAME
+        validate_tree_path(app / IDENTITY_RELATIVE_PATH, root=root)
+        validate_tree_path(app / RELEASE_PATH, root=root)
+        if app.exists():
+            installed = verified_release(app)
+            if installed is not None and (candidate is None or candidate <= installed):
+                if candidate == installed and not current.exists() and matches_interrupted_install(entry, staging_app):
+                    continue
+                fail("保留已装运行组件。请选择更高版本；同版本修复请参阅随包说明。")
+
+
+def install_runtime(source_app: Path) -> Path:
+    root = runtime_root()
+    versions_dir = root / "versions"
+    staging_dir = root / "staging"
+    tx_lock_path = root / TRANSACTION_LOCK_NAME
+    lock_path = root / "install.lock"
+    package_id_value = package_id()
+    install_id_value = install_id()
+    staging_path = staging_dir / install_id_value
+    version_dir = versions_dir / package_id_value
+    staging_app = staging_path / APP_NAME
+    version_app = version_dir / APP_NAME
+    package_bytes = directory_size_bytes(source_app)
+
+    root.mkdir(parents=True, exist_ok=True)
+    validate_tree_path(staging_path, root=root)
+    validate_tree_path(version_dir, root=root)
+
+    tx_lock_fd = acquire_exclusive_lock(tx_lock_path, root=root)
+    try:
+        lock_fd = acquire_exclusive_lock(lock_path, root=root)
+        owns_staging = False
+        owns_unpublished_version = False
+        try:
+            ensure_runtime_not_in_use(root)
+            ensure_disk_space(root, package_bytes)
+            if version_dir.exists():
+                fail(f"运行包版本目录已存在：{version_dir}")
+            staging_path.mkdir(parents=True)
+            owns_staging = True
+            shutil.copytree(source_app, staging_app, symlinks=True)
+            version_dir.parent.mkdir(parents=True, exist_ok=True)
+            validate_runtime_source(staging_app)
+            previous = classify_inactive_runtime_entries(root, versions_dir)
+            check_installed_releases(root, previous[0], staging_app)
+            staging_path.rename(version_dir)
+            owns_staging = False
+            owns_unpublished_version = True
+            atomic_write_json(
+                version_dir / "ready.json",
+                {
+                    "package_id": package_id_value,
+                    "schema_version": SCHEMA_VERSION,
+                    "written_at_unix_ms": unix_ms(),
+                },
+            )
+            # Legacy helpers can start during the copy without taking the install lock.
+            ensure_runtime_not_in_use(root)
+            atomic_write_json(
+                root / "current.json",
+                {
+                    "package_id": package_id_value,
+                    "schema_version": SCHEMA_VERSION,
+                    "written_at_unix_ms": unix_ms(),
+                },
+            )
+            owns_unpublished_version = False
+            removed_versions = remove_inactive_runtime_versions(root, versions_dir, version_dir, previous)
+            if removed_versions:
+                print(f"已清理旧运行包版本：{removed_versions} 个。")
+        finally:
+            if owns_unpublished_version:
+                remove_unpublished_version_dir(root, version_dir, package_id_value)
+            if owns_staging:
+                shutil.rmtree(staging_path)
+            release_exclusive_lock(lock_fd)
+    finally:
+        release_exclusive_lock(tx_lock_fd)
+    return version_app
+
+
+def main() -> int:
+    source_app = Path(sys.argv[1]).expanduser()
+    installed_app = install_runtime(source_app)
+    print(f"运行包已安装：{installed_app}")
+    print(f"current.json 已更新：{runtime_root() / 'current.json'}")
+    print("安装脚本没有修改系统安全设置。")
+    print("如果后台程序首次启动时被 macOS 拦截，请按说明.md 手动点击‘仍要打开’。")
+    return 0
+
+
+raise SystemExit(main())

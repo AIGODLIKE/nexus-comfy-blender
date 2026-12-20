@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";import{E as e}from"./i18n-GvCc0btR.js";import{t}from"./environment-TzqRUOuB.js";function appendCloudResParam(n,r){t()&&(r&&(e(r)!==`image`||r.toLowerCase().endsWith(`.svg`))||n.set(`res`,`512`))}export{appendCloudResParam as t};

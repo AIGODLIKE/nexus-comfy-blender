@@ -1,0 +1,1 @@
+import"./rolldown-runtime-CM1DJQSe.js";function isLength(e){return Number.isSafeInteger(e)&&e>=0}function isArrayLike(e){return e!=null&&typeof e!=`function`&&isLength(e.length)}export{isArrayLike as t};

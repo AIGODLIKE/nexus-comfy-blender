@@ -1,0 +1,1 @@
+import{t as e}from"./WidgetLegacy-CCm08u9U.js";export{e as default};

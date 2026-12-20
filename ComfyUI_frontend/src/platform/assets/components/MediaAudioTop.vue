@@ -1,0 +1,30 @@
+<template>
+  <div class="relative size-full overflow-hidden rounded-sm">
+    <div
+      class="flex size-full flex-col items-center justify-center gap-2 bg-muted text-foreground transition-transform duration-300 group-hover:scale-105 group-data-[selected=true]:scale-105"
+    >
+      <i class="icon-[lucide--music] text-3xl" />
+      <span>{{ $t('assetBrowser.media.audioPlaceholder') }}</span>
+    </div>
+    <div class="absolute bottom-0 left-0 w-full p-2">
+      <WaveAudioPlayer
+        :src="mediaSrc"
+        :bar-count="40"
+        :height="32"
+        align="bottom"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import WaveAudioPlayer from '@/components/common/WaveAudioPlayer.vue'
+import { useCloudMedia } from '@/nexus/useCloudMedia'
+
+import type { AssetMeta } from '@/platform/assets/schemas/mediaAssetSchema'
+
+const { asset } = defineProps<{
+  asset: AssetMeta
+}>()
+const mediaSrc = useCloudMedia(() => asset.src)
+</script>

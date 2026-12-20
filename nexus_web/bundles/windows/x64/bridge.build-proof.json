@@ -1,0 +1,21 @@
+{
+  "arch": "x64",
+  "artifacts": {
+    "nexus_web_bridge_windows_x64.dll": "14f286f1c5b11a787e54fbf8aad118f4d5e9b20fc7196b8e1c727c3643d9b76c"
+  },
+  "bridge_abi": 10,
+  "build_id": "windows-x64-6073747fd315304d8b0b967b",
+  "config": "Release",
+  "external_inputs": {
+    "msvc": "7e9405e8dcf80c0bb02ee5a0e77ca458f07c1405ae70035164b7debf70c015a7",
+    "vulkan": "efdf53aa8b04957f95d4fd5b26c3dc3266ee87e3a13cc35ea0bfbc6b846932ff",
+    "windows-sdk": "9e84fad51e32d02da2414cbcaeed718abfe42b4be61323cab67b7a5f4e223025"
+  },
+  "framework_version": "0.2.12",
+  "native_inputs_sha256": "bde7c030fe6b9834804d1382063695f198fdd29e8dbba138ef9c03ada2508069",
+  "platform": "windows",
+  "schema_version": 1,
+  "source_identity": "49c2e006fa66472f6d4f84899f97d3ccc7a26d94+sha256:3d0decf2b0ca75c197dab11a1e89598dc2b1561671afb83e88b8f2970821d908",
+  "source_manifest_sha256": "3d0decf2b0ca75c197dab11a1e89598dc2b1561671afb83e88b8f2970821d908",
+  "target": "bridge"
+}

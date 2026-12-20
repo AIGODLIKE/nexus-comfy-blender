@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "cef_distribution": {
+    "cef_version": "154.0.34+g14c5a08+chromium-154.0.8037.98",
+    "download_url": "https://github.com/psmux/godwinmix-cef/releases/download/cef-154.0.34/cef_binary_154.0.34%2Bg14c5a08%2Bchromium-154.0.8037.98_windows64_minimal.tar.bz2",
+    "sha256": "af1f188711b4e9220c87e2a90377d5bddd70e163909070dd81f6f3bb2fc884ce"
+  },
+  "components": [
+    {
+      "package_path": "NexusWebUIRuntime.exe",
+      "source_path": "Release/bootstrap.exe",
+      "size": 4320256,
+      "sha256": "5e8f9636d5ce52de8db7cb7877c142a3149e4a7b441ce4ee3dacf6a032710546",
+      "version": "154.0.34+g14c5a08+chromium-154.0.8037.98",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "LICENSE.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "libcef.dll",
+      "source_path": "Release/libcef.dll",
+      "size": 292258304,
+      "sha256": "6350d3239c139c2d5673cd2957acc34be47ea066e3b051953ebf84ac52f0dfce",
+      "version": "154.0.34+g14c5a08+chromium-154.0.8037.98",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "LICENSE.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "icudtl.dat",
+      "source_path": "Resources/icudtl.dat",
+      "size": 10819840,
+      "sha256": "495c45cc7a65562ec461f860c310c6b66e006acd96833f61d1aa31f77fe18cf1",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "resources.pak",
+      "source_path": "Resources/resources.pak",
+      "size": 23449235,
+      "sha256": "62e6e3ce2423424e46b461e6293b2f6a3c6180151a5677d5fb93e76ecd1eaba6",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "v8_context_snapshot.bin",
+      "source_path": "Release/v8_context_snapshot.bin",
+      "size": 757576,
+      "sha256": "4cfa19d8bed5d24f0567f165f3396f5e06c4676ebb913249d317e93e539ea384",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_100_percent.pak",
+      "source_path": "Resources/chrome_100_percent.pak",
+      "size": 582266,
+      "sha256": "04fe059b62e211571307ef2937b2c966e6a7b0e58e9d2149ffda618679e65fad",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_200_percent.pak",
+      "source_path": "Resources/chrome_200_percent.pak",
+      "size": 944886,
+      "sha256": "4b0802784c08feaa31dc3dca8953be8e217cf2e7f53d5ab8751ba998f391eecf",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "chrome_elf.dll",
+      "source_path": "Release/chrome_elf.dll",
+      "size": 2833920,
+      "sha256": "19eb3bb17fcaab54450d6b8419d9da25f481a53123d63de48e0e819bc1badc4f",
+      "version": "154.0.8037.98",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "d3dcompiler_47.dll",
+      "source_path": "Release/d3dcompiler_47.dll",
+      "size": 4753864,
+      "sha256": "2c5bc040d1b3f7ca73fdb52f1624f005866b79d496b848216a898b59859b8035",
+      "version": "10.0.28000.2114 (WinBuild.160101.0800)",
+      "authenticode": "valid: Microsoft Corporation",
+      "license_coverage": [
+        "WINDOWS_THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    {
+      "package_path": "dxcompiler.dll",
+      "source_path": "Release/dxcompiler.dll",
+      "size": 25851392,
+      "sha256": "27083925e266f0437b793064a4cdecf02c6b6c12ed6d5238ac77e5a48d626d1b",
+      "version": "1.9.2607.0",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "DIRECTX_SHADER_COMPILER_LICENSE.txt",
+        "DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt",
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "dxil.dll",
+      "source_path": "Release/dxil.dll",
+      "size": 1525704,
+      "sha256": "41e09513152044ce7fee3c6e2b3418d90640cb9aa52139c26f2fa68311b1c1a3",
+      "version": "1.8.2505.32",
+      "authenticode": "valid: Microsoft Corporation",
+      "license_coverage": [
+        "DIRECTX_SHADER_COMPILER_LICENSE.txt",
+        "DIRECTX_SHADER_COMPILER_THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    {
+      "package_path": "vk_swiftshader.dll",
+      "source_path": "Release/vk_swiftshader.dll",
+      "size": 5415936,
+      "sha256": "d7d40a30a44eb4d879fc3b4876f30e2c24ae2f54505e194ef5a37ac23815e979",
+      "version": "5.0.0",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "vk_swiftshader_icd.json",
+      "source_path": "Release/vk_swiftshader_icd.json",
+      "size": 106,
+      "sha256": "32d83ff113fef532a9f97e0d2831f8656628ab1c99e9060f0332b1532839afd9",
+      "version": "Chromium 154.0.8037.98 resource",
+      "authenticode": "not-applicable",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    },
+    {
+      "package_path": "vulkan-1.dll",
+      "source_path": "Release/vulkan-1.dll",
+      "size": 986112,
+      "sha256": "6b6ea03931c84883a5a21bbea75d5c84ab9116cc2f18c2821c88158a88324935",
+      "version": "Vulkan Loader",
+      "authenticode": "not-signed",
+      "license_coverage": [
+        "CREDITS.html"
+      ]
+    }
+  ]
+}

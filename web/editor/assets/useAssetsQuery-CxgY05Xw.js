@@ -1,0 +1,1 @@
+import{t as e}from"./useAssetsQuery-x8FautIm.js";export{e as invalidateAll};

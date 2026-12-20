@@ -1,0 +1,1 @@
+import{t as e}from"./templateResources-BlyLUpLv.js";export{e as prepareCloudTemplate};

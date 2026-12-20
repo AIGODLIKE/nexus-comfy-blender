@@ -1,0 +1,500 @@
+  var pending = new Map();
+  var lifecycleHandlers = { ready: [], stale: [], disconnected: [], reconnected: [], session_closed: [] };
+  var eventSubscriptionsByName = new Map();
+  var eventSubscriptionsById = new Map();
+  var subscriptionsByLocalKey = new Map();
+  var subscriptionsById = new Map();
+  var bufferedSnapshotsById = new Map();
+  var bufferedSnapshotCount = 0;
+  var bufferedSnapshotBytes = 0;
+  var bufferedSnapshotTimer = null;
+  var readCircuits = new Map();
+  var disposed = false;
+  var terminalDelivery = false;
+  var readyPromise = null;
+  var reconnectPromise = null;
+  var reconnectAttempt = 0;
+  var reconnectToken = 0;
+  var requestSeq = 0;
+  var readyWaiters = 0;
+  var retryWaiters = 0;
+  var resourceOperationPending = new Map();
+  var resourceOperationReservations = new Set();
+  var lateResourceCleanup = null;
+  var earlyResourceCompletions = new Map();
+  var earlyResourceCompletionBytes = 0;
+  var resourceCompletedSubscriptionPromise = null;
+  var delays = new Map();
+  var resourceTransfers = new Set();
+  var activeStores = new Set();
+  var ownedExports = [];
+  var receiverBindings = [];
+  function assertActive() {
+    if (disposed) { throw makeError('session_closed', 'WebUI document is disposed.'); }
+  }
+  function currentResult(value) {
+    assertActive();
+    return value;
+  }
+  function publish(owner, name, value) {
+    ownedExports.push({owner: owner, name: name, value: value});
+    owner[name] = value;
+  }
+  function encode(value) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(value))));
+  }
+  function decode(payload) {
+    return JSON.parse(decodeURIComponent(escape(atob(payload))));
+  }
+  function makeError(code, message, extra) {
+    var error = new Error(message || code);
+    error.name = 'WebUIError';
+    error.code = code;
+    if (extra) { Object.assign(error, extra); }
+    return error;
+  }
+  function receiverDiagnostics() {
+    var diagnostics = window.__nexusHostMessageDiagnostics || {};
+    diagnostics.decodeErrors = Number(diagnostics.decodeErrors || 0);
+    diagnostics.handlerErrors = Number(diagnostics.handlerErrors || 0);
+    diagnostics.queueDrops = Number(diagnostics.queueDrops || 0);
+    diagnostics.droppedMessages = Number(diagnostics.droppedMessages || 0);
+    diagnostics.messages = Array.isArray(diagnostics.messages) ? diagnostics.messages : [];
+    window.__nexusHostMessageDiagnostics = diagnostics;
+    return diagnostics;
+  }
+  function recordReceiverDiagnostic(entry) {
+    var diagnostics = receiverDiagnostics();
+    entry.source = 'receiver';
+    entry.atUnixMs = Date.now();
+    diagnostics.messages.push(entry);
+    if (diagnostics.messages.length > 64) {
+      diagnostics.messages = diagnostics.messages.slice(diagnostics.messages.length - 64);
+    }
+  }
+  function recordHostMessageDrop(envelope, reason) {
+    var diagnostics = receiverDiagnostics();
+    diagnostics.droppedMessages += 1;
+    recordReceiverDiagnostic({
+      direction: 'host_to_page',
+      channel: envelope && envelope.channel ? String(envelope.channel) : '',
+      kind: envelope && envelope.kind ? String(envelope.kind) : '',
+      reason: reason,
+      errorCode: 'stale_message'
+    });
+  }
+  function recordUserHandlerError(channel, kind) {
+    var diagnostics = receiverDiagnostics();
+    diagnostics.handlerErrors += 1;
+    recordReceiverDiagnostic({
+      direction: 'host_to_page',
+      channel: channel,
+      kind: kind,
+      errorCode: 'handler_exception'
+    });
+  }
+  function responseKey(channel, method, requestId) {
+    return channel + '\u0000' + method + '\u0000' + requestId;
+  }
+  function failCommunication(stage) {
+    if (disposed) { return; }
+    try { parameters.communicationFailed(stage || ''); }
+    finally { cancelPending('transport_failed', 'WebUI communication failed.'); dispose(); }
+  }
+  function releaseInBackground(promise) {
+    var epoch = config.connectionEpoch;
+    promise.catch(function(error) {
+      if (epoch === config.connectionEpoch && (!error || error.code !== 'subscription_not_found')) { failCommunication(); }
+    });
+  }
+  function releaseHostSubscription(channel, subscriptionId, options, onAccepted) {
+    var accepted = false;
+    var epoch = config.connectionEpoch;
+    return request(channel, channel + '.unsubscribe', { subscriptionId: subscriptionId }, options || {}, function() {
+      accepted = true;
+      if (onAccepted) { onAccepted(); }
+    }).catch(function(error) {
+      // Without a local-release callback, the caller has already relinquished its handle.
+      if ((accepted || !onAccepted) && epoch === config.connectionEpoch && error.code !== 'subscription_not_found') { failCommunication(); }
+      throw error;
+    });
+  }
+  function request(channel, method, fields, options, onAccepted, onResult, transport) {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    var limit = transport && transport.latency === 'end' ? 32 : 31;
+    if (pending.size + readyWaiters + retryWaiters >= limit) { return Promise.reject(makeError('rate_limited', 'WebUI request budget exceeded.')); }
+    var handshake = channel === 'lifecycle' && method === 'lifecycle.ready';
+    var readiness = handshake ? null : bootstrap();
+    if (pending.size + readyWaiters + retryWaiters >= limit) { return Promise.reject(makeError('rate_limited', 'WebUI request budget exceeded.')); }
+    var requestId = 'req_' + Date.now().toString(36) + '_' + (requestSeq++).toString(36) + '_' + Math.random().toString(36).slice(2);
+    var timeoutMs = options && Number.isFinite(options.timeoutMs) ? Math.max(1, options.timeoutMs) : 5000;
+    var message = {
+      protocolVersion: config.protocolVersion, messageType: 'request', requestId: requestId,
+      sessionId: config.sessionId, documentId: config.documentId, channel: channel, method: method
+    };
+    fields = fields || {};
+    Object.keys(fields).forEach(function(key) { message[key] = fields[key]; });
+    var encoded;
+    var entry;
+    try {
+      encoded = encode(message);
+      if (encoded.length > 43692 || atob(encoded).length > 32768) {
+        throw makeError('invalid_message', 'WebUI request exceeds its JSON budget.');
+      }
+      entry = upstream.admit(encoded, transport && transport.kind, transport && transport.key,
+        transport && transport.latency, !handshake);
+    } catch (error) { return Promise.reject(error); }
+    var key = responseKey(channel, method, requestId);
+    return new Promise(function(resolve, reject) {
+      var response = { resolve: resolve, reject: reject, onResult: onResult, transport: entry,
+        onLateResult: transport && transport.onLateResult, timedOut: false };
+      function timeout() {
+        if (!pending.has(key) || response.timedOut) { return; }
+        var unsent = upstream.cancel(entry);
+        response.timedOut = true;
+        // A sent file request can still acquire host-owned resources. Keep its
+        // response slot until the host answers or the connection is discarded.
+        if (unsent || !response.onLateResult) { pending.delete(key); }
+        window.clearTimeout(timer);
+        reject(makeError('timeout', 'WebUI request timed out.'));
+      }
+      var timer = window.setTimeout(timeout, timeoutMs);
+      response.timer = timer;
+      entry.expire = timeout;
+      entry.businessDeadline = pageTimestampMs() + timeoutMs;
+      pending.set(key, response);
+      try {
+        if (onAccepted) { onAccepted(entry.businessDeadline); }
+        if (handshake) { upstream.start(entry); }
+        else {
+          readiness.then(function() {
+            if (!disposed && pending.has(key)) {
+              if (pageTimestampMs() >= entry.businessDeadline) { timeout(); }
+              else { upstream.start(entry); }
+            }
+          }, function(error) {
+            if (!pending.has(key)) { return; }
+            upstream.cancel(entry); pending.delete(key); window.clearTimeout(timer); reject(error);
+          });
+        }
+      } catch (error) {
+        upstream.cancel(entry); window.clearTimeout(timer); pending.delete(key); reject(error);
+      }
+    }).then(currentResult);
+  }
+  function withActive(action) {
+    try {
+      assertActive();
+      if (pending.size + readyWaiters + retryWaiters >= 31 || !upstream.normalSpace()) {
+        throw makeError('rate_limited', 'WebUI request budget exceeded.');
+      }
+      return Promise.resolve(action()).then(currentResult);
+    }
+    catch (error) { return Promise.reject(error); }
+  }
+  function delay(ms, reconnect) {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    if (!reconnect && pending.size + readyWaiters + retryWaiters >= 31) {
+      return Promise.reject(makeError('rate_limited', 'WebUI request budget exceeded.'));
+    }
+    return new Promise(function(resolve, reject) {
+      var timer = window.setTimeout(function() {
+        if (!delays.delete(timer)) { return; }
+        if (!reconnect) { retryWaiters -= 1; }
+        resolve();
+      }, ms);
+      if (!reconnect) { retryWaiters += 1; }
+      delays.set(timer, reject);
+    }).then(currentResult);
+  }
+  function isReadRetryableError(error) {
+    if (error && error.retryable === false) { return false; }
+    var code = error && error.code ? String(error.code) : '';
+    return code === 'transport_failed' || code === 'timeout' ||
+      code === 'internal_error' || code === 'provider_failed' ||
+      code === 'handler_failed';
+  }
+  function withReadRetry(circuitKey, action, options) {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    var now = Date.now();
+    var circuit = readCircuits.get(circuitKey) || { failures: 0, openUntil: 0 };
+    if (circuit.openUntil > now) {
+      return Promise.reject(makeError('transport_failed', 'WebUI read circuit is temporarily open.'));
+    }
+    var retries = options && Number.isFinite(options.retryAttempts) ? Math.max(0, Math.min(3, options.retryAttempts)) : 2;
+    function attempt(remaining) {
+      assertActive();
+      return action().then(function(result) {
+        assertActive();
+        readCircuits.delete(circuitKey);
+        return result;
+      }, function(error) {
+        assertActive();
+        if (!isReadRetryableError(error)) { throw error; }
+        circuit.failures += 1;
+        if (circuit.failures >= 3) {
+          circuit.openUntil = Date.now() + 1000;
+        }
+        readCircuits.delete(circuitKey);
+        readCircuits.set(circuitKey, circuit);
+        if (readCircuits.size > WEBUI_PENDING_LIMIT) { readCircuits.delete(readCircuits.keys().next().value); }
+        if (remaining <= 0) { throw error; }
+        return delay(50 + Math.floor(Math.random() * 100)).then(function() {
+          return attempt(remaining - 1);
+        });
+      });
+    }
+    return attempt(retries);
+  }
+  function stableValue(value) {
+    if (value === null || value === undefined) { return null; }
+    if (Array.isArray(value)) { return value.map(stableValue).filter(function(item) { return item !== null; }); }
+    if (typeof value === 'object') {
+      var result = {};
+      Object.keys(value).sort().forEach(function(key) {
+        var item = value[key];
+        if (item === null || item === undefined) { return; }
+        if (key === 'fields' && Array.isArray(item)) {
+          var seen = {};
+          var fields = [];
+          item.forEach(function(field) {
+            field = String(field || '');
+            if (field && !seen[field]) { seen[field] = true; fields.push(field); }
+          });
+          fields.sort();
+          if (fields.length) { result[key] = fields; }
+          return;
+        }
+        if (key === 'sort' && Array.isArray(item)) {
+          var sort = item.map(stableValue).filter(function(entry) { return entry !== null; });
+          if (sort.length) { result[key] = sort; }
+          return;
+        }
+        var normalized = stableValue(item);
+        if (normalized === null) { return; }
+        if (Array.isArray(normalized) && !normalized.length) { return; }
+        if (typeof normalized === 'object' && !Array.isArray(normalized) && !Object.keys(normalized).length) { return; }
+        result[key] = normalized;
+      });
+      return result;
+    }
+    return value;
+  }
+  function localQueryKey(key, query) {
+    return String(key || '') + ':' + JSON.stringify(stableValue(query || {}));
+  }
+  function emitLifecycle(kind, payload) {
+    var handlers = lifecycleHandlers[kind] || [];
+    handlers.slice().forEach(function(handler) {
+      if (disposed && !terminalDelivery) { return; }
+      try { handler(payload || {}); } catch (error) { recordUserHandlerError('lifecycle', kind); }
+    });
+  }
+  function makeReleaseObject(release) {
+    return {
+      release: release,
+      unsubscribe: release
+    };
+  }
+  function lifecycleOn(kind, handler) {
+    kind = String(kind || '');
+    if (disposed || !lifecycleHandlers[kind] || typeof handler !== 'function') {
+      return makeReleaseObject(function() { return { released: false }; });
+    }
+    lifecycleHandlers[kind].push(handler);
+    return makeReleaseObject(function() {
+      var list = lifecycleHandlers[kind] || [];
+      var index = list.indexOf(handler);
+      if (index >= 0) { list.splice(index, 1); }
+      return { released: index >= 0 };
+    });
+  }
+  function publicReadyInfo(info) {
+    info = info && typeof info === 'object' ? info : {};
+    var nextEpoch = Number(info.connectionEpoch);
+    if (!Number.isFinite(nextEpoch)) {
+      throw makeError('invalid_message', 'WebUI ready response is missing connection epoch.');
+    }
+    var currentEpoch = Number(config.connectionEpoch);
+    if (Number.isFinite(currentEpoch) && nextEpoch < currentEpoch) {
+      throw makeError('invalid_message', 'WebUI ready response rolled back connection epoch.');
+    }
+    config.connectionEpoch = nextEpoch;
+    return info;
+  }
+  function cancelPending(code, message) {
+    var failure;
+    pending.forEach(function(entry) {
+      try { upstream.cancel(entry.transport); window.clearTimeout(entry.timer); }
+      catch (error) { failure = failure || {error: error}; }
+      entry.reject(makeError(code, message));
+    });
+    pending.clear();
+    if (failure) { throw failure.error; }
+  }
+  function bootstrap() {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    if (!readyPromise) {
+      readyPromise = request('lifecycle', 'lifecycle.ready', {}, {}).then(function(info) {
+        assertActive();
+        info = publicReadyInfo(info);
+        emitLifecycle('ready', info);
+        return currentResult(info);
+      }, function(error) {
+        readyPromise = null;
+        throw error;
+      });
+      // A shared bootstrap remains owned even if its first caller is rejected.
+      readyPromise.catch(function() {});
+    }
+    return readyPromise;
+  }
+  function ready() {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    if (pending.size + readyWaiters + retryWaiters >= 31) { return Promise.reject(makeError('rate_limited', 'WebUI request budget exceeded.')); }
+    var result = bootstrap();
+    readyWaiters += 1;
+    return result.then(currentResult).finally(function() { readyWaiters -= 1; });
+  }
+  function callAction(name, payload, options) {
+    return withActive(function() {
+      return request('action', 'action.call', {
+        name: String(name || ''),
+        payload: payload === undefined ? null : payload
+      }, options);
+    });
+  }
+  function callActionWithResource(name, input, options) {
+    input = input && typeof input === 'object' ? input : {};
+    var params = input.params === undefined || input.params === null ? {} : input.params;
+    if (!params || typeof params !== 'object' || Array.isArray(params)) {
+      return Promise.reject(makeError('invalid_params', 'WebUI action resource params must be an object.'));
+    }
+    if (Object.prototype.hasOwnProperty.call(params, 'resourceId')) {
+      return Promise.reject(makeError('invalid_params', 'WebUI action resource params must not include resourceId.'));
+    }
+    var uploadOptions = {};
+    if (options && typeof options === 'object') {
+      Object.keys(options).forEach(function(key) { uploadOptions[key] = options[key]; });
+    }
+    if (input.mime !== undefined && input.mime !== null) {
+      uploadOptions.mime = String(input.mime);
+    }
+    return withResourceUpload(input.resource, uploadOptions, function(issue) {
+      var payload = {};
+      Object.keys(params).forEach(function(key) { payload[key] = params[key]; });
+      payload.resourceId = issue.resourceId;
+      return callAction(name, payload, options);
+    });
+  }
+  function makeEventHandle(record, handler) {
+    var released = false;
+    function release(options) {
+      if (released) { return Promise.resolve({ unsubscribed: false }); }
+      if (!record || !record.active) { return Promise.resolve({ unsubscribed: false }); }
+      function releaseLocal() {
+        released = true;
+        var index = record.handlers.indexOf(handler);
+        if (index >= 0) { record.handlers.splice(index, 1); }
+        record.refCount -= 1;
+        if (record.refCount > 0) { return; }
+        record.active = false;
+        eventSubscriptionsByName.delete(record.name);
+        if (record.subscriptionId) { eventSubscriptionsById.delete(record.subscriptionId); }
+      }
+      if (record.refCount > 1 || !record.subscriptionId) {
+        releaseLocal(); return Promise.resolve({ unsubscribed: !record.active });
+      }
+      return unsubscribeHostEventSubscriptionId(record.subscriptionId, options, releaseLocal);
+    }
+    return {
+      get subscriptionId() { return record && record.subscriptionId; },
+      get name() { return record && record.name; },
+      release: release,
+      unsubscribe: release
+    };
+  }
+  function bindEventSubscription(record, subscriptionId, name) {
+    assertActive();
+    subscriptionId = String(subscriptionId || '');
+    name = String(name || '');
+    if (!subscriptionId || !name) {
+      throw makeError('invalid_message', 'WebUI event subscription response is missing host identity.');
+    }
+    if (record.subscriptionId) { eventSubscriptionsById.delete(record.subscriptionId); }
+    record.subscriptionId = subscriptionId;
+    record.name = name;
+    record.connectionEpoch = config.connectionEpoch;
+    record.pendingSubscribe = null;
+    eventSubscriptionsByName.set(name, record);
+    eventSubscriptionsById.set(subscriptionId, record);
+    return record;
+  }
+  function unsubscribeHostEventSubscriptionId(subscriptionId, options, onAccepted) {
+    subscriptionId = String(subscriptionId || '');
+    if (!subscriptionId) { return Promise.resolve({ unsubscribed: false }); }
+    return releaseHostSubscription('event', subscriptionId, options, onAccepted);
+  }
+  function eventOn(name, handler, options) {
+    if (disposed) { return Promise.reject(makeError('session_closed', 'WebUI document is disposed.')); }
+    if (typeof handler !== 'function') {
+      return Promise.reject(makeError('internal_error', 'WebUI event handler must be a function.'));
+    }
+    name = String(name || '');
+    var existing = eventSubscriptionsByName.get(name);
+    if (existing && existing.active) {
+      existing.refCount += 1;
+      existing.handlers.push(handler);
+      if (existing.pendingSubscribe) {
+        var handle = makeEventHandle(existing, handler);
+        return existing.pendingSubscribe.then(function(activeRecord) {
+          assertActive();
+          if (!activeRecord || !activeRecord.active) {
+            throw makeError('cancelled', 'WebUI event subscription was cancelled.');
+          }
+          return handle;
+        }, function(error) {
+          return handle.release().then(function() { throw error; });
+        });
+      }
+      return Promise.resolve(makeEventHandle(existing, handler)).then(currentResult);
+    }
+    if (pending.size + readyWaiters + retryWaiters >= 31 || !upstream.normalSpace()) {
+      return Promise.reject(makeError('rate_limited', 'WebUI request budget exceeded.'));
+    }
+    var record = {
+      name: name,
+      handlers: [handler],
+      refCount: 1,
+      active: true,
+      subscriptionId: null,
+      connectionEpoch: config.connectionEpoch,
+      pendingSubscribe: null
+    };
+    eventSubscriptionsByName.set(name, record);
+    record.pendingSubscribe = withActive(function() {
+      return request('event', 'event.subscribe', { name: name }, options, null, function(result) {
+        if (record.active) { bindEventSubscription(record, result && result.subscriptionId, result && result.name); }
+      });
+    }).then(function(result) {
+        assertActive();
+        if (!record.active) {
+          return unsubscribeHostEventSubscriptionId(result && result.subscriptionId, options).then(function() {
+            throw makeError('cancelled', 'WebUI event subscription was cancelled.');
+          });
+        }
+        return record;
+      }, function(error) {
+        record.active = false;
+        record.pendingSubscribe = null;
+        eventSubscriptionsByName.delete(name);
+        throw error;
+      });
+    return record.pendingSubscribe.then(function(activeRecord) {
+      assertActive();
+      return makeEventHandle(activeRecord, handler);
+    });
+  }
+  function externalFilesOnImport(handler, options) {
+    return eventOn('nexus.external_files.import', handler, options);
+  }
