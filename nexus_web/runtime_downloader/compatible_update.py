@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from dataclasses import replace
 from enum import StrEnum
 from pathlib import Path
@@ -11,7 +10,14 @@ from typing import Final, cast
 
 from ..runtime.availability.package.cleanup_snapshot import cleanup_snapshot_count, retire_cleanup_snapshots
 from ..runtime.availability.package.file_lock import SystemFileLock
-from ..runtime.availability.package.file_operations import fsync_directory, fsync_tree, write_bytes_atomic
+from ..runtime.availability.package.file_operations import (
+    fsync_directory,
+    fsync_tree,
+    remove_empty_dir,
+    remove_tree,
+    rename_path,
+    write_bytes_atomic,
+)
 from ..runtime.availability.package.install import (
     PublicRuntimeInstallHooks,
     native_layout_for_public_runtime,
@@ -141,7 +147,7 @@ def _stash_old_version(layout: PublicRuntimePackageLayout, marker: CompatibleUpd
         return
     old_version = layout.version_dir(marker.old_package_id)
     rollback_version = _rollback_version_path(layout, marker.transaction_id, marker.old_package_id)
-    old_version.rename(rollback_version)
+    rename_path(old_version, rollback_version)
     fsync_directory(old_version.parent)
     fsync_directory(rollback_version.parent)
 
@@ -435,7 +441,7 @@ def _restore_old_version(old_version: Path, rollback_version: Path) -> None:
     if rollback_version.is_dir() and not rollback_version.is_symlink():
         if old_version.exists() or old_version.is_symlink():
             raise PublicRuntimeInstallError("old runtime exists both in versions and rollback storage")
-        rollback_version.rename(old_version)
+        rename_path(rollback_version, old_version)
         fsync_directory(old_version.parent)
         fsync_directory(rollback_version.parent)
     if not old_version.is_dir() or old_version.is_symlink():
@@ -542,13 +548,13 @@ def _remove_rollback_transaction(layout: PublicRuntimePackageLayout, transaction
         if stashed is not None and (path / stashed).exists():
             remove_owned_runtime_version(layout, path / stashed)
         if layout.platform_name == "windows":
-            path.rmdir()
+            remove_empty_dir(path)
         else:
-            shutil.rmtree(path)
+            remove_tree(path)
     if path.parent.exists():
         fsync_directory(path.parent)
     if path.parent.is_dir() and not any(path.parent.iterdir()):
-        path.parent.rmdir()
+        remove_empty_dir(path.parent)
 
 
 def rollback_transaction_path(layout: PublicRuntimePackageLayout, transaction_id: str) -> Path:

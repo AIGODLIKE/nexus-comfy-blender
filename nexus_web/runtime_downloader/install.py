@@ -54,6 +54,8 @@ from .update_model import compatibility_identity, identity_payload
 
 _INSTALL_LOCK_WAIT_INTERVAL_SECONDS: Final = 0.5
 _INSTALL_LOCK_POLL_SECONDS: Final = 0.1
+COMPATIBLE_UPDATE_UNUSABLE_REASON: Final = "compatible_update_unusable"
+COMPATIBLE_UPDATE_UNUSABLE_MESSAGE: Final = "current runtime is no longer usable for a compatible update"
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,7 +207,11 @@ def _validate_install_candidate(
         if prepared.source is not JobSource.ONLINE:
             raise PackageError(ErrorCode.INVALID_PACKAGE, "compatible update must use the locked online artifact")
         if reusable_package_id is None or current_package_id != reusable_package_id:
-            raise PackageError(ErrorCode.INSTALL, "current runtime is no longer usable for a compatible update")
+            raise PackageError(
+                ErrorCode.INSTALL,
+                COMPATIBLE_UPDATE_UNUSABLE_MESSAGE,
+                reason=COMPATIBLE_UPDATE_UNUSABLE_REASON,
+            )
         if not _current_accepts_compatible_update(layout, reusable_package_id, target):
             raise PackageError(ErrorCode.INSTALL, "current runtime release no longer accepts this compatible update")
     if runtime_package_in_use(layout) or legacy_helper_state_in_use():
@@ -491,6 +497,8 @@ def _verify_macos_codesign(package_root: Path) -> None:
 
 
 __all__ = [
+    "COMPATIBLE_UPDATE_UNUSABLE_MESSAGE",
+    "COMPATIBLE_UPDATE_UNUSABLE_REASON",
     "InstallHooks",
     "run_install_stage",
 ]

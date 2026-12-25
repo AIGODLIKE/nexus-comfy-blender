@@ -388,7 +388,7 @@ def _available_macos_check(
     verification: _MacOSVerification,
     identity: MacOSBundleIdentity,
     runtime_identity: MacOSRuntimeIdentity,
-    data_root: Path,
+    data_root: Path | None,
 ) -> RuntimePackageCheck:
     display_name = identity.name or MACOS_RUNTIME_APP_BUNDLE_NAME
     return RuntimePackageCheck(
@@ -410,7 +410,13 @@ def _available_macos_check(
     )
 
 
-def verify_macos_helper(provider: str, candidate_path: Path, layout: NativeBridgePlatform) -> RuntimePackageCheck:
+def verify_macos_helper(
+    provider: str,
+    candidate_path: Path,
+    layout: NativeBridgePlatform,
+    *,
+    check_data_root: bool = True,
+) -> RuntimePackageCheck:
     verification, result = _macos_verification(provider, candidate_path, layout)
     if result is not None:
         return result
@@ -419,16 +425,18 @@ def verify_macos_helper(provider: str, candidate_path: Path, layout: NativeBridg
     result = _macos_file_failure(verification)
     if result is not None:
         return result
-    data_root, result = _macos_data_root(verification)
-    if result is not None:
-        return result
+    data_root: Path | None = None
+    if check_data_root:
+        data_root, result = _macos_data_root(verification)
+        if result is not None:
+            return result
     identity, result = _macos_bundle_identity(verification)
     if result is not None:
         return result
     runtime_identity, result = _macos_runtime_identity(verification)
     if result is not None:
         return result
-    if data_root is None or identity is None or runtime_identity is None:
+    if identity is None or runtime_identity is None:
         raise AssertionError("macOS runtime verification returned incomplete state")
     return _available_macos_check(verification, identity, runtime_identity, data_root)
 

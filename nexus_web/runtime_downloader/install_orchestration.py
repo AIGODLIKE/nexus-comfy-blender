@@ -92,7 +92,7 @@ class InstallOrchestrator:
         self._transaction_owner = None
         self._owner_job = None
 
-    def allow_install_when_ready(self, job_id: str) -> InstallGate:
+    def allow_install_when_ready(self, job_id: str, *, force_service_stop: bool = False) -> InstallGate:
         """Authorize install after session/occupancy checks and local service stops."""
 
         snapshot = self._jobs.snapshot(job_id)
@@ -105,7 +105,7 @@ class InstallOrchestrator:
         request = self._jobs.read_request(job_id)
         if not self.claim_transaction(job_id):
             return self._wait_for_other_coordinator(job_id)
-        if self._can_reuse_without_service_snapshot(request):
+        if self._can_reuse_without_service_snapshot(request, force_service_stop=force_service_stop):
             self._jobs.allow_install(job_id)
             return self._record_gate(job_id, InstallGate.ALLOWED)
         if self._services.has_active_web_sessions():
@@ -135,7 +135,9 @@ class InstallOrchestrator:
             self._services.stop_helper()
         return self._record_gate(job_id, InstallGate.WAITING_FOR_USAGE)
 
-    def _can_reuse_without_service_snapshot(self, request: JobRequest) -> bool:
+    def _can_reuse_without_service_snapshot(self, request: JobRequest, *, force_service_stop: bool = False) -> bool:
+        if force_service_stop:
+            return False
         if request.purpose is JobPurpose.COMPATIBLE_UPDATE:
             return self.confirmed_target_is_current(request)
         return (

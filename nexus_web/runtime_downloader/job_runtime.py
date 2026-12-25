@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Protocol
 
 from ..runtime.availability.package.file_lock import SystemFileLock
+from ..runtime.availability.package.file_operations import remove_tree
 from .model import (
     ErrorCode,
     HostRequirement,
@@ -295,14 +296,12 @@ def existing_job_ids(jobs_root: Path) -> tuple[str, ...]:
 def remove_job_dir_unsafe_only(jobs_root: Path, paths: JobPaths) -> None:
     """Remove one job directory after the safety shape check."""
 
-    import shutil
-
     job_dir = paths.job_dir
     if not job_dir.exists() and not job_dir.is_symlink():
         return
     if not job_dir_is_safe(jobs_root, paths):
         raise ValueError(f"refusing to remove unsafe downloader job directory: {job_dir}")
-    shutil.rmtree(job_dir)
+    remove_tree(job_dir)
 
 
 def job_dir_is_safe(jobs_root: Path, paths: JobPaths) -> bool:

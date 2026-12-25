@@ -1,6 +1,6 @@
 {
   "component": "Nexus UI Web",
-  "version": "0.2.15",
+  "version": "0.2.16",
   "source_repository": "https://github.com/AIGODLIKE/NexusUIWeb",
   "files": [
     {
@@ -2189,11 +2189,11 @@
     },
     {
       "path": "nexus_web/identity/_provider_build.py",
-      "sha256": "8b6a96533784b8fa1f8a154256e830616bd240060aae8e26b38850b0013a9f29"
+      "sha256": "139762ff192f8de10090b728775c78f9b6b694809077fbdcf57447cc1f9d688d"
     },
     {
       "path": "nexus_web/identity/_release_version.py",
-      "sha256": "642fda508fe6d5d4955b0c62a006f6ed1a180615197b1bbd717fa24a6038a3d4"
+      "sha256": "8fc6f2aa54b7b5673d76a7ae1b43227d7c730f57bbc75a9377428e7bff251f05"
     },
     {
       "path": "nexus_web/identity/build_validation.py",
@@ -2729,7 +2729,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/checks/lightweight.py",
-      "sha256": "6d7d146f67b51c74eeddce01994fc4cd200e63f90201252bc87a9ea31b047088"
+      "sha256": "0f2da83e0f6d072e721f812b3d5ecc0380035c541b175f1d9c05855131524cda"
     },
     {
       "path": "nexus_web/runtime/availability/checks/preflight.py",
@@ -2745,7 +2745,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/package/discovery.py",
-      "sha256": "75757f9aabd0b6953fb330c1e21dffe885e98eeb95bb68b11924236507a1018e"
+      "sha256": "0907751a5b6e3a98c1e544eaeaa4c78de60d10c9fb21aa19f513ae101afd3280"
     },
     {
       "path": "nexus_web/runtime/availability/package/file_lock.py",
@@ -2753,7 +2753,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/package/file_operations.py",
-      "sha256": "1434351918355637915dfbe8c3434741f8d7dd543f30194677bdc2e0c581fe35"
+      "sha256": "247f41bc07e7febef1b51962c83104f8157c81cf9e75fa550b61f27f64ee8756"
     },
     {
       "path": "nexus_web/runtime/availability/package/fsprobe.py",
@@ -2761,7 +2761,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/package/install.py",
-      "sha256": "3be2132bee31ac07c7dc25ef00963d2f12b7ee014374ae23fcdd2ddee30f7c12"
+      "sha256": "1e31e263dcdbe311636ce505ca8528bb264f7b9a80a1bf3ead31611778c2c6f0"
     },
     {
       "path": "nexus_web/runtime/availability/package/install_model.py",
@@ -2773,7 +2773,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/package/macos.py",
-      "sha256": "8da98f50d6f4fcd1feffda649c02f03aa21791d05849e53b6dc4dbf238277f5a"
+      "sha256": "8b50632cdb75d4d64ab3d8dbac10aaabab4b7aebba81560ce32d2be619b3f22c"
     },
     {
       "path": "nexus_web/runtime/availability/package/macos_build_proof.py",
@@ -2813,7 +2813,7 @@
     },
     {
       "path": "nexus_web/runtime/availability/package/versions.py",
-      "sha256": "8eb29dd1173cada05130ff3cdda8840784daddfda1a0bc3e699679b6106ce801"
+      "sha256": "dcbe27e5d9457dc2f7cfafdb67b6b13ffebc8662e5df7af01e4e5f103e5f17bf"
     },
     {
       "path": "nexus_web/runtime/availability/package/windows.py",
@@ -3781,7 +3781,7 @@
     },
     {
       "path": "nexus_web/runtime_downloader/artifact_download.py",
-      "sha256": "1501c58e07fed5c7b101379d53dd17412e9b352e4e0fb46be43778506fc49856"
+      "sha256": "7b5b11da59f68a2d60b487ea8f4c0444d06715a201ee08b08f6d8b99b41294cf"
     },
     {
       "path": "nexus_web/runtime_downloader/cli.py",
@@ -3789,11 +3789,11 @@
     },
     {
       "path": "nexus_web/runtime_downloader/compatible_update.py",
-      "sha256": "6497d831abe8b16c2b57cf5a366534df51102107ccf4a4919c62c5b6347c3637"
+      "sha256": "9abb983ac8e2e081f4201fcea63550bf772f0d8e46a93e29573bf40ab68c2c8d"
     },
     {
       "path": "nexus_web/runtime_downloader/controller.py",
-      "sha256": "caefc5aeb60baaa8c7b281941357565cd242a085429e199221593ff910d1ec82"
+      "sha256": "5ac8901e22e36a2e659138af6a54946f055ee62b2f6fa4ec37ca3952d705fc87"
     },
     {
       "path": "nexus_web/runtime_downloader/controller_contracts.py",
@@ -3809,19 +3809,19 @@
     },
     {
       "path": "nexus_web/runtime_downloader/install.py",
-      "sha256": "e1d1cccee1b296b3130b547e5a101df70962d01daeec032e4bcb7a1052c4c6a9"
+      "sha256": "551756a11cc222110fd8333af2af8b43604b106746ab8dedb3f1a0d4d8168d68"
     },
     {
       "path": "nexus_web/runtime_downloader/install_orchestration.py",
-      "sha256": "16746c2130b152e56212dc64d286d16594e745db6fe205a16b8e383000c429a3"
+      "sha256": "4c2699d96863ba470cf7d387f038f8880b02e015aa84ab0ed383c27280ada435"
     },
     {
       "path": "nexus_web/runtime_downloader/job_manager.py",
-      "sha256": "35dc13a5540724b66db4c1473beadfec139011c07e04918d2e022bf6927d4d7a"
+      "sha256": "97705ad6ffcadbb3238b653aa86acfea44cbb4196e34113dcab88cc84f81b78f"
     },
     {
       "path": "nexus_web/runtime_downloader/job_runtime.py",
-      "sha256": "8f6fbb72ef8ae4b861703640dfd2f06a92656fe845b4f73e0eaffb7d1a482552"
+      "sha256": "1ed0deac8f6475620eac56df2243280630368767eefa0a2b5dfe83116314a568"
     },
     {
       "path": "nexus_web/runtime_downloader/model.py",
@@ -3829,7 +3829,7 @@
     },
     {
       "path": "nexus_web/runtime_downloader/package.py",
-      "sha256": "50fa679d7cc501e5f6148f72323150ab9b77024a0a43148425e98d26e07951ce"
+      "sha256": "6ea0fd0139a2649db6998a17edec8dbf4651bd9c5f8cbddaaf847a7d393b2122"
     },
     {
       "path": "nexus_web/runtime_downloader/panel.py",
@@ -3841,7 +3841,7 @@
     },
     {
       "path": "nexus_web/runtime_downloader/panel_session.py",
-      "sha256": "3358c9260d7ed6fb8f9116911b532c57a040b55cc20a48d560d15ae55c5f5460"
+      "sha256": "4f8698e12cfe849aa26fe4d60e0baa2c7b9ff437a08762c55f32143c4b3d97a4"
     },
     {
       "path": "nexus_web/runtime_downloader/platform_identity.py",
@@ -3853,11 +3853,11 @@
     },
     {
       "path": "nexus_web/runtime_downloader/recovery.py",
-      "sha256": "0773f05783d98faf48275d1f66f42cb2a95bf51e68b0dae0bd3c303efc80c7eb"
+      "sha256": "d040247ff0ab6906d2149d3da1f505fa29e72ad2b9f37020df2b833b5d3f2f06"
     },
     {
       "path": "nexus_web/runtime_downloader/request_startup.py",
-      "sha256": "8d8214f6025b2b0c1c2eeba12433ddf1c642dacd8acdf903cd245ecbfa7d8c16"
+      "sha256": "d7d5ebcca3693986518f79b37e0627afb285bbea0dcdaa9db39279721812f94b"
     },
     {
       "path": "nexus_web/runtime_downloader/selection.py",
@@ -3877,7 +3877,7 @@
     },
     {
       "path": "nexus_web/runtime_downloader/update_coordinator.py",
-      "sha256": "4556be3e8884e0e42715263cc1a5905f64d7c07190bcf334315e1ee14501d48f"
+      "sha256": "2b48ac4e64ec39b50c6c6455251586fec6cb14091e6dcaf336b7b705162fd3ee"
     },
     {
       "path": "nexus_web/runtime_downloader/update_model.py",
@@ -4036,5 +4036,5 @@
       "included_native_inputs_match_build_proof": true
     }
   ],
-  "source_commit": "48901e917adfebe8b97394791d8c17c77280a096"
+  "source_commit": "9ae6135dc4a96a5c30e040585539258ee2f9934e"
 }

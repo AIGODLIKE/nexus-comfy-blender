@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import shutil
 from contextlib import nullcontext
 from pathlib import Path
 
 from ....identity.runtime import PACKAGE_ID_PREFIX
 from .cleanup_snapshot import member_kind, retire_cleanup_snapshots, write_cleanup_snapshot
 from .file_lock import SystemFileLock
-from .file_operations import fsync_directory
+from .file_operations import fsync_directory, remove_tree
 from .install_model import PublicRuntimeInstallError
 from .inventory import assert_owned_runtime_version, inspect_runtime_versions, is_finder_view_file
 from .public_runtime import (
@@ -57,7 +56,7 @@ def remove_inactive_runtime_versions(
 def remove_owned_runtime_version(layout: PublicRuntimePackageLayout, path: Path) -> None:
     members = assert_owned_runtime_version(layout, path)
     write_cleanup_snapshot(layout, path, members)
-    shutil.rmtree(path)
+    remove_tree(path)
     fsync_directory(path.parent)
     retire_cleanup_snapshots(layout)
 
@@ -123,7 +122,7 @@ def _remove_runtime_version_directories(
         if require_legacy_idle:
             require_legacy_helpers_idle()
         try:
-            shutil.rmtree(inactive_dir)
+            remove_tree(inactive_dir)
             fsync_directory(inactive_dir.parent)
         except OSError as exc:
             raise PublicRuntimeInstallError(

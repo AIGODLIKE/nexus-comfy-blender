@@ -18,6 +18,7 @@ from .controller_contracts import (
     StartupFailure,
 )
 from .download_cache import artifact_download_cache_present, clear_artifact_download_cache
+from .install import COMPATIBLE_UPDATE_UNUSABLE_MESSAGE, COMPATIBLE_UPDATE_UNUSABLE_REASON
 from .install_orchestration import InstallOrchestrator
 from .job_manager import DownloaderJobManager
 from .job_runtime import (
@@ -82,6 +83,7 @@ class DownloaderController:
         self._panel_target_pending = False
         self._startup_prompt_consumed = False
         self._binding_observed = False
+        self._repair_required_override = False
         self._install_orchestrator = InstallOrchestrator(
             jobs=self._jobs,
             identity=identity,
@@ -225,6 +227,8 @@ class DownloaderController:
         """Poll the active job, finish service handoffs, and report timer needs."""
 
         recovered_job_id = self._recovery.pump(active_job_id=self._active_job_id)
+        if self._recovery.consume_repair_fallback():
+            self._activate_repair_fallback()
         if recovered_job_id is not None and self._active_job_id is None:
             self._adopt_job(recovered_job_id)
         if self._updates.pump(
@@ -266,6 +270,9 @@ class DownloaderController:
             self.finalize_service_start(job_id)
             return
         self.reconcile_worker_exit(job_id)
+        if self._is_unusable_compatible_update_failure(job_id, snapshot):
+            self._fallback_unusable_compatible_update(job_id)
+            return
         if snapshot.error_code is ErrorCode.TARGET_CHANGED and snapshot.source is JobSource.ONLINE:
             self._restart_changed_update_job(job_id)
             return
@@ -331,7 +338,10 @@ class DownloaderController:
     def allow_install_when_ready(self, job_id: str) -> InstallGate:
         """Authorize install after session/occupancy checks and local service stops."""
 
-        return self._install_orchestrator.allow_install_when_ready(job_id)
+        return self._install_orchestrator.allow_install_when_ready(
+            job_id,
+            force_service_stop=self._repair_required_override,
+        )
 
     def waiting_for_runtime_release(self, job_id: str) -> bool:
         """Return whether install is genuinely blocked by a live runtime user."""
@@ -343,6 +353,8 @@ class DownloaderController:
 
         started = self._install_orchestrator.finalize_service_start(job_id, retry=retry)
         if started and self._active_job_id == job_id:
+            self._repair_required_override = False
+            self._updates.clear_repair_suppression()
             self._clear_active_job()
             self._clear_startup_failure()
         return started
@@ -449,7 +461,50 @@ class DownloaderController:
     def _retry_active_job(self) -> bool:
         return self._requests.retry_active_job()
 
+    def _is_unusable_compatible_update_failure(self, job_id: str, snapshot: JobSnapshot) -> bool:
+        if (
+            snapshot.worker_alive
+            or snapshot.commit_started
+            or snapshot.status is not TaskStatus.ERROR
+            or snapshot.error_code is not ErrorCode.INSTALL
+        ):
+            return False
+        if (
+            snapshot.failure_reason != COMPATIBLE_UPDATE_UNUSABLE_REASON
+            and snapshot.error_message != COMPATIBLE_UPDATE_UNUSABLE_MESSAGE
+        ):
+            return False
+        try:
+            return self._jobs.read_request(job_id).purpose is JobPurpose.COMPATIBLE_UPDATE
+        except (DownloaderError, JobFileError, OSError):
+            return False
+
+    def _fallback_unusable_compatible_update(self, job_id: str) -> None:
+        """Retire a dead compatible-update job and guide the user into normal repair."""
+
+        try:
+            self._install_orchestrator.abandon_job(job_id)
+            self._jobs.discard(job_id)
+        except JobBusyError:
+            return
+        if self._active_job_id == job_id:
+            self._clear_active_job()
+        self._clear_startup_failure()
+        self._activate_repair_fallback()
+        self._panel_session.refresh_for_bindings()
+
+    def _activate_repair_fallback(self) -> None:
+        self._updates.suppress_for_repair()
+        self._repair_required_override = True
+        self._startup_prompt_consumed = False
+        self._prompt_pending = True
+        self._panel_target_pending = True
+        self._services.invalidate_availability_cache()
+        self._panel_session.reopen_for_runtime_requirement()
+
     def _runtime_package_repair_required(self) -> bool:
+        if self._repair_required_override:
+            return True
         blockers = self._services.runtime_package_blocker_codes()
         return any(code in RUNTIME_PACKAGE_REPAIR_BLOCKER_CODES for code in blockers)
 

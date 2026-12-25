@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Final
 
 from ..runtime.availability.package.file_lock import SystemFileLock
-from ..runtime.availability.package.file_operations import fsync_directory, sha256_file
+from ..runtime.availability.package.file_operations import fsync_directory, replace_file, sha256_file
 from .download_cache import (
     ArtifactCachePaths,
     PartMetadata,
@@ -435,7 +435,7 @@ def _hash_matches(path: Path, expected_sha256: str, hooks: TransferHooks) -> boo
 
 
 def _promote_part(paths: ArtifactCachePaths) -> None:
-    os.replace(paths.part_path, paths.zip_path)
+    replace_file(paths.part_path, paths.zip_path)
     try:
         paths.part_json_path.unlink()
     except FileNotFoundError:

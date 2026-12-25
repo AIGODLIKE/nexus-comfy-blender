@@ -101,7 +101,9 @@ class PanelSession:
             return False
         host._binding_observed = False
         host._prompt_pending = False
+        host._repair_required_override = False
         host._panel_target_pending = False
+        host._updates.clear_repair_suppression()
         host._updates.clear_offer()
         host._clear_startup_failure()
         self.clear_area()

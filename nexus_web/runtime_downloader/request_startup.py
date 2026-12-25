@@ -151,7 +151,11 @@ class RequestStartupCoordinator:
         host = self._host
         try:
             candidate = host._jobs.scan().resume_candidate
-            if candidate is not None and candidate.request.source is JobSource.ONLINE:
+            if (
+                candidate is not None
+                and candidate.request.purpose is JobPurpose.REPAIR
+                and candidate.request.source is JobSource.ONLINE
+            ):
                 if local_recovery_material(candidate.request, host._jobs._paths(candidate.job_id)):
                     return self._resume_selection(
                         candidate.job_id,

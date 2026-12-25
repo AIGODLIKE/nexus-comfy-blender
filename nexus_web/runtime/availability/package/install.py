@@ -17,7 +17,7 @@ from ....identity.runtime import PRODUCT_NAME
 from ....native.abi import BridgeManifestError, expected_bridge_filename, supported_bridge_abi
 from ....native.platforms import NativeBridgePlatform
 from .file_lock import SystemFileLock
-from .file_operations import filesystem_path, fsync_tree, nearest_existing_parent, publish_directory
+from .file_operations import filesystem_path, fsync_tree, nearest_existing_parent, publish_directory, remove_tree
 from .install_model import (
     UPDATE_PENDING_FILENAME,
     InstallPendingMarker,
@@ -271,7 +271,7 @@ def remove_runtime_staging_path(layout: PublicRuntimePackageLayout, staging_path
         staging_path.unlink()
         return
     if staging_path.exists():
-        shutil.rmtree(staging_path)
+        remove_tree(staging_path)
 
 
 def required_public_install_space_bytes(package_bytes: int) -> int:
@@ -627,7 +627,7 @@ def _remove_unpublished_version_dir(layout: PublicRuntimePackageLayout, *, versi
         if version_dir.is_symlink() or version_dir.is_file():
             version_dir.unlink()
             return
-        shutil.rmtree(version_dir)
+        remove_tree(version_dir)
     except OSError as exc:
         raise PublicRuntimeInstallError(
             f"{PRODUCT_NAME} failed to clean an unpublished runtime version at {version_dir}: {exc}"

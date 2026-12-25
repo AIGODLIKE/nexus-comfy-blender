@@ -65,6 +65,7 @@ class UpdateCoordinator:
         self._target_key: tuple[HostRequirement, str] | None = None
         self._retry_after: dict[tuple[HostRequirement, str], float] = {}
         self._show_start_error = False
+        self._suppressed_for_repair = False
         self.version_unknown = False
         self.current_version: str | None = None
 
@@ -115,6 +116,16 @@ class UpdateCoordinator:
         if self._target_key is not None:
             self._dismissed_keys.add(self._target_key)
         self.clear_offer()
+
+    def suppress_for_repair(self) -> None:
+        """Stop any in-flight update check and block compatible updates until repair finishes."""
+
+        self._suppressed_for_repair = True
+        self.stop()
+        self.dismiss()
+
+    def clear_repair_suppression(self) -> None:
+        self._suppressed_for_repair = False
 
     def restart_for_changed_target(
         self,
@@ -389,6 +400,7 @@ class UpdateCoordinator:
             binding_observed
             and active_job_id is None
             and self._target is None
+            and not self._suppressed_for_repair
             and self._services.has_active_plugin_bindings()
             and self._services.public_runtime_available()
             and online.allowed
@@ -405,6 +417,8 @@ class UpdateCoordinator:
             and result.manifest_url == request.manifest_url == current_url
             and result.source_key == request.source_key
             and current_generation == (request.owner_id, request.service_epoch)
+            and not self._suppressed_for_repair
+            and self._services.public_runtime_available()
         )
 
     def _current_installation(self) -> tuple[str | None, RuntimePackageOrigin | None]:

@@ -21,7 +21,7 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO, Final
 
-from ..runtime.availability.package.file_operations import filesystem_path, nearest_existing_parent
+from ..runtime.availability.package.file_operations import filesystem_path, nearest_existing_parent, remove_tree
 from ..runtime.availability.package.macos import preserve_macos_download_marker
 from ..runtime.availability.package.macos_identity import (
     MACOS_RUNTIME_IDENTITY_RELATIVE_PATH,
@@ -530,7 +530,7 @@ def _reset_staging_dir(layout: PublicRuntimePackageLayout, staging_path: Path) -
     if staging_path.is_symlink() or staging_path.is_file():
         staging_path.unlink()
     elif staging_path.exists():
-        shutil.rmtree(staging_path)
+        remove_tree(staging_path)
     staging_path.mkdir(parents=True, exist_ok=True)
 
 

@@ -49,12 +49,35 @@ _WINDOWS_IDENTITY_STATUS_BY_CODE: dict[str, WebRuntimePackageStatus] = {
 }
 
 
+def _windows_data_root(
+    *,
+    provider: str,
+    paths: RuntimePackagePaths,
+    layout: NativeBridgePlatform,
+) -> tuple[Path | None, RuntimePackageCheck | None]:
+    try:
+        return ensure_runtime_data_root(), None
+    except OSError as exc:
+        message = f"{PRODUCT_NAME} 运行数据目录不可写：{exc}"
+        return None, RuntimePackageCheck(
+            info=package_info(
+                status=WebRuntimePackageStatus.RUNTIME_DATA_PATH_ERROR,
+                provider=provider,
+                message=message,
+                paths=paths,
+                identity=RuntimePackageIdentity(platform=layout.platform_name, arch=layout.arch),
+            ),
+            blocker_message=message,
+        )
+
+
 def _verify_windows_helper(
     provider: str,
     candidate_path: Path,
     layout: NativeBridgePlatform,
     *,
     origin_summary: str,
+    check_data_root: bool = True,
 ) -> RuntimePackageCheck:
     package_root = candidate_path.parent if candidate_path.name == WINDOWS_HELPER_EXE_NAME else candidate_path
     helper_executable = package_root / WINDOWS_HELPER_EXE_NAME
@@ -68,19 +91,11 @@ def _verify_windows_helper(
     if not package_root.is_dir():
         return missing_package(provider, f"未找到 {PRODUCT_NAME} 运行组件目录：{package_root}")
 
-    try:
-        data_root = ensure_runtime_data_root()
-    except OSError as exc:
-        return RuntimePackageCheck(
-            info=package_info(
-                status=WebRuntimePackageStatus.RUNTIME_DATA_PATH_ERROR,
-                provider=provider,
-                message=f"{PRODUCT_NAME} 运行数据目录不可写：{exc}",
-                paths=package_paths,
-                identity=RuntimePackageIdentity(platform=layout.platform_name, arch=layout.arch),
-            ),
-            blocker_message=f"{PRODUCT_NAME} 运行数据目录不可写：{exc}",
-        )
+    data_root: Path | None = None
+    if check_data_root:
+        data_root, data_failure = _windows_data_root(provider=provider, paths=package_paths, layout=layout)
+        if data_failure is not None:
+            return data_failure
 
     try:
         ensure_file_readable(helper_executable)
@@ -182,6 +197,7 @@ def _load_windows_build_identity(
         proof.source_identity != identity.built_from_commit
         or proof.built_at_utc != identity.built_at_utc
         or proof.framework_version != identity.nexus_web_ui_version
+        or proof.cef_input_identity.rpartition("+sha256:")[0] != identity.cef_version
     ):
         message = f"{PRODUCT_NAME} Windows runtime 构建证明与身份卡不一致。"
         return RuntimePackageCheck(
@@ -197,7 +213,12 @@ def _load_windows_build_identity(
     return identity, proof
 
 
-def check_runtime_package(web_root: Path, layout: NativeBridgePlatform) -> RuntimePackageCheck:
+def check_runtime_package(
+    web_root: Path,
+    layout: NativeBridgePlatform,
+    *,
+    check_data_root: bool = True,
+) -> RuntimePackageCheck:
     """Resolve and validate the public helper/runtime package for this platform."""
 
     del web_root
@@ -229,13 +250,14 @@ def check_runtime_package(web_root: Path, layout: NativeBridgePlatform) -> Runti
             blocker_message=message,
         )
     if layout.platform_name == "macos":
-        return verify_macos_helper("public", resolution.package_root, layout)
+        return verify_macos_helper("public", resolution.package_root, layout, check_data_root=check_data_root)
     if layout.platform_name == "windows":
         return _verify_windows_helper(
             "public",
             resolution.package_root,
             layout,
-            origin_summary=_windows_origin_summary(public_layout, resolution.package_id),
+            origin_summary=_windows_origin_summary(public_layout, resolution.package_id) if check_data_root else "",
+            check_data_root=check_data_root,
         )
 
     message = f"暂未实现 {layout.platform_name}/{layout.arch} 的公共 {PRODUCT_NAME} runtime 包校验。"

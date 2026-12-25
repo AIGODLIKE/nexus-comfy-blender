@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from ..runtime.availability.package.file_lock import SystemFileLock
-from ..runtime.availability.package.file_operations import fsync_directory
+from ..runtime.availability.package.file_operations import fsync_directory, rename_path
 from .controller_contracts import DownloaderError, JobBusyError, JobNotFoundError, WorkerLaunchError, empty_snapshot
 from .diagnostics import failure_facts, read_failure, write_failure
 from .job_runtime import (
@@ -275,7 +275,7 @@ class DownloaderJobManager:
             if not self._job_dir_is_safe(paths) or completed.job_dir.exists() or completed.job_dir.is_symlink():
                 raise DownloaderError("cannot retire an unsafe or conflicting completed job")
             completed.job_dir.parent.mkdir(exist_ok=True)
-            paths.job_dir.rename(completed.job_dir)
+            rename_path(paths.job_dir, completed.job_dir)
             fsync_directory(self._jobs_root)
             fsync_directory(completed.job_dir.parent)
         self._completed_jobs.add(job_id)

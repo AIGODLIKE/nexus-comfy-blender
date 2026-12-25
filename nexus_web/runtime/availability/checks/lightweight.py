@@ -21,11 +21,7 @@ from ....contracts.availability import (
 from ....contracts.session import WebSessionSummary
 from ....identity.runtime import PRODUCT_NAME
 from ....native.platforms import current_native_bridge_platform
-from ..package.public_runtime import (
-    RuntimePackagePointerResolution,
-    resolve_current_runtime_package,
-    runtime_package_layout_for_platform,
-)
+from ..package.discovery import check_runtime_package
 from .preflight import machine_arch
 
 _RUNTIME_PACKAGE_BLOCKER_CODES: dict[WebRuntimePackageStatus, WebRuntimeBlockerCode] = {
@@ -48,47 +44,16 @@ def probe_lightweight_availability(web_root: Path) -> WebRuntimeAvailability:
     sessions = _empty_sessions()
     if layout is None:
         return _unsupported_platform_availability(runtime=runtime, helper=helper, sessions=sessions)
-    del web_root
-    public_layout = runtime_package_layout_for_platform(layout)
-    if public_layout is None:
-        package = _runtime_package_info(
-            status=WebRuntimePackageStatus.PLATFORM_MISMATCH,
-            platform=layout.platform_name,
-            arch=layout.arch,
-            message=f"公共 {PRODUCT_NAME} 运行包暂不支持当前平台。",
-        )
+    package_check = check_runtime_package(web_root, layout, check_data_root=False)
+    package = package_check.info
+    if package.status != WebRuntimePackageStatus.AVAILABLE:
         return _unavailable_runtime_package_availability(
             runtime=runtime,
             helper=helper,
             sessions=sessions,
             package=package,
-            blocker_code=WebRuntimeBlockerCode.RUNTIME_PACKAGE_PLATFORM_MISMATCH,
+            blocker_code=_runtime_package_blocker_code(package.status),
         )
-    resolution = resolve_current_runtime_package(public_layout)
-    if resolution.status != WebRuntimePackageStatus.AVAILABLE:
-        message = _public_resolution_message(resolution)
-        package = _runtime_package_info(
-            status=resolution.status,
-            platform=layout.platform_name,
-            arch=layout.arch,
-            message=message,
-            package_path=resolution.package_root,
-        )
-        return _unavailable_runtime_package_availability(
-            runtime=runtime,
-            helper=helper,
-            sessions=sessions,
-            package=package,
-            blocker_code=_runtime_package_blocker_code(resolution.status),
-        )
-    package = _runtime_package_info(
-        status=WebRuntimePackageStatus.AVAILABLE,
-        platform=layout.platform_name,
-        arch=layout.arch,
-        bridge_abi=layout.bridge_abi,
-        message="Public runtime current pointer is ready; full validation runs when WebRuntime starts.",
-        package_path=resolution.package_root,
-    )
     return _available_runtime_package_availability(
         runtime=runtime,
         helper=helper,
@@ -157,12 +122,6 @@ def _available_runtime_package_availability(
     )
 
 
-def _public_resolution_message(resolution: RuntimePackagePointerResolution) -> str:
-    if resolution.status == WebRuntimePackageStatus.MISSING:
-        return f"未找到公共 {PRODUCT_NAME} 运行组件，请通过下载卡片下载安装，或选择匹配的本地 ZIP 离线安装。"
-    return resolution.message
-
-
 def _runtime_info(*, layout_platform: str | None) -> WebRuntimeInfo:
     return WebRuntimeInfo(
         runtime_id="lightweight_probe",
@@ -197,32 +156,6 @@ def _empty_sessions() -> WebSessionSummary:
         active_count=0,
         occupied_slots=0,
         message="No WebRuntime session state was touched by the lightweight probe.",
-    )
-
-
-def _runtime_package_info(
-    *,
-    status: WebRuntimePackageStatus,
-    platform: str | None,
-    arch: str | None,
-    message: str,
-    bridge_abi: int | None = None,
-    package_path: Path | None = None,
-) -> WebRuntimePackageInfo:
-    return WebRuntimePackageInfo(
-        status=status,
-        provider="public",
-        package_path=str(package_path) if package_path is not None else None,
-        helper_path=None,
-        helper_executable=None,
-        platform=platform,
-        arch=arch,
-        runtime_version=None,
-        web_protocol=None,
-        bridge_abi=bridge_abi,
-        build_kind=None,
-        data_root=None,
-        message=message,
     )
 
 

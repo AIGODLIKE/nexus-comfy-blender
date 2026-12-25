@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from .controller_contracts import JobBusyError, RuntimeServiceGateway
+from .install import COMPATIBLE_UPDATE_UNUSABLE_MESSAGE
 from .install_orchestration import InstallOrchestrator
 from .job_manager import DownloaderJobManager
 from .job_runtime import RecoveredJob
+from .model import ErrorCode, JobPurpose, TaskStatus
 
 
 class DownloaderRecovery:
@@ -23,6 +25,7 @@ class DownloaderRecovery:
         self._services = services
         self._pending = False
         self._locked_observed: set[str] = set()
+        self._repair_fallback_triggered = False
 
     @property
     def has_work(self) -> bool:
@@ -30,6 +33,13 @@ class DownloaderRecovery:
 
     def prepare(self) -> None:
         self._pending = True
+
+    def consume_repair_fallback(self) -> bool:
+        """Return once whether recovery retired an unusable compatible-update job."""
+
+        triggered = self._repair_fallback_triggered
+        self._repair_fallback_triggered = False
+        return triggered
 
     def pump(self, *, active_job_id: str | None) -> str | None:
         if self._pending:
@@ -82,10 +92,31 @@ class DownloaderRecovery:
                 self._jobs.record_install_retry(request.job_id)
             if request.snapshots_macos_service:
                 self._services.restore_frame_broker(request.job_id)
+            if self._is_unusable_precommit_compatible_update(job, committed=committed):
+                self._install.abandon_job(job.job_id)
+                self._jobs.discard(job.job_id)
+                self._repair_fallback_triggered = True
+                return None
+        except JobBusyError:
+            self._pending = True
+            return None
         except (OSError, ValueError, RuntimeError) as exc:
             self._services.report_error(f"runtime installation recovery failed: {exc}")
             return None
         return job.job_id
+
+    def _is_unusable_precommit_compatible_update(self, job: RecoveredJob, *, committed: bool) -> bool:
+        if committed or job.request.purpose is not JobPurpose.COMPATIBLE_UPDATE:
+            return False
+        if not self._services.public_runtime_available():
+            return True
+        state = job.last_state
+        return (
+            state is not None
+            and state.status is TaskStatus.ERROR
+            and state.error_code is ErrorCode.INSTALL
+            and state.error_message == COMPATIBLE_UPDATE_UNUSABLE_MESSAGE
+        )
 
     def _refresh_observed_locks(self, *, active_job_id: str | None) -> str | None:
         locked = {job_id for job_id in self._locked_observed if self._jobs.is_worker_alive(job_id)}
